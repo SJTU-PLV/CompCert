@@ -346,12 +346,10 @@ and integer_pexpr_from_pexpr pe =
   match pe with
   | Eas(inner, _) -> integer_pexpr_from_pexpr inner
   | Eplace(place, ty) when is_integer_type ty -> Some pe
-  | Eref(_, _, place, _) ->
-      let place_ty = type_of_place place in
-      if is_integer_type place_ty then
-        Some (Eplace(place, place_ty))
-      else
-        None
+  (* The referent may be an integer, but Eref itself is a pointer.  Treating
+     &integer as an integer value loses the address and previously generated
+     a pointer from the integer stored in a global. *)
+  | Eref(_, _, _, _) -> None
   | _ ->
       let pe_ty = type_of_pexpr pe in
       if is_integer_type pe_ty then Some pe else None
@@ -365,6 +363,46 @@ and is_zero_integer_expr expr =
   match integer_pexpr_from_expr expr with
   | Some pe -> is_null_pexpr pe
   | None -> false
+
+(* Rust requires reads of mutable statics and union fields to be inside an
+   unsafe block.  Keep this predicate deliberately narrow: it recognizes the
+   place that the expression printer is about to read, without turning an
+   enclosing control-flow statement or function into an unsafe region. *)
+and place_read_needs_unsafe place =
+  match place with
+  | Plocal(id, _) ->
+      let name = sanitize_rust_identifier (extern_atom id) in
+      StringSet.mem name !static_mut_global_names
+  | Pfield(base, _, _) ->
+      (match type_of_place base with
+       | Rusttypes.Tvariant(_, _) -> true
+       | _ -> false)
+      || place_read_needs_unsafe base
+  | Pdowncast(base, _, _) -> place_read_needs_unsafe base
+  | ParrayIndex(base, _, _) -> place_read_needs_unsafe base
+  | Pderef(base, _) -> place_read_needs_unsafe base
+  | Pparenthesize(_, _, pe) -> pexpr_read_needs_unsafe pe
+  | Ppair(p1, p2) ->
+      place_read_needs_unsafe p1 || place_read_needs_unsafe p2
+
+and pexpr_read_needs_unsafe pe =
+  match pe with
+  | Eplace(place, _) | Eref(_, _, place, _) | Ecktag(place, _) ->
+      place_read_needs_unsafe place
+  | Eunop(_, pe1, _) | Eas(pe1, _) | Ederef(pe1, _) ->
+      pexpr_read_needs_unsafe pe1
+  | Ebinop(_, pe1, pe2, _) ->
+      pexpr_read_needs_unsafe pe1 || pexpr_read_needs_unsafe pe2
+  | Eglobal(id, _) ->
+      StringSet.mem
+        (sanitize_rust_identifier (extern_atom id))
+        !static_mut_global_names
+  | Eunit | Econst_int(_, _) | Econst_float(_, _)
+  | Econst_single(_, _) | Econst_long(_, _) | Esizeof(_, _) -> false
+
+and expr_read_needs_unsafe = function
+  | Epure pe -> pexpr_read_needs_unsafe pe
+  | Emoveplace(place, _) -> place_read_needs_unsafe place
 
 and place_from_ptr_arg expr =
   match expr with
@@ -456,7 +494,9 @@ and pexpr p (prec, e) =
   then fprintf p "@[<hov 2>("
   else fprintf p "@[<hov 2>";
   begin match e with
-  | Eplace (ParrayIndex(base, idx, _), _) ->
+  | Eplace ((ParrayIndex(base, idx, _) as indexed_place), _) ->
+      let needs_unsafe = place_read_needs_unsafe indexed_place in
+      if needs_unsafe then fprintf p "unsafe { ";
       let base_ty = resolved_place_type base in
       if is_declared_ptr_type base_ty then
         (match pointed_type base_ty with
@@ -465,8 +505,17 @@ and pexpr p (prec, e) =
          | _ ->
              fprintf p "%a.load((%s) as usize)" print_place base (lookup_ident_name idx))
       else
-        fprintf p "%a[(%s) as usize]" print_place base (lookup_ident_name idx)
-  | Eplace (place, _) ->
+        fprintf p "%a[(%s) as usize]" print_place base (lookup_ident_name idx);
+      if needs_unsafe then fprintf p " }"
+  | Eplace (place, ty) ->
+      (* An array expression is normally used as a place for indexing or
+         borrowing.  Wrapping the array value itself in `unsafe { ... }`
+         would move it out of a mutable static; the enclosing scalar access
+         or statement supplies the required unsafe boundary instead. *)
+      let needs_unsafe =
+        place_read_needs_unsafe place && not (is_array_type ty)
+      in
+      if needs_unsafe then fprintf p "unsafe { ";
       (match extract_pointer_field_place place with
        | Some (ptr_base, fid, _) ->
            fprintf p "(%a.load(0)).%s" print_place ptr_base (extern_atom fid)
@@ -491,7 +540,8 @@ and pexpr p (prec, e) =
            else if is_slice_type ty then
              fprintf p "(%a.clone())" print_place place
            else
-             fprintf p "%a" print_place place)
+             fprintf p "%a" print_place place);
+      if needs_unsafe then fprintf p " }"
   | Ederef(Ebinop(Oadd, base, index, _), _) ->
       fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index)
   | Ederef(pe, ty) ->
@@ -535,7 +585,11 @@ and pexpr p (prec, e) =
        | _ ->
            fprintf p "%Ldi64" (camlint64_of_coqint n))
   | Eglobal(id, _) ->
-    fprintf p "%s" (extern_atom id)
+    let name = sanitize_rust_identifier (extern_atom id) in
+    if StringSet.mem name !static_mut_global_names then
+      fprintf p "unsafe { %s }" name
+    else
+      fprintf p "%s" name
   | Eunop(Oabsfloat, a1, _) ->
     fprintf p "__builtin_fabs(%a)" pexpr (2, a1)
   | Eunop(Onotbool, a1, ty) ->
@@ -733,15 +787,25 @@ and pexpr p (prec, e) =
     (match ty with
      | Rusttypes.Tslice(_, _, origin) ->
          (match origin with
-          | Rusttypes.PtrBorrowed ->
-              let prefix = string_of_mut mut in
-              (match place_ty with
-               | Rusttypes.Tarray(_, _, _) ->
+         | Rusttypes.PtrBorrowed ->
+              (match v, place_ty with
+               | Plocal(id, _), _
+                   when StringSet.mem
+                          (sanitize_rust_identifier (extern_atom id))
+                          !static_mut_global_names ->
+                   (* Taking a raw address does not create a Rust reference.
+                      The C global has static storage duration, the declared
+                      type supplies alignment, and a scalar object contributes
+                      exactly one element to this Ptr view. *)
+                   fprintf p "Ptr::from_raw_parts(&raw mut %a, 1)" print_place v
+               | _, Rusttypes.Tarray(_, _, _) ->
+                   let prefix = string_of_mut mut in
                    if is_string_literal_place v then
                      print_array_place_ptr p v
                    else
                      fprintf p "Ptr::from_ref(&%s%a)" prefix print_place v
                | _ ->
+                   let prefix = string_of_mut mut in
                    fprintf p "Ptr::from_mut(&%s%a)" prefix print_place v)
           | _ ->
               fprintf p "&%s%a" (string_of_mut mut) print_place v)
@@ -1611,7 +1675,10 @@ and pexpr_needs_unsafe (pe: Rustlight.pexpr) : bool =
   | Ebinop(_, pe1, pe2, _) -> pexpr_needs_unsafe pe1 || pexpr_needs_unsafe pe2
   | Eas(pe1, _) -> pexpr_needs_unsafe pe1
   | Ederef(pe1, _) -> pexpr_needs_unsafe pe1
-  | Eglobal(_, _) -> false
+  | Eglobal(id, _) ->
+      StringSet.mem
+        (sanitize_rust_identifier (extern_atom id))
+        !static_mut_global_names
   | Eunit -> false
   | Econst_int(_, _) -> false
   | Econst_float(_, _) -> false
@@ -1670,6 +1737,12 @@ let rec stmt_needs_unsafe (s: Rustlight.statement) : bool =
   | Sreturn v -> place_needs_unsafe v
   | Sbox(v, e) -> place_needs_unsafe v || expr_needs_unsafe e
   | Slet(_, _, s1) -> stmt_needs_unsafe s1
+
+let print_if_condition_with_unsafe p e =
+  if expr_needs_unsafe e then
+    fprintf p "unsafe { %a }" print_if_condition e
+  else
+    print_if_condition p e
 
 let rec print_stmt p (s: Rustlight.statement) =
   match s with
@@ -2203,15 +2276,15 @@ and print_stmt_raw p (s: Rustlight.statement) =
       fprintf p "%a@ %a" print_stmt s1 print_stmt s2
   | Sifthenelse(e, s1, Sskip) ->
       fprintf p "@[<v 2>if %a {@ %a@;<0 -2>}@]"
-              print_if_condition e
+              print_if_condition_with_unsafe e
               print_stmt s1
   | Sifthenelse(e, Sskip, s2) ->
       fprintf p "@[<v 2>if !(%a) {@ %a@;<0 -2>}@]"
-              print_if_condition e
+              print_if_condition_with_unsafe e
               print_stmt s2
   | Sifthenelse(e, s1, s2) ->
       fprintf p "@[<v 2>if %a {@ %a@;<0 -2>} else {@ %a@;<0 -2>}@]"
-              print_if_condition e
+              print_if_condition_with_unsafe e
               print_stmt s1
               print_stmt s2
   | Sloop(s1) ->
@@ -2513,7 +2586,7 @@ let print_general_wrapper p spec =
       fprintf p "}@ ";
       fprintf p "fn %s(%s)%s {@ " spec.gw_name safe_params_str safe_ret_decl;
       fprintf p "  unsafe {@ ";
-      fprintf p "    callback::with_void_comparator(%s, || {@ " cmp_name;
+      fprintf p "    callback::with_void_comparator_sized(%s, <usize as std::convert::TryFrom<_>>::try_from(%s).expect(\"qsort element size overflow\"), || {@ " cmp_name size_name;
       fprintf p "      __libc_%s(%s, %s, %s, callback::void_comparator_trampoline);@ "
         spec.gw_name
         (base_conv base_name)
@@ -2552,7 +2625,7 @@ let print_general_wrapper p spec =
       fprintf p "}@ ";
       fprintf p "fn %s(%s)%s {@ " spec.gw_name safe_params_str safe_ret_decl;
       fprintf p "  unsafe {@ ";
-      fprintf p "    callback::with_void_comparator(%s, || {@ " cmp_name;
+      fprintf p "    callback::with_void_comparator_sized(%s, <usize as std::convert::TryFrom<_>>::try_from(%s).expect(\"bsearch element size overflow\"), || {@ " cmp_name size_name;
       fprintf p "      let raw = __libc_%s(%s, %s, %s, %s, callback::void_comparator_trampoline);@ "
         spec.gw_name
         (key_conv key_name)

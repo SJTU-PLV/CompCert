@@ -1,4 +1,5 @@
 #![allow(dead_code)]
+use std::any::Any;
 use std::cell::RefCell;
 use std::convert::TryFrom;
 use std::mem::{self, MaybeUninit};
@@ -9,10 +10,22 @@ pub type CPtr<T> = *mut T;
 pub type CConstPtr<T> = *const T;
 
 pub enum PtrOwner<T> {
-    Heap(Rc<RefCell<Box<[T]>>>),
+    Heap {
+        allocation: Rc<RefCell<Box<[T]>>>,
+        borrow_flag: Rc<RefCell<()>>,
+    },
     Borrowed {
         base: NonNull<T>,
         len: usize,
+        borrow_flag: Rc<RefCell<()>>,
+    },
+    /// A byte-addressed view produced by a cross-type cast.  `keepalive`
+    /// retains a Heap allocation with its original element type so it is
+    /// eventually dropped using the correct layout.
+    Erased {
+        base: NonNull<u8>,
+        byte_len: usize,
+        keepalive: Option<Rc<dyn Any>>,
         borrow_flag: Rc<RefCell<()>>,
     },
     Null,
@@ -35,7 +48,13 @@ impl<T> Eq for Ptr<T> {}
 impl<T> Clone for PtrOwner<T> {
     fn clone(&self) -> Self {
         match self {
-            PtrOwner::Heap(rc) => PtrOwner::Heap(rc.clone()),
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => PtrOwner::Heap {
+                allocation: allocation.clone(),
+                borrow_flag: borrow_flag.clone(),
+            },
             PtrOwner::Borrowed {
                 base,
                 len,
@@ -43,6 +62,17 @@ impl<T> Clone for PtrOwner<T> {
             } => PtrOwner::Borrowed {
                 base: *base,
                 len: *len,
+                borrow_flag: borrow_flag.clone(),
+            },
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                keepalive,
+                borrow_flag,
+            } => PtrOwner::Erased {
+                base: *base,
+                byte_len: *byte_len,
+                keepalive: keepalive.clone(),
                 borrow_flag: borrow_flag.clone(),
             },
             PtrOwner::Null => PtrOwner::Null,
@@ -92,7 +122,10 @@ impl<T> Ptr<T> {
     {
         let b = vec![T::default(); n].into_boxed_slice();
         Ptr {
-            owner: PtrOwner::Heap(Rc::new(RefCell::new(b))),
+            owner: PtrOwner::Heap {
+                allocation: Rc::new(RefCell::new(b)),
+                borrow_flag: Rc::new(RefCell::new(())),
+            },
             offset: 0,
             len: Some(n),
         }
@@ -180,6 +213,27 @@ impl<T> Ptr<T> {
             .expect("pointer offset overflow")
     }
 
+    fn checked_erased_index(&self, idx: usize, byte_len: usize) -> isize {
+        let signed = self.signed_index(idx);
+        assert!(signed >= 0, "pointer index before allocation start");
+        let element_size = mem::size_of::<T>();
+        assert!(element_size != 0, "zero-sized pointer elements are unsupported");
+        let element_end = (signed as usize)
+            .checked_add(1)
+            .and_then(|count| count.checked_mul(element_size))
+            .expect("pointer byte range overflow");
+        assert!(
+            element_end <= byte_len,
+            "pointer index out of bounds: idx={} actual={} byte_len={} element_size={} offset={}",
+            idx,
+            signed,
+            byte_len,
+            element_size,
+            self.offset
+        );
+        signed
+    }
+
     pub fn is_null(&self) -> bool {
         matches!(self.owner, PtrOwner::Null)
     }
@@ -202,9 +256,13 @@ impl<T> Ptr<T> {
 
     pub fn store(&self, idx: usize, val: T) {
         match &self.owner {
-            PtrOwner::Heap(rc) => {
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => {
                 let actual = self.actual_index(idx);
-                let mut borrowed = rc.borrow_mut();
+                let _guard = borrow_flag.borrow_mut();
+                let mut borrowed = allocation.borrow_mut();
                 borrowed[actual] = val;
             }
             PtrOwner::Borrowed {
@@ -229,6 +287,16 @@ impl<T> Ptr<T> {
                     ptr::write(slot, val);
                 }
             }
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                borrow_flag,
+                ..
+            } => {
+                let _guard = borrow_flag.borrow_mut();
+                let signed = self.checked_erased_index(idx, *byte_len);
+                unsafe { ptr::write(base.as_ptr().cast::<T>().offset(signed), val) }
+            }
             PtrOwner::Null => panic!("store through NULL ptr"),
         }
     }
@@ -238,9 +306,13 @@ impl<T> Ptr<T> {
         T: Clone,
     {
         match &self.owner {
-            PtrOwner::Heap(rc) => {
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => {
                 let actual = self.actual_index(idx);
-                let borrowed = rc.borrow();
+                let _guard = borrow_flag.borrow();
+                let borrowed = allocation.borrow();
                 borrowed[actual].clone()
             }
             PtrOwner::Borrowed {
@@ -262,6 +334,16 @@ impl<T> Ptr<T> {
                 );
                 unsafe { (*base.as_ptr().offset(signed)).clone() }
             }
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                borrow_flag,
+                ..
+            } => {
+                let _guard = borrow_flag.borrow();
+                let signed = self.checked_erased_index(idx, *byte_len);
+                unsafe { (*base.as_ptr().cast::<T>().offset(signed)).clone() }
+            }
             PtrOwner::Null => {
                 eprintln!(
                     "[ptr] null load @ idx={}, offset={}, len={:?}\nbacktrace:\n{:?}",
@@ -277,9 +359,13 @@ impl<T> Ptr<T> {
 
     pub fn with_ref<R>(&self, idx: usize, f: impl FnOnce(&T) -> R) -> R {
         match &self.owner {
-            PtrOwner::Heap(rc) => {
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => {
                 let actual = self.actual_index(idx);
-                let borrowed = rc.borrow();
+                let _guard = borrow_flag.borrow();
+                let borrowed = allocation.borrow();
                 f(&borrowed[actual])
             }
             PtrOwner::Borrowed {
@@ -301,6 +387,16 @@ impl<T> Ptr<T> {
                 );
                 unsafe { f(&*base.as_ptr().offset(signed)) }
             }
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                borrow_flag,
+                ..
+            } => {
+                let _guard = borrow_flag.borrow();
+                let signed = self.checked_erased_index(idx, *byte_len);
+                unsafe { f(&*base.as_ptr().cast::<T>().offset(signed)) }
+            }
             PtrOwner::Null => {
                 eprintln!(
                     "[ptr] null load @ idx={}, offset={}, len={:?}\nbacktrace:\n{:?}",
@@ -316,9 +412,13 @@ impl<T> Ptr<T> {
 
     pub fn with_mut<R>(&self, idx: usize, f: impl FnOnce(&mut T) -> R) -> R {
         match &self.owner {
-            PtrOwner::Heap(rc) => {
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => {
                 let actual = self.actual_index(idx);
-                let mut borrowed = rc.borrow_mut();
+                let _guard = borrow_flag.borrow_mut();
+                let mut borrowed = allocation.borrow_mut();
                 f(&mut borrowed[actual])
             }
             PtrOwner::Borrowed {
@@ -340,46 +440,76 @@ impl<T> Ptr<T> {
                 );
                 unsafe { f(&mut *base.as_ptr().offset(signed)) }
             }
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                borrow_flag,
+                ..
+            } => {
+                let _guard = borrow_flag.borrow_mut();
+                let signed = self.checked_erased_index(idx, *byte_len);
+                unsafe { f(&mut *base.as_ptr().cast::<T>().offset(signed)) }
+            }
             PtrOwner::Null => panic!("store through NULL ptr"),
         }
     }
 
     pub fn free(&mut self) {
         match &self.owner {
-            PtrOwner::Heap(_) => {
+            PtrOwner::Heap { .. } | PtrOwner::Erased { keepalive: Some(_), .. } => {
                 self.owner = PtrOwner::Null;
                 self.offset = 0;
                 self.len = Some(0);
             }
-            PtrOwner::Borrowed { .. } => panic!("free on borrowed pointer"),
+            PtrOwner::Borrowed { .. } | PtrOwner::Erased { keepalive: None, .. } => {
+                panic!("free on borrowed pointer")
+            }
             PtrOwner::Null => {}
         }
     }
 
     pub fn as_ptr(&self) -> *const T {
         match &self.owner {
-            PtrOwner::Heap(rc) => {
+            PtrOwner::Heap { allocation, .. } => {
                 let len = self.len.expect("missing length information for bounds check");
                 assert!(self.offset >= 0, "negative offset raw pointer");
                 assert!(
-                    (self.offset as usize) < len,
+                    (self.offset as usize) <= len,
                     "pointer offset out of bounds: offset={} len={}",
                     self.offset,
                     len
                 );
-                let borrowed = rc.borrow();
+                let borrowed = allocation.borrow();
                 unsafe { borrowed.as_ptr().add(self.offset as usize) }
             }
             PtrOwner::Borrowed { base, len, .. } => {
                 let bound_len = self.len.unwrap_or(*len);
                 assert!(self.offset >= 0, "negative offset raw pointer");
                 assert!(
-                    (self.offset as usize) < bound_len,
+                    (self.offset as usize) <= bound_len,
                     "pointer offset out of bounds: offset={} len={}",
                     self.offset,
                     bound_len
                 );
                 unsafe { base.as_ptr().add(self.offset as usize) }
+            }
+            PtrOwner::Erased {
+                base, byte_len, ..
+            } => {
+                let element_size = mem::size_of::<T>();
+                assert!(element_size != 0, "zero-sized pointer elements are unsupported");
+                assert!(self.offset >= 0, "negative offset raw pointer");
+                let byte_offset = (self.offset as usize)
+                    .checked_mul(element_size)
+                    .expect("pointer byte offset overflow");
+                assert!(
+                    byte_offset <= *byte_len,
+                    "pointer offset out of bounds: offset={} byte_len={} element_size={}",
+                    self.offset,
+                    byte_len,
+                    element_size
+                );
+                unsafe { base.as_ptr().add(byte_offset).cast::<T>() }
             }
             PtrOwner::Null => std::ptr::null(),
         }
@@ -409,22 +539,102 @@ impl<T> Ptr<T> {
 
     /// The translator uses this to implement C-style pointer casts.
     ///
-    /// Note: this is only sound if `U` is layout-compatible with `T` for all
-    /// subsequent loads/stores performed through the resulting pointer.
-    pub fn cast<U>(&self) -> Ptr<U> {
-        unsafe { mem::transmute(self.clone()) }
+    /// The allocation is retained with its original type, while bounds are
+    /// converted through bytes.  A cast never rounds the byte range up.
+    pub fn cast<U: 'static>(&self) -> Ptr<U>
+    where
+        T: 'static,
+    {
+        if matches!(self.owner, PtrOwner::Null) {
+            return Ptr::null();
+        }
+
+        let source_size = mem::size_of::<T>();
+        let target_size = mem::size_of::<U>();
+        assert!(source_size != 0, "cannot cast a zero-sized pointer element");
+        assert!(target_size != 0, "cannot cast to a zero-sized pointer element");
+
+        let source_byte_offset = self
+            .offset
+            .checked_mul(isize::try_from(source_size).expect("source element size overflow"))
+            .expect("pointer byte offset overflow");
+        let target_size_isize =
+            isize::try_from(target_size).expect("target element size overflow");
+        assert!(
+            source_byte_offset % target_size_isize == 0,
+            "cast cannot represent the current byte offset in target elements"
+        );
+
+        let (base, byte_len, keepalive, borrow_flag) = match &self.owner {
+            PtrOwner::Heap {
+                allocation,
+                borrow_flag,
+            } => {
+                let borrowed = allocation.borrow();
+                let byte_len = borrowed
+                    .len()
+                    .checked_mul(source_size)
+                    .expect("allocation byte length overflow");
+                let base = NonNull::new(borrowed.as_ptr() as *mut u8)
+                    .expect("heap allocation unexpectedly null");
+                let keepalive: Rc<dyn Any> = allocation.clone();
+                (base, byte_len, Some(keepalive), borrow_flag.clone())
+            }
+            PtrOwner::Borrowed {
+                base,
+                len,
+                borrow_flag,
+            } => {
+                let byte_len = if *len == usize::MAX {
+                    usize::MAX
+                } else {
+                    len.checked_mul(source_size)
+                        .expect("borrowed byte length overflow")
+                };
+                (base.cast::<u8>(), byte_len, None, borrow_flag.clone())
+            }
+            PtrOwner::Erased {
+                base,
+                byte_len,
+                keepalive,
+                borrow_flag,
+            } => (*base, *byte_len, keepalive.clone(), borrow_flag.clone()),
+            PtrOwner::Null => unreachable!(),
+        };
+
+        assert!(
+            (base.as_ptr() as usize) % mem::align_of::<U>() == 0,
+            "unaligned pointer cast"
+        );
+        let target_len = if byte_len == usize::MAX {
+            usize::MAX
+        } else {
+            byte_len / target_size
+        };
+        let target_offset = source_byte_offset / target_size_isize;
+
+        Ptr {
+            owner: PtrOwner::Erased {
+                base,
+                byte_len,
+                keepalive,
+                borrow_flag,
+            },
+            offset: target_offset,
+            len: Some(target_len),
+        }
     }
 }
 
-impl<T, const N: usize> Ptr<[T; N]> {
+impl<T: 'static, const N: usize> Ptr<[T; N]> {
     pub fn row(&self, idx: usize) -> Ptr<T> {
         if let PtrOwner::Null = self.owner {
             return Ptr::null();
         }
         let actual = self.actual_index(idx);
         let base_ptr: *mut T = match &self.owner {
-            PtrOwner::Heap(rc) => {
-                let borrowed = rc.borrow();
+            PtrOwner::Heap { allocation, .. } => {
+                let borrowed = allocation.borrow();
                 let row_ptr = unsafe { borrowed.as_ptr().add(actual) as *mut [T; N] };
                 let elem_ptr = unsafe { (*row_ptr).as_ptr() as *mut T };
                 elem_ptr
@@ -433,18 +643,53 @@ impl<T, const N: usize> Ptr<[T; N]> {
                 let row_ptr = base.as_ptr().add(actual);
                 (*row_ptr).as_ptr() as *mut T
             },
+            PtrOwner::Erased { base, .. } => unsafe {
+                base.as_ptr()
+                    .cast::<[T; N]>()
+                    .add(actual)
+                    .cast::<T>()
+            },
             PtrOwner::Null => std::ptr::null_mut(),
         };
         match NonNull::new(base_ptr) {
-            Some(non_null) => Ptr {
-                owner: PtrOwner::Borrowed {
-                    base: non_null,
-                    len: N,
-                    borrow_flag: Rc::new(RefCell::new(())),
-                },
-                offset: 0,
-                len: Some(N),
-            },
+            Some(non_null) => {
+                let borrow_flag = match &self.owner {
+                    PtrOwner::Heap { borrow_flag, .. }
+                    | PtrOwner::Borrowed { borrow_flag, .. }
+                    | PtrOwner::Erased { borrow_flag, .. } => borrow_flag.clone(),
+                    PtrOwner::Null => unreachable!(),
+                };
+                let owner = match &self.owner {
+                    PtrOwner::Heap { allocation, .. } => {
+                        let keepalive: Rc<dyn Any> = allocation.clone();
+                        PtrOwner::Erased {
+                            base: non_null.cast::<u8>(),
+                            byte_len: N.checked_mul(mem::size_of::<T>())
+                                .expect("row byte length overflow"),
+                            keepalive: Some(keepalive),
+                            borrow_flag,
+                        }
+                    }
+                    PtrOwner::Erased { keepalive, .. } => PtrOwner::Erased {
+                        base: non_null.cast::<u8>(),
+                        byte_len: N.checked_mul(mem::size_of::<T>())
+                            .expect("row byte length overflow"),
+                        keepalive: keepalive.clone(),
+                        borrow_flag,
+                    },
+                    PtrOwner::Borrowed { .. } => PtrOwner::Borrowed {
+                        base: non_null,
+                        len: N,
+                        borrow_flag,
+                    },
+                    PtrOwner::Null => unreachable!(),
+                };
+                Ptr {
+                    owner,
+                    offset: 0,
+                    len: Some(N),
+                }
+            }
             None => Ptr::null(),
         }
     }
@@ -466,13 +711,13 @@ impl<T, const N: usize> ArrayPtrExt<T> for [T; N] {
     }
 }
 
-pub trait ArrayPtrCastExt {
-    fn cast<U>(&self) -> Ptr<U>;
+pub trait ArrayPtrCastExt<T: 'static> {
+    fn cast<U: 'static>(&self) -> Ptr<U>;
 }
 
-impl<T, const N: usize> ArrayPtrCastExt for [T; N] {
-    fn cast<U>(&self) -> Ptr<U> {
-        Ptr::from_raw_parts(self.as_ptr() as *mut U, N)
+impl<T: 'static, const N: usize> ArrayPtrCastExt<T> for [T; N] {
+    fn cast<U: 'static>(&self) -> Ptr<U> {
+        Ptr::from_ref_const(&self[..]).cast::<U>()
     }
 }
 
@@ -484,5 +729,5 @@ pub fn array_default<T: Default, const N: usize>() -> [T; N] {
         data[i] = MaybeUninit::new(T::default());
         i += 1;
     }
-    unsafe { ptr::read((&data as *const _ as *const [T; N])) }
+    unsafe { ptr::read(&data as *const _ as *const [T; N]) }
 }
