@@ -113,3 +113,5 @@ docs/*
 !docs/ptr-recovery.md
 !docs/scp-experiment-baseline.md
 !docs/scp-performance-plan.md
+!docs/benchmark-p0-2a.md
+!docs/benchmark-p0-2b.md

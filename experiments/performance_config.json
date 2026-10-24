@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "profile": "historical-compatible",
+  "c_compiler": "gcc",
+  "rust_compiler": "rustc",
+  "rust_target": null,
+  "c_flags": ["-O3", "-Wno-return-type", "-Wno-implicit-int"],
+  "c_link_flags": ["-lm"],
+  "rust_flags": ["-O", "--cap-lints=allow"],
+  "optimization_disclosure": {
+    "c_optimization": "-O3",
+    "rust_optimization": "-O (rustc optimized profile); target defaults to rustc host unless rust_target is set",
+    "lto": "unspecified; rustc/clang toolchain default",
+    "codegen_units": "unspecified; rustc toolchain default",
+    "panic": "unspecified; rustc toolchain default",
+    "overflow_checks": "unspecified; rustc optimized-build default",
+    "debug_assertions": "unspecified; rustc optimized-build default"
+  },
+  "warmups": 5,
+  "repetitions": 30,
+  "compile_repetitions": 30,
+  "random_seed": 20261024,
+  "batch_target_ms": 200.0,
+  "batch_max_predicted_seconds": 10.0,
+  "max_batch_size": 10000,
+  "run_timeout_seconds": 30.0,
+  "compile_timeout_seconds": 120.0,
+  "bootstrap_resamples": 2000,
+  "require_same_binary_architecture": true,
+  "known_exclusions": {
+    "vmach": {
+      "status": "EXCLUDED_KNOWN_FAILURE",
+      "reason": "RUST_RUNTIME_FAIL: pointer-integer round trip loses allocation provenance; source also contains signed-left-shift UB"
+    }
+  },
+  "benchmarks": {
+    "knucleotide": {
+      "inputs": ["Results/knucleotide-input.txt"]
+    }
+  }
+}
