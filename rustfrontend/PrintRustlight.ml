@@ -134,6 +134,7 @@ let static_mut_global_names : StringSet.t ref = ref StringSet.empty
 let extern_pointer_globals : StringSet.t ref = ref StringSet.empty
 (* Names of external C functions declared via FFI (after lowercasing). *)
 let external_function_names : StringSet.t ref = ref StringSet.empty
+let current_printed_function : AST.ident option ref = ref None
 let current_name_map = Hashtbl.create 97
 let used_local_names : StringSet.t ref = ref StringSet.empty
 
@@ -192,6 +193,10 @@ let is_float_type ty =
   | Rusttypes.Tfloat _ -> true
   | _ -> false
 
+let is_primitive_scalar_type = function
+  | Rusttypes.Tint _ | Rusttypes.Tlong _ | Rusttypes.Tfloat _ -> true
+  | _ -> false
+
 (* Helper function to check if a pexpr is an integer constant *)
 let is_int_const pe =
   match pe with
@@ -226,6 +231,15 @@ let rec is_ptr_place (p: place) =
   | ParrayIndex(base, _, _) -> is_ptr_place base
   | Ppair(_, _) -> false
 
+(* A scoped struct-field update evaluates its RHS before borrowing the
+   pointee.  Restrict the base to a stable local Ptr place so evaluating the
+   lvalue cannot itself perform indexing, dereference another pointer, or
+   observe mutable global state.  More complex places retain the established
+   load/modify/store path until they have an explicit access decision. *)
+and is_stable_local_ptr_place = function
+  | Plocal (_, Rusttypes.Tslice (Rusttypes.Mutable, _, _)) -> true
+  | _ -> false
+
 and extract_pointer_field_place (p: place) =
   match p with
   | Pfield (Pderef(base, _), fid, ty) when is_ptr_place base -> Some (base, fid, ty)
@@ -235,6 +249,80 @@ and extract_ptr_store_target (p: place) =
   match p with
   | Pderef (Pparenthesize(_, _, Ebinop(Oadd, base, index, _)), _) ->
       Some (base, index)
+  | _ -> None
+
+and static_direct_place = function
+  | Eplace ((Plocal (id, _) as place), _)
+      when (match !current_printed_function with
+            | Some function_id ->
+                StaticAccessAnalysis.native_array_decision function_id id <> None
+            | None -> false) -> Some place
+  | Eref (_, _, (Plocal (id, _) as place), _)
+      when (match !current_printed_function with
+            | Some function_id ->
+                StaticAccessAnalysis.native_array_decision function_id id <> None
+            | None -> false) -> Some place
+  | _ -> None
+
+and native_readonly_place = function
+  | Eplace ((Plocal (id, _) as place), _)
+      when (match !current_printed_function with
+            | Some function_id ->
+                StaticAccessAnalysis.is_native_readonly_param function_id id
+            | None -> false) -> Some place
+  | _ -> None
+
+and constant_pointer_offset = function
+  | Econst_int (n, ty) ->
+      StaticAccessAnalysis.canonical_int32
+        (match ty with Rusttypes.Tint (_, Ctypes.Unsigned) -> false | _ -> true)
+        n
+  | Econst_long (n, ty) ->
+      StaticAccessAnalysis.canonical_int64
+        (match ty with Rusttypes.Tlong Ctypes.Unsigned -> false | _ -> true)
+        n
+  | _ -> None
+
+and checked_offset_add left right = StaticAccessAnalysis.checked_offset_add left right
+
+and checked_offset_neg value = StaticAccessAnalysis.checked_offset_neg value
+
+(* Return the native slice place and a constant element offset.  Casts and
+   non-constant offsets intentionally do not pass this recognizer. *)
+and native_readonly_pointer_syntax = function
+  | pe when native_readonly_place pe <> None ->
+      Option.map (fun place -> (place, 0L)) (native_readonly_place pe)
+  | Ebinop (Oadd, pointer, offset, _) ->
+      (match native_readonly_pointer_syntax pointer, constant_pointer_offset offset with
+       | Some (place, base), Some delta ->
+           Option.map (fun total -> (place, total))
+             (checked_offset_add base delta)
+       | _ ->
+           (match constant_pointer_offset pointer,
+                  native_readonly_pointer_syntax offset with
+            | Some delta, Some (place, base) ->
+                Option.map (fun total -> (place, total))
+                  (checked_offset_add base delta)
+            | _ -> None))
+  | Ebinop (Osub, pointer, offset, _) ->
+      (match native_readonly_pointer_syntax pointer, constant_pointer_offset offset with
+       | Some (place, base), Some delta ->
+           (match checked_offset_neg delta with
+            | Some negative ->
+                Option.map (fun total -> (place, total))
+                  (checked_offset_add base negative)
+            | None -> None)
+       | _ -> None)
+  | _ -> None
+
+and native_readonly_pointer pe =
+  match native_readonly_pointer_syntax pe, !current_printed_function with
+  | Some ((Plocal (parameter_id, _) as place), offset), Some function_id ->
+      (match StaticAccessAnalysis.native_readonly_access_decision
+               function_id parameter_id offset with
+       | Some (StaticAccessAnalysis.NativeReadOnlySliceAccess _) ->
+           Some (place, offset)
+       | _ -> None)
   | _ -> None
 
 and is_pointer_type ty =
@@ -340,6 +428,38 @@ let rec array_place_from_pexpr pe =
 
 and array_place_from_expr = function
   | Epure pe -> array_place_from_pexpr pe
+  | _ -> None
+
+and array_pointer_offset pe =
+  match array_place_from_pexpr pe with
+  | Some place -> Some (place, 0L)
+  | None ->
+      (match pe with
+       | Ebinop (Oadd, pointer, offset, _) ->
+           (match array_pointer_offset pointer, constant_pointer_offset offset with
+            | Some (place, base), Some delta ->
+                Option.map (fun total -> (place, total))
+                  (checked_offset_add base delta)
+            | _ ->
+                (match constant_pointer_offset pointer,
+                       array_pointer_offset offset with
+                 | Some delta, Some (place, base) ->
+                     Option.map (fun total -> (place, total))
+                       (checked_offset_add base delta)
+                 | _ -> None))
+       | Ebinop (Osub, pointer, offset, _) ->
+           (match array_pointer_offset pointer, constant_pointer_offset offset with
+            | Some (place, base), Some delta ->
+                (match checked_offset_neg delta with
+                 | Some negative ->
+                     Option.map (fun total -> (place, total))
+                       (checked_offset_add base negative)
+                 | None -> None)
+            | _ -> None)
+       | _ -> None)
+
+and array_slice_from_expr = function
+  | Epure pe -> array_pointer_offset pe
   | _ -> None
 
 and integer_pexpr_from_pexpr pe =
@@ -484,6 +604,11 @@ and print_pointer_operand out pe =
   | _ ->
       pexpr out (0, pe)
 
+and print_static_index out index =
+  fprintf out
+    "<usize as std::convert::TryFrom<_>>::try_from(%a).expect(\"invalid C array index\")"
+    pexpr (0, index)
+
 and pexpr p (prec, e) =
   let (prec', assoc) = precedence' e in
   let (prec1, prec2) =
@@ -542,15 +667,33 @@ and pexpr p (prec, e) =
            else
              fprintf p "%a" print_place place);
       if needs_unsafe then fprintf p " }"
-  | Ederef(Ebinop(Oadd, base, index, _), _) ->
-      fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index)
-  | Ederef(pe, ty) ->
-      let pe_ty = type_of_pexpr pe in
-      (match pointed_type pe_ty with
-       | Some _ ->
-           fprintf p "%a.load(0)" pexpr (0, pe)
+  | Ederef((Ebinop(Oadd, base, index, _) as pointer), _) ->
+      (match native_readonly_pointer pointer with
+       | Some (place, offset) when Int64.compare offset 0L >= 0 ->
+           fprintf p "%a[%Ldusize]" print_place place offset
        | _ ->
-           fprintf p "*(%a)" pexpr (prec', pe))
+        (match static_direct_place base, native_readonly_place base with
+        | Some place, _ ->
+           fprintf p "%a[%a]" print_place place print_static_index index
+       | None, Some place ->
+           fprintf p "%a[%a]" print_place place print_static_index index
+       | None, None ->
+           fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index)))
+  | Ederef(pe, ty) ->
+      (match native_readonly_pointer pe with
+       | Some (place, offset) when Int64.compare offset 0L >= 0 ->
+           fprintf p "%a[%Ldusize]" print_place place offset
+       | None ->
+           let pe_ty = type_of_pexpr pe in
+           (match pointed_type pe_ty with
+            | Some _ ->
+                fprintf p "%a.load(0)" pexpr (0, pe)
+            | _ ->
+                fprintf p "*(%a)" pexpr (prec', pe))
+       | Some _ ->
+           (* A negative final offset cannot index a slice.  Analysis should
+              reject it; retain the Runtime form defensively. *)
+           fprintf p "%a.load(0)" pexpr (0, pe))
   | Eunit ->  fprintf p "tt"
   (* ... pexpr 函数的其余部分保持不变 ... *)
   | Econst_int(n, ty) ->
@@ -1229,6 +1372,44 @@ let rec print_expr_list_with_type p (first, exprs, param_tys, is_c_function) =
       (* error *)
       ()
 
+let direct_internal_callee_id = function
+  | Epure (Eglobal (id, _)) -> Some id
+  | Epure (Eplace (Plocal (id, _), _)) -> Some id
+  | _ -> None
+
+let print_native_call_arguments p (callee_id, exprs, param_tys) =
+  let rec loop index exprs param_tys =
+    match exprs, param_tys with
+    | [], _ -> ()
+    | expr_value :: rest, ty :: type_rest ->
+        if index > 0 then fprintf p ",@ ";
+        if StaticAccessAnalysis.is_native_readonly_call_param callee_id index then
+          (match !current_printed_function, array_slice_from_expr expr_value with
+           | Some caller_id, Some ((Plocal (allocation_id, _) as place), offset)
+             when StaticAccessAnalysis.native_readonly_call_decision
+                    caller_id callee_id index allocation_id offset <> None
+                  && offset = 0L ->
+               fprintf p "&%a[..]" print_place place
+           | Some caller_id, Some ((Plocal (allocation_id, _) as place), offset)
+             when StaticAccessAnalysis.native_readonly_call_decision
+                    caller_id callee_id index allocation_id offset <> None
+                  && offset > 0L ->
+               fprintf p "&%a[%Ldusize..]" print_place place offset
+           | _ ->
+               failwith
+                 (Printf.sprintf
+                    "missing StaticAccessAnalysis call decision for %s argument %d"
+                    (extern_atom callee_id) index))
+        else
+          print_expr_list_with_type p (true, [expr_value], [ty], false);
+        loop (index + 1) rest type_rest
+    | expr_value :: rest, [] ->
+        if index > 0 then fprintf p ",@ ";
+        expr p (2, expr_value);
+        loop (index + 1) rest []
+  in
+  loop 0 exprs param_tys
+
 let rec typelist_to_list = function
   | Rusttypes.Tnil -> []
   | Rusttypes.Tcons(ty, rest) -> ty :: typelist_to_list rest
@@ -1771,6 +1952,29 @@ and print_stmt_raw p (s: Rustlight.statement) =
     (* comment *)
     fprintf p "/*skip*/"
   | Sassign(v, e) ->
+      let handled_scoped_struct_field =
+        if not !Clflags.option_fstruct_access then false
+        else
+          match v with
+          | Pfield (Pderef (ptr_base, Rusttypes.Tstruct _), fid, field_ty)
+              when is_stable_local_ptr_place ptr_base
+                   && is_primitive_scalar_type field_ty ->
+              (* Evaluate the complete RHS before taking the dynamic mutable
+                 borrow.  This preserves alias-sensitive RHS reads/calls and
+                 confines the borrow to the single C field store. *)
+              fprintf p "@[<v 2>{@ ";
+              fprintf p "let __field_value: %s = %a;@ "
+                (name_rust_type field_ty)
+                (print_store_expr field_ty) e;
+              fprintf p "%a.with_mut(0, |__object| {@ " print_place ptr_base;
+              fprintf p "__object.%s = __field_value;@ " (extern_atom fid);
+              fprintf p "});@ ";
+              fprintf p "@;<0 -2>}@]";
+              true
+          | _ -> false
+      in
+      if handled_scoped_struct_field then ()
+      else
       let handled_ptr_field =
         match extract_pointer_field_place v with
         | Some (ptr_base, fid, field_ty) ->
@@ -1826,13 +2030,24 @@ and print_stmt_raw p (s: Rustlight.statement) =
         match extract_ptr_store_target v with
         | Some (base_expr, index_expr) ->
             let base_ty = type_of_pexpr base_expr in
-            if is_array_type base_ty then
+            (match static_direct_place base_expr with
+            | Some place ->
+              let elem_ty =
+                match type_of_place place with
+                | Rusttypes.Tarray (_, ty, _) -> ty
+                | _ -> type_of_place v
+              in
+              fprintf p "@[<hv 2>%a[%a] = %a;@]"
+                print_place place
+                print_static_index index_expr
+                (print_store_expr elem_ty) e
+            | None when is_array_type base_ty ->
               let elem_ty = array_element_type base_ty in
               fprintf p "@[<hv 2>%a[(%a) as usize] = %a;@]"
                 pexpr (0, base_expr)
                 pexpr (0, index_expr)
                 (print_store_expr elem_ty) e
-            else
+            | None ->
               let target_ty =
                 match pointed_type base_ty with
                 | Some elem_ty -> elem_ty
@@ -1841,7 +2056,7 @@ and print_stmt_raw p (s: Rustlight.statement) =
               fprintf p "@[<hv 2>%a.store((%a) as usize, %a);@]"
                 pexpr (0, base_expr)
                 pexpr (0, index_expr)
-                (print_store_expr target_ty) e
+                (print_store_expr target_ty) e)
         | None ->
             let place_ty = resolved_place_type v in
             let full_decl = name_rust_decl_var " : " place_ty in
@@ -1884,13 +2099,17 @@ and print_stmt_raw p (s: Rustlight.statement) =
             print_place v
             print_expr e
       | Pderef(base, _) ->
-          (match pointed_type (type_of_place base) with
-           | Some elem_ty ->
-               fprintf p "@[<hv 2>%a.store(0, %a);@]"
-                 print_place base
-                 (print_store_expr elem_ty) e
-           | None ->
-               default_assign ())
+          (match extract_ptr_store_target v with
+           | Some (base_expr, _) when static_direct_place base_expr <> None ->
+               default_assign ()
+           | _ ->
+               (match pointed_type (type_of_place base) with
+                | Some elem_ty ->
+                    fprintf p "@[<hv 2>%a.store(0, %a);@]"
+                      print_place base
+                      (print_store_expr elem_ty) e
+                | None ->
+                    default_assign ()))
       | ParrayIndex(base, idx, _) ->
           let base_ty = resolved_place_type base in
           if is_declared_ptr_type base_ty then
@@ -2188,15 +2407,25 @@ and print_stmt_raw p (s: Rustlight.statement) =
         | Rusttypes.Tunit -> true
         | _ -> false
       in
+      let native_callee =
+        match direct_internal_callee_id e1 with
+        | Some id when StaticAccessAnalysis.is_native_readonly_function id -> Some id
+        | _ -> None
+      in
+      let print_args fmt () =
+        match native_callee with
+        | Some id -> print_native_call_arguments fmt (id, el, param_tys)
+        | None -> print_expr_list_with_type fmt (true, el, param_tys, is_c_function)
+      in
       if is_ignored_return then
         fprintf p "@[<hv 2>%a@,(@[<hov 0>%a@]);@]"
           print_function_call_name e1
-          print_expr_list_with_type (true, el, param_tys, is_c_function)
+          print_args ()
       else
         fprintf p "@[<hv 2>%a =@ %a@,(@[<hov 0>%a@]);@]"
           print_place v
           print_function_call_name e1
-          print_expr_list_with_type (true, el, param_tys, is_c_function)
+          print_args ()
     end
   | Smethod_call(v, receiver, method_name, el) ->
       (* Method call: place = receiver.method(args) *)
@@ -2320,7 +2549,36 @@ let is_main_id id =
 
 let sanitized_fun_name id = sanitize_rust_identifier (extern_atom id)
 
+let native_function_parameters function_id fun_name params =
+  let buffer = Buffer.create 64 in
+  Buffer.add_string buffer fun_name;
+  Buffer.add_char buffer '(';
+  List.iteri
+    (fun index (parameter_id, ty) ->
+      if index > 0 then Buffer.add_string buffer ", ";
+      let parameter_name =
+        sanitize_rust_identifier (lookup_ident_name parameter_id)
+      in
+      if StaticAccessAnalysis.is_native_readonly_param function_id parameter_id then
+        match ty with
+        | Rusttypes.Tslice (_, element, _) ->
+            Buffer.add_string buffer parameter_name;
+            Buffer.add_string buffer ": &[";
+            Buffer.add_string buffer (name_rust_type element);
+            Buffer.add_char buffer ']'
+        | _ -> assert false
+      else begin
+        Buffer.add_string buffer "mut ";
+        Buffer.add_string buffer parameter_name;
+        Buffer.add_string buffer ": ";
+        Buffer.add_string buffer (PrintRustsyntax.name_rust_decl_fn_arg "" ty)
+      end)
+    params;
+  Buffer.add_string buffer ")\n";
+  Buffer.contents buffer
+
 let print_function p id f =
+  current_printed_function := Some id;
   setup_local_names f;
   current_function_return_type := f.fn_return;
   if is_main_id id then 
@@ -2393,16 +2651,24 @@ let print_function p id f =
     begin
       current_function_is_main := false;
       let fun_name = sanitized_fun_name id in
-      fprintf p "extern \"C\" fn%s@ "
-                (name_rust_decl_fn
-                   (PrintRustsyntax.name_function_parameters
-                      (fun ident -> sanitize_rust_identifier (lookup_ident_name ident))
-                      fun_name
-                      f.fn_params
-                      f.fn_callconv
-                      f.fn_generic_origins
-                      f.fn_origins_relation)
-                   f.fn_return);
+      let native_function =
+        StaticAccessAnalysis.is_native_readonly_function id
+      in
+      let parameters =
+        if native_function then
+          native_function_parameters id fun_name f.fn_params
+        else
+          PrintRustsyntax.name_function_parameters
+            (fun ident -> sanitize_rust_identifier (lookup_ident_name ident))
+            fun_name
+            f.fn_params
+            f.fn_callconv
+            f.fn_generic_origins
+            f.fn_origins_relation
+      in
+      fprintf p "%sfn%s@ "
+        (if native_function then "" else "extern \"C\" ")
+        (name_rust_decl_fn parameters f.fn_return);
       fprintf p "@[<v 2>{@ ";
         (* Print variables and their types *)
         List.iter 
@@ -2436,7 +2702,8 @@ let print_function p id f =
         f.fn_params; *)
         print_stmt p f.fn_body;
       fprintf p "@;<0 -2>}@]@ @ "
-    end
+    end;
+  current_printed_function := None
 
 let print_fundef p id fd =
   match fd with

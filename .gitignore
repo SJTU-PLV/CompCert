@@ -115,3 +115,15 @@ docs/*
 !docs/scp-performance-plan.md
 !docs/benchmark-p0-2a.md
 !docs/benchmark-p0-2b.md
+!docs/benchmark-p0-2c.md
+!docs/scp-static-first-design.md
+!docs/scp-static-direct-mvp.md
+!docs/scp-static-direct-effects.md
+!docs/scp-readonly-slice-mvp.md
+!docs/scp-pointer-canonicalization.md
+!docs/scp-static-range-analysis.md
+!docs/scp-access-decisions.md
+!docs/scp-static-split-mvp.md
+!docs/scp-struct-access-optimization.md
+!docs/scp-optimization-ablation.md
+!docs/scp-four-variant-experiment-plan.md

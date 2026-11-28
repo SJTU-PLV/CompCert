@@ -2,6 +2,7 @@ import csv
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from experiments import analyze_performance as analysis
@@ -56,6 +57,84 @@ class PerformanceAnalysisTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertNotEqual(first, different)
         self.assertEqual(len(first), 12)
+
+    def test_five_implementation_blocks_are_complete_and_reproducible(self):
+        implementations = ["c", "runtime_only", "static_first", "struct_access", "combined"]
+        first = performance.execution_order(1, 3, 77, implementations)
+        self.assertEqual(first, performance.execution_order(1, 3, 77, implementations))
+        self.assertEqual(len(first), 20)
+        for warmup in (True, False):
+            blocks = 1 if warmup else 3
+            for block in range(blocks):
+                actual = [entry[3] for entry in first
+                          if entry[0] == warmup and entry[1] == block]
+                self.assertEqual(set(actual), set(implementations))
+                self.assertEqual(len(actual), 5)
+
+    def test_variant_config_and_ids(self):
+        config = {"rust_variants": {"runtime_only": [],
+                                     "static_first": ["-fstatic-direct"]}}
+        self.assertEqual(performance.rust_variants(config),
+                         [("runtime_only", []), ("static_first", ["-fstatic-direct"])])
+        self.assertEqual(performance.rust_variants({}), [("rust", [])])
+        for invalid in ({"c": []}, {"Bad-ID": []}, {"ok": ["not-a-flag"]}):
+            with self.assertRaises(ValueError):
+                performance.rust_variants({"rust_variants": invalid})
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate.json"
+            path.write_text('{"schema_version":1,"rust_variants":{"same":[],"same":[]}}')
+            with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+                performance.load_config(path)
+
+    def test_common_batch_size_uses_same_count_for_all_variants(self):
+        self.assertEqual(performance.calibrate_common_batch_size(
+            [2_000_000, 4_000_000, 8_000_000], 200_000_000, 1000), 100)
+        self.assertEqual(performance.calibrate_common_batch_size(
+            [2_000_000, 2_000_000_000, 4_000_000], 200_000_000, 1000,
+            10_000_000_000), 5)
+
+    def test_paired_variant_statistics_and_missing_sample(self):
+        rows = []
+        values = {"c": [10, 12, 11], "runtime_only": [20, 24, 22],
+                  "static_first": [15, 18, 16], "struct_access": [18, 21, 20],
+                  "combined": [14, 17, 15]}
+        for implementation, samples in values.items():
+            for block, value in enumerate(samples):
+                rows.append({"benchmark": "fib", "implementation": implementation,
+                             "block": str(block), "warmup": "false", "valid": "true",
+                             "normalized_duration_ns": str(value)})
+        summary, geomeans = analysis.analyze_variant_rows(
+            rows, [{"benchmark": "fib", "status": "PASS"}],
+            ["runtime_only", "static_first", "struct_access", "combined"], bootstrap_resamples=100,
+            seed=3, expected_repetitions=3)
+        by_impl = {row["implementation"]: row for row in summary}
+        self.assertEqual(by_impl["static_first"]["slowdown_vs_c"], 16 / 11)
+        self.assertEqual(by_impl["static_first"]["change_vs_runtime_only"], 16 / 22 - 1)
+        self.assertEqual(by_impl["static_first"]["paired_median_ratio_vs_c"], 1.5)
+        self.assertAlmostEqual(geomeans["runtime_only"], 2.0)
+        self.assertEqual(by_impl["combined"]["change_vs_static_first"], 15 / 16 - 1)
+        self.assertEqual(by_impl["combined"]["change_vs_struct_access"], 15 / 20 - 1)
+        missing = rows[:-1]
+        failed, _ = analysis.analyze_variant_rows(
+            missing, [{"benchmark": "fib", "status": "PASS"}],
+            ["runtime_only", "static_first", "struct_access", "combined"],
+            expected_repetitions=3)
+        self.assertTrue(all(row["status"] == "MEASUREMENT_FAIL" for row in failed))
+
+    def test_formal_gate_rejects_dirty_and_unknown_environment(self):
+        config = {
+            "warmups": 5, "repetitions": 30, "compile_repetitions": 30,
+            "batch_target_ms": 200, "rust_variants": {"runtime_only": []},
+        }
+        args = SimpleNamespace(smoke=False, skip_compile_times=False)
+        environment = {"operator_confirmation": {
+            "stable_power": "unknown", "thermal_stable": "unknown",
+            "background_load_controlled": "unknown"}}
+        gates = performance.formal_requirements_for(
+            config, args, 25, " M experiments/performance.py", environment)
+        self.assertFalse(gates["clean_worktree"])
+        self.assertFalse(gates["stable_power_confirmed"])
+        self.assertFalse(all(gates.values()))
 
     def test_batch_calibration_and_normalization(self):
         self.assertEqual(performance.calibrate_batch_size(2_000_000, 4_000_000,

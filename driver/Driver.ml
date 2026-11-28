@@ -83,8 +83,14 @@ let export_rustlight_file sourcename ifile =
   let csyntax = parse_c_file sourcename ifile in
   match Compiler.apply_partial
           (SimplExpr.transl_program csyntax)
-          Clight2Rustlight.transl_program with
-  | Errors.OK rustlight -> PrintRustlight.print_if rustlight
+          (fun clight ->
+            StaticAccessAnalysis.reset ();
+            if !option_fstatic_direct then
+              StaticAccessAnalysis.analyze_program clight;
+            Clight2Rustlight.transl_program clight) with
+  | Errors.OK rustlight ->
+      if !option_fstatic_direct then StaticAccessAnalysis.print_summary ();
+      PrintRustlight.print_if rustlight
   | Errors.Error msg ->
       fatal_error (file_loc sourcename) "%a" print_error msg
 
@@ -239,6 +245,8 @@ Code generation options: (use -fno-<opt> to turn off -f<opt>)
   -dclight       Save generated Clight in <file>.light.c
   -dclight0      Save generated Clight in <file>.light.c0 before transpiling
   -drustlight    Save generated Rustlight in <file>.rs
+  -fstatic-direct  Use native Rust indexing for conservatively proven local arrays
+  -fstruct-access  Use scoped Ptr::with_mut for primitive struct-field stores
   -dcminor       Save generated Cminor in <file>.cm
   -drtl          Save RTL at various optimization points in <file>.rtl.<n>
   -dltl          Save LTL after register allocation in <file>.ltl
@@ -325,6 +333,8 @@ let cmdline_actions =
   Exact "-falign-branch-targets", Integer(fun n -> check_align n; option_falignbranchtargets := n);
   Exact "-falign-cond-branches", Integer(fun n -> check_align n; option_faligncondbranchs := n);] @
       f_opt "common" option_fcommon @
+      f_opt "static-direct" option_fstatic_direct @
+      f_opt "struct-access" option_fstruct_access @
 (* Target processor options *)
   (if Configuration.arch = "arm" then
     if Configuration.model = "armv6" then

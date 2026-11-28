@@ -24,6 +24,15 @@ COMPILE_SUMMARY_FIELDS = [
     "benchmark", "phase", "status", "samples", "failures", "mean_ns",
     "median_ns", "stdev_ns", "min_ns", "max_ns", "iqr_ns",
 ]
+VARIANT_SUMMARY_FIELDS = [
+    "benchmark", "implementation", "status", "samples", "failures",
+    "mean_ns", "median_ns", "stdev_ns", "min_ns", "max_ns", "iqr_ns",
+    "slowdown_vs_c", "slowdown_ci_low", "slowdown_ci_high",
+    "change_vs_runtime_only", "change_ci_low", "change_ci_high",
+    "paired_median_ratio_vs_c", "paired_median_ratio_vs_runtime_only",
+    "change_vs_static_first", "change_vs_static_first_ci_low", "change_vs_static_first_ci_high",
+    "change_vs_struct_access", "change_vs_struct_access_ci_low", "change_vs_struct_access_ci_high",
+]
 
 
 def percentile(values, probability):
@@ -92,6 +101,118 @@ def bootstrap_slowdown_ci(c_values, rust_values, *, resamples=2000, seed=0):
         rust_sample = [rng.choice(rust_values) for _ in rust_values]
         ratios.append(slowdown(statistics.median(c_sample), statistics.median(rust_sample)))
     return percentile(ratios, 0.025), percentile(ratios, 0.975)
+
+
+def paired_values(rows, left, right):
+    pairs = {}
+    for row in rows:
+        if row.get("warmup", "").lower() != "false" or row.get("valid", "").lower() != "true":
+            continue
+        implementation = row.get("implementation")
+        if implementation not in (left, right):
+            continue
+        key = row.get("block", row.get("repetition"))
+        pairs.setdefault(key, {})[implementation] = float(row["normalized_duration_ns"])
+    return [(pair[left], pair[right]) for pair in pairs.values()
+            if left in pair and right in pair]
+
+
+def bootstrap_paired_ratio_ci(pairs, *, resamples=2000, seed=0):
+    """CI for ratio-of-medians, resampling complete measurement blocks."""
+    if not pairs or resamples <= 0:
+        return None, None
+    for left, right in pairs:
+        describe([left, right])
+    rng = random.Random(seed)
+    ratios = []
+    for _ in range(resamples):
+        sample = [rng.choice(pairs) for _ in pairs]
+        ratios.append(slowdown(statistics.median(x[0] for x in sample),
+                               statistics.median(x[1] for x in sample)))
+    return percentile(ratios, 0.025), percentile(ratios, 0.975)
+
+
+def median_of_paired_ratios(pairs):
+    return statistics.median(right / left for left, right in pairs) if pairs else None
+
+
+def analyze_variant_rows(rows, preflight, variant_ids, *, bootstrap_resamples=2000,
+                         seed=0, expected_repetitions=None):
+    implementations = ["c", *variant_ids]
+    preflight_by_name = {entry["benchmark"]: entry for entry in preflight}
+    by_benchmark = {}
+    for row in rows:
+        by_benchmark.setdefault(row["benchmark"], []).append(row)
+    output = []
+    slowdowns = {variant: [] for variant in variant_ids}
+    for name in sorted(set(preflight_by_name) | set(by_benchmark)):
+        pre = preflight_by_name.get(name, {})
+        if pre.get("status") != "PASS":
+            for implementation in implementations:
+                output.append({"benchmark": name, "implementation": implementation,
+                               "status": pre.get("status", "NO_PREFLIGHT")})
+            continue
+        measured = [row for row in by_benchmark.get(name, [])
+                    if row.get("warmup", "").lower() == "false"]
+        stats_by_impl = {}
+        failures_by_impl = {}
+        for implementation in implementations:
+            impl_rows = [row for row in measured if row.get("implementation") == implementation]
+            values = [float(row["normalized_duration_ns"]) for row in impl_rows
+                      if row.get("valid", "").lower() == "true"]
+            failures = sum(row.get("valid", "").lower() != "true" for row in impl_rows)
+            if expected_repetitions is not None:
+                failures += abs(expected_repetitions - len(impl_rows))
+            stats_by_impl[implementation] = describe(values)
+            failures_by_impl[implementation] = failures
+        complete = all(stats_by_impl.values()) and not any(failures_by_impl.values())
+        for implementation in implementations:
+            stats = stats_by_impl[implementation]
+            row = {"benchmark": name, "implementation": implementation,
+                   "status": "PASS" if complete else "MEASUREMENT_FAIL",
+                   "samples": stats["n"] if stats else 0,
+                   "failures": failures_by_impl[implementation]}
+            if stats:
+                row.update({f"{field}_ns": stats[field]
+                            for field in ("mean", "median", "stdev", "min", "max", "iqr")})
+            if complete and implementation != "c":
+                c_pairs = paired_values(measured, "c", implementation)
+                low, high = bootstrap_paired_ratio_ci(
+                    c_pairs, resamples=bootstrap_resamples,
+                    seed=seed + sum((name + implementation).encode("utf-8")))
+                row.update(
+                    slowdown_vs_c=slowdown(stats_by_impl["c"]["median"], stats["median"]),
+                    slowdown_ci_low=low, slowdown_ci_high=high,
+                    paired_median_ratio_vs_c=median_of_paired_ratios(c_pairs),
+                )
+                slowdowns[implementation].append(row["slowdown_vs_c"])
+                if implementation != "runtime_only" and "runtime_only" in stats_by_impl:
+                    base_pairs = paired_values(measured, "runtime_only", implementation)
+                    rel_low, rel_high = bootstrap_paired_ratio_ci(
+                        base_pairs, resamples=bootstrap_resamples,
+                        seed=seed + 17 + sum((name + implementation).encode("utf-8")))
+                    ratio = slowdown(stats_by_impl["runtime_only"]["median"], stats["median"])
+                    row.update(change_vs_runtime_only=ratio - 1.0,
+                               change_ci_low=rel_low - 1.0 if rel_low is not None else None,
+                               change_ci_high=rel_high - 1.0 if rel_high is not None else None,
+                               paired_median_ratio_vs_runtime_only=
+                                   median_of_paired_ratios(base_pairs))
+                if implementation == "combined":
+                    for baseline in ("static_first", "struct_access"):
+                        if baseline not in stats_by_impl:
+                            continue
+                        pairs = paired_values(measured, baseline, implementation)
+                        extra_low, extra_high = bootstrap_paired_ratio_ci(
+                            pairs, resamples=bootstrap_resamples,
+                            seed=seed + 31 + sum((name + baseline).encode("utf-8")))
+                        extra = slowdown(stats_by_impl[baseline]["median"], stats["median"]) - 1.0
+                        row[f"change_vs_{baseline}"] = extra
+                        row[f"change_vs_{baseline}_ci_low"] = \
+                            extra_low - 1.0 if extra_low is not None else None
+                        row[f"change_vs_{baseline}_ci_high"] = \
+                            extra_high - 1.0 if extra_high is not None else None
+            output.append(row)
+    return output, {variant: geometric_mean(values) for variant, values in slowdowns.items()}
 
 
 def read_samples(path):
@@ -196,14 +317,37 @@ def analyze_directory(experiment_dir):
     manifest = json.loads((experiment_dir / "manifest.json").read_text(encoding="utf-8"))
     preflight = json.loads((experiment_dir / "preflight.json").read_text(encoding="utf-8"))["benchmarks"]
     rows = read_samples(experiment_dir / "raw_samples.csv")
-    summary, paper, geomean = analyze_rows(
-        rows, preflight,
-        bootstrap_resamples=int(manifest["measurement"]["bootstrap_resamples"]),
-        seed=int(manifest["measurement"]["random_seed"]),
-        expected_repetitions=int(manifest["measurement"]["repetitions"]),
-    )
-    write_csv(experiment_dir / "summary.csv", SUMMARY_FIELDS, summary)
-    write_csv(experiment_dir / "paper_table.csv", PAPER_FIELDS, paper)
+    configured_variants = manifest.get("configuration", {}).get("rust_variants")
+    if configured_variants is None:
+        summary, paper, geomean = analyze_rows(
+            rows, preflight,
+            bootstrap_resamples=int(manifest["measurement"]["bootstrap_resamples"]),
+            seed=int(manifest["measurement"]["random_seed"]),
+            expected_repetitions=int(manifest["measurement"]["repetitions"]),
+        )
+        write_csv(experiment_dir / "summary.csv", SUMMARY_FIELDS, summary)
+        write_csv(experiment_dir / "paper_table.csv", PAPER_FIELDS, paper)
+        geometric_means = {"rust": geomean}
+        method = "slowdown = Rust median normalized time / C median normalized time"
+    else:
+        summary, geometric_means = analyze_variant_rows(
+            rows, preflight, list(configured_variants),
+            bootstrap_resamples=int(manifest["measurement"]["bootstrap_resamples"]),
+            seed=int(manifest["measurement"]["random_seed"]),
+            expected_repetitions=int(manifest["measurement"]["repetitions"]),
+        )
+        write_csv(experiment_dir / "summary.csv", VARIANT_SUMMARY_FIELDS, summary)
+        paper = [{"Benchmark": row["benchmark"], "Implementation": row["implementation"],
+                  "Median_ms": (row.get("median_ns") or 0) / 1_000_000.0,
+                  "Slowdown": row.get("slowdown_vs_c", ""),
+                  "Samples": row.get("samples", 0), "Status": row["status"]}
+                 for row in summary]
+        write_csv(experiment_dir / "paper_table.csv",
+                  ["Benchmark", "Implementation", "Median_ms", "Slowdown", "Samples", "Status"],
+                  paper)
+        geomean = geometric_means.get("runtime_only")
+        method = ("slowdown = implementation median normalized time / C median normalized time; "
+                  "paired CIs resample complete blocks")
     compile_path = experiment_dir / "compile_times.csv"
     compile_summary = analyze_compile_rows(
         read_samples(compile_path),
@@ -212,9 +356,11 @@ def analyze_directory(experiment_dir):
     write_csv(experiment_dir / "compile_summary.csv", COMPILE_SUMMARY_FIELDS, compile_summary)
     payload = {
         "schema_version": 1,
-        "method": "slowdown = Rust median normalized time / C median normalized time",
+        "method": method,
         "geometric_mean_slowdown": geomean,
-        "benchmarks_in_geometric_mean": [r["benchmark"] for r in summary if r["status"] == "PASS"],
+        "geometric_mean_slowdown_by_variant": geometric_means,
+        "benchmarks_in_geometric_mean": sorted({r["benchmark"] for r in summary
+                                                 if r["status"] == "PASS"}),
         "summary": summary,
         "compile_summary": compile_summary,
     }

@@ -90,6 +90,41 @@ fn ordinary_load_and_store_still_work() {
 }
 
 #[test]
+fn scoped_mutation_matches_store_for_borrowed_owner() {
+    let mut values = [1_i32, 2, 3];
+    let pointer = Ptr::from_ref(&mut values[..]).offset(1);
+    pointer.with_mut(0, |value| *value += 7);
+    assert_eq!(pointer.load(0), 9);
+    assert_eq!(values, [1, 9, 3]);
+}
+
+#[test]
+fn scoped_mutation_preserves_erased_bounds_and_alignment() {
+    let mut values = [0x0102_0304_u32, 7_u32];
+    let bytes = Ptr::from_ref(&mut values[..]).cast::<u8>();
+    let words = bytes.cast::<u32>();
+    words.with_mut(1, |value| *value = 11);
+    assert_eq!(words.load(1), 11);
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        words.with_mut(2, |_| {});
+    }))
+    .is_err());
+}
+
+#[test]
+fn scoped_mutation_uses_shared_dynamic_borrow_state() {
+    let mut values = [4_i32];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    let alias = pointer.clone();
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        pointer.with_mut(0, |_| {
+            let _ = alias.load(0);
+        });
+    }))
+    .is_err());
+}
+
+#[test]
 fn one_past_pointer_can_be_formed_but_not_dereferenced() {
     let mut values = [1_u32, 2];
     let end = Ptr::from_ref(&mut values[..]).offset(2);

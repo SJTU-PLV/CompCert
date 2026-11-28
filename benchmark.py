@@ -76,7 +76,8 @@ def relative_path(value):
 def benchmark_single_file(c_file_path, ccomp_bin, runtime_path, temp_dir,
                           *, gcc='gcc', rustc='rustc', timeout=10.0,
                           compile_timeout=60.0, keep_failures=False,
-                          continue_translation_failure=False, config=None):
+                          continue_translation_failure=False, config=None,
+                          ccomp_flags=()):
     source = Path(c_file_path).resolve()
     config = config or {}
     mode = config.get('stdout_mode', 'exact')
@@ -94,7 +95,8 @@ def benchmark_single_file(c_file_path, ccomp_bin, runtime_path, temp_dir,
     commands = {
         'c_compile': [gcc, *GCC_FLAGS, str(source), '-o', str(exe_c), '-lm'],
         'c_run': [str(exe_c), *config.get('args', [])],
-        'translation': [str(Path(ccomp_bin).resolve()), '-drustlight', str(source)],
+        'translation': [str(Path(ccomp_bin).resolve()), '-drustlight',
+                        *ccomp_flags, str(source)],
         'rust_compile': [rustc, *RUST_FLAGS, '-L', str(Path(runtime_path).resolve()),
                          str(rs), '-o', str(exe_rs)],
         'rust_run': [str(exe_rs), *config.get('args', [])],
@@ -234,6 +236,10 @@ def main(argv=None):
     parser.add_argument('--keep-failures', action='store_true', help='Keep failed case workspaces and raw logs')
     parser.add_argument('--continue-translation-failure', action='store_true',
                         help='Diagnose Rust artifact after nonzero ccomp exit; never converts failure to PASS')
+    parser.add_argument('--static-direct', action='store_true',
+                        help='Pass -fstatic-direct to ccomp (strict PASS rules are unchanged)')
+    parser.add_argument('--struct-access', action='store_true',
+                        help='Pass -fstruct-access to ccomp (strict PASS rules are unchanged)')
     parser.add_argument('--config', type=Path, help='JSON mapping benchmark stems to explicit input/output policies')
     parser.add_argument('--results', type=Path, default=Path('benchmark_results.csv'), help='CSV path; sibling .json is also written')
     args = parser.parse_args(argv)
@@ -276,7 +282,10 @@ def main(argv=None):
             gcc=args.gcc, rustc=args.rustc, timeout=args.timeout, compile_timeout=args.compile_timeout,
             keep_failures=args.keep_failures,
             continue_translation_failure=args.continue_translation_failure,
-            config=config.get(source.stem))
+            config=config.get(source.stem),
+            ccomp_flags=tuple(flag for enabled, flag in (
+                (args.static_direct, '-fstatic-direct'),
+                (args.struct_access, '-fstruct-access')) if enabled))
         results.append(result)
         print(f"{source.stem}: {result['Status']}", flush=True)
     summary = dict(Counter(r['Status'] for r in results))

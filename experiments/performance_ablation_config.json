@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "profile": "scp-four-variant-ablation",
+  "c_compiler": "gcc",
+  "rust_compiler": "rustc",
+  "rust_target": null,
+  "c_flags": ["-O3", "-Wno-return-type", "-Wno-implicit-int"],
+  "c_link_flags": ["-lm"],
+  "rust_flags": ["-O", "--cap-lints=allow"],
+  "rust_variants": {
+    "runtime_only": [],
+    "static_first": ["-fstatic-direct"],
+    "struct_access": ["-fstruct-access"],
+    "combined": ["-fstatic-direct", "-fstruct-access"]
+  },
+  "optimization_disclosure": {
+    "c_optimization": "-O3",
+    "rust_optimization": "-O; identical for every Rust variant",
+    "variant_difference": "Only the listed ccomp translation flags differ",
+    "lto": "unspecified; toolchain default",
+    "codegen_units": "unspecified; rustc default",
+    "panic": "unspecified; rustc default",
+    "overflow_checks": "unspecified; rustc optimized-build default",
+    "debug_assertions": "unspecified; rustc optimized-build default"
+  },
+  "warmups": 5,
+  "repetitions": 30,
+  "compile_repetitions": 30,
+  "random_seed": 20261024,
+  "batch_target_ms": 200.0,
+  "batch_max_predicted_seconds": 10.0,
+  "max_batch_size": 10000,
+  "run_timeout_seconds": 30.0,
+  "compile_timeout_seconds": 120.0,
+  "bootstrap_resamples": 2000,
+  "require_same_binary_architecture": true,
+  "environment_confirmation": {
+    "stable_power": "unknown",
+    "thermal_stable": "unknown",
+    "background_load_controlled": "unknown"
+  },
+  "known_exclusions": {
+    "vmach": {
+      "status": "EXCLUDED_KNOWN_FAILURE",
+      "reason": "RUST_RUNTIME_FAIL: pointer-integer round trip loses allocation provenance; source also contains signed-left-shift UB"
+    }
+  },
+  "benchmarks": {
+    "knucleotide": {
+      "inputs": ["Results/knucleotide-input.txt"]
+    }
+  }
+}

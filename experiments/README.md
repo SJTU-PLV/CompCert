@@ -22,6 +22,47 @@ runner. Performance data are written below the repository's ignored
 `all` runs all four stages. A later stage refuses a configuration different
 from the one recorded in `manifest.json`.
 
+## Four-variant ablation mode
+
+`performance_ablation_config.json` adds an ordered `rust_variants` mapping.
+Each value is a list of flags passed to `ccomp -drustlight` (never to rustc):
+
+```json
+{
+  "runtime_only": [],
+  "static_first": ["-fstatic-direct"],
+  "struct_access": ["-fstruct-access"],
+  "combined": ["-fstatic-direct", "-fstruct-access"]
+}
+```
+
+Every variant has a separate generated `.rs`, executable, run directory and
+preflight record. Each warmup/measurement block contains C plus all configured
+variants in a seeded random order. A single common batch size is calibrated
+for all implementations, so every sample performs the same number of fresh
+process launches. `implementation`, `block`, and `order_in_block` preserve the
+actual order in `raw_samples.csv`.
+
+Translation and Rust compilation phases are named, for example,
+`translation:static_first` and `rust_compile:static_first`; C compilation is
+recorded only once per repetition. Variant summaries use ratio of medians for
+the headline slowdown. Bootstrap intervals resample complete paired blocks;
+`paired_median_ratio_*` is separately named and means the median of per-block
+ratios.
+
+Dry-run command (always non-formal):
+
+```sh
+python3 experiments/performance.py --stage all --smoke \
+  --config experiments/performance_ablation_config.json \
+  --only almabench --only nbody --only sha3 --only siphash24 \
+  --warmups 1 --repetitions 3 --compile-repetitions 1 \
+  --batch-target-ms 20
+```
+
+The legacy configuration has no `rust_variants`; it continues to emit exactly
+the historical `c`/`rust` implementations and legacy summary columns.
+
 ## Smoke test
 
 This validates the framework and is explicitly marked non-formal:
@@ -44,6 +85,21 @@ defaults, the formal command is:
 ```sh
 python3 experiments/performance.py --stage all
 ```
+
+For the four-variant experiment, review the environment confirmations in the
+ablation config and run:
+
+```sh
+python3 experiments/performance.py --stage all \
+  --config experiments/performance_ablation_config.json \
+  --confirm-stable-power --confirm-thermal-stable \
+  --confirm-background-load-controlled
+```
+
+In multi-variant mode `formal_results` additionally requires explicit `true`
+operator confirmations for stable power, thermal stability, and controlled
+background load. Automatic observations are recorded at the start and end,
+but are not treated as proof of a controlled environment.
 
 The default is 5 warmups, 30 execution samples, 30 compile/translation
 samples, a fixed seed, and a 200 ms minimum target for the faster executable
