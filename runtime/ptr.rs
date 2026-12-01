@@ -188,9 +188,12 @@ impl<T> Ptr<T> {
     }
 
     fn actual_index(&self, idx: usize) -> usize {
+        self.actual_index_from(self.offset, idx)
+    }
+
+    fn actual_index_from(&self, base_offset: isize, idx: usize) -> usize {
         let idx_isize = isize::try_from(idx).expect("index overflow");
-        let actual = self
-            .offset
+        let actual = base_offset
             .checked_add(idx_isize)
             .expect("pointer offset overflow");
         assert!(actual >= 0, "pointer index before allocation start");
@@ -201,7 +204,7 @@ impl<T> Ptr<T> {
             idx,
             actual,
             len,
-            self.offset
+            base_offset
         );
         actual as usize
     }
@@ -214,7 +217,19 @@ impl<T> Ptr<T> {
     }
 
     fn checked_erased_index(&self, idx: usize, byte_len: usize) -> isize {
-        let signed = self.signed_index(idx);
+        self.checked_erased_index_from(self.offset, idx, byte_len)
+    }
+
+    fn checked_erased_index_from(
+        &self,
+        base_offset: isize,
+        idx: usize,
+        byte_len: usize,
+    ) -> isize {
+        let idx_isize = isize::try_from(idx).expect("index overflow");
+        let signed = base_offset
+            .checked_add(idx_isize)
+            .expect("pointer offset overflow");
         assert!(signed >= 0, "pointer index before allocation start");
         let element_size = mem::size_of::<T>();
         assert!(element_size != 0, "zero-sized pointer elements are unsupported");
@@ -229,9 +244,15 @@ impl<T> Ptr<T> {
             signed,
             byte_len,
             element_size,
-            self.offset
+            base_offset
         );
         signed
+    }
+
+    fn resolved_offset(&self, delta: isize) -> isize {
+        self.offset
+            .checked_add(delta)
+            .expect("pointer offset overflow")
     }
 
     pub fn is_null(&self) -> bool {
@@ -255,12 +276,16 @@ impl<T> Ptr<T> {
     }
 
     pub fn store(&self, idx: usize, val: T) {
+        self.store_from(self.offset, idx, val)
+    }
+
+    fn store_from(&self, base_offset: isize, idx: usize, val: T) {
         match &self.owner {
             PtrOwner::Heap {
                 allocation,
                 borrow_flag,
             } => {
-                let actual = self.actual_index(idx);
+                let actual = self.actual_index_from(base_offset, idx);
                 let _guard = borrow_flag.borrow_mut();
                 let mut borrowed = allocation.borrow_mut();
                 borrowed[actual] = val;
@@ -271,7 +296,10 @@ impl<T> Ptr<T> {
                 borrow_flag,
             } => {
                 let _guard = borrow_flag.borrow_mut();
-                let signed = self.signed_index(idx);
+                let idx_isize = isize::try_from(idx).expect("index overflow");
+                let signed = base_offset
+                    .checked_add(idx_isize)
+                    .expect("pointer offset overflow");
                 assert!(signed >= 0, "pointer index before allocation start");
                 let bound_len = self.len.unwrap_or(*len);
                 assert!(
@@ -280,7 +308,7 @@ impl<T> Ptr<T> {
                     idx,
                     signed,
                     bound_len,
-                    self.offset
+                    base_offset
                 );
                 unsafe {
                     let slot = base.as_ptr().offset(signed);
@@ -294,14 +322,34 @@ impl<T> Ptr<T> {
                 ..
             } => {
                 let _guard = borrow_flag.borrow_mut();
-                let signed = self.checked_erased_index(idx, *byte_len);
+                let signed = self.checked_erased_index_from(base_offset, idx, *byte_len);
                 unsafe { ptr::write(base.as_ptr().cast::<T>().offset(signed), val) }
             }
             PtrOwner::Null => panic!("store through NULL ptr"),
         }
     }
 
+    /// Store through a derived pointer without cloning its owner.  The value
+    /// is supplied by a closure so the checked offset arithmetic happens
+    /// before RHS evaluation, while bounds and dynamic-borrow checks retain
+    /// their original position after RHS evaluation.
+    pub fn store_at_with(&self, delta: isize, value: impl FnOnce() -> T)
+    where
+        T: Copy,
+    {
+        let base_offset = self.resolved_offset(delta);
+        let val = value();
+        self.store_from(base_offset, 0, val);
+    }
+
     pub fn load(&self, idx: usize) -> T
+    where
+        T: Clone,
+    {
+        self.load_from(self.offset, idx)
+    }
+
+    fn load_from(&self, base_offset: isize, idx: usize) -> T
     where
         T: Clone,
     {
@@ -310,7 +358,7 @@ impl<T> Ptr<T> {
                 allocation,
                 borrow_flag,
             } => {
-                let actual = self.actual_index(idx);
+                let actual = self.actual_index_from(base_offset, idx);
                 let _guard = borrow_flag.borrow();
                 let borrowed = allocation.borrow();
                 borrowed[actual].clone()
@@ -321,7 +369,10 @@ impl<T> Ptr<T> {
                 borrow_flag,
             } => {
                 let _guard = borrow_flag.borrow();
-                let signed = self.signed_index(idx);
+                let idx_isize = isize::try_from(idx).expect("index overflow");
+                let signed = base_offset
+                    .checked_add(idx_isize)
+                    .expect("pointer offset overflow");
                 assert!(signed >= 0, "pointer index before allocation start");
                 let bound_len = self.len.unwrap_or(*len);
                 assert!(
@@ -330,7 +381,7 @@ impl<T> Ptr<T> {
                     idx,
                     signed,
                     bound_len,
-                    self.offset
+                    base_offset
                 );
                 unsafe { (*base.as_ptr().offset(signed)).clone() }
             }
@@ -341,7 +392,7 @@ impl<T> Ptr<T> {
                 ..
             } => {
                 let _guard = borrow_flag.borrow();
-                let signed = self.checked_erased_index(idx, *byte_len);
+                let signed = self.checked_erased_index_from(base_offset, idx, *byte_len);
                 unsafe { (*base.as_ptr().cast::<T>().offset(signed)).clone() }
             }
             PtrOwner::Null => {
@@ -355,6 +406,15 @@ impl<T> Ptr<T> {
                 panic!("load through NULL ptr")
             }
         }
+    }
+
+    /// Load through a derived pointer without cloning its owner.
+    pub fn load_at(&self, delta: isize) -> T
+    where
+        T: Clone,
+    {
+        let base_offset = self.resolved_offset(delta);
+        self.load_from(base_offset, 0)
     }
 
     pub fn with_ref<R>(&self, idx: usize, f: impl FnOnce(&T) -> R) -> R {

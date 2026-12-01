@@ -36,6 +36,7 @@ let option_finline_asm = ref false
 let option_fcommon = ref true
 let option_fstatic_direct = ref false
 let option_fstruct_access = ref false
+let option_ffused_ptr_access = ref false
 let option_mthumb = ref (Configuration.model = "armv7m")
 let option_Osize = ref false
 let option_finline = ref true

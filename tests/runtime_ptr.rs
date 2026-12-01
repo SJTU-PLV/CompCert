@@ -140,3 +140,126 @@ fn negative_offset_survives_same_size_cast_without_expanding_bounds() {
     assert_eq!(before.offset(1).load(0), 10_u32);
     assert!(catch_unwind(AssertUnwindSafe(|| before.load(0))).is_err());
 }
+
+#[test]
+fn fused_borrowed_load_store_support_positive_and_negative_offsets() {
+    let mut values = [10_i32, 20, 30, 40];
+    let middle = Ptr::from_ref(&mut values[..]).offset(2);
+    assert_eq!(middle.load_at(-1), 20);
+    middle.store_at_with(1, || 99);
+    assert_eq!(values, [10, 20, 30, 99]);
+}
+
+#[test]
+fn fused_heap_access_preserves_owner_and_bounds() {
+    let pointer = Ptr::<i32>::alloc(3);
+    pointer.store_at_with(2, || 7);
+    assert_eq!(pointer.load_at(2), 7);
+    assert!(catch_unwind(AssertUnwindSafe(|| pointer.load_at(3))).is_err());
+}
+
+#[test]
+fn fused_erased_access_preserves_byte_bounds() {
+    let mut words = [0x0102_0304_u32, 0x1112_1314_u32];
+    let bytes = Ptr::from_ref(&mut words[..]).cast::<u8>();
+    assert_eq!(bytes.load_at(7), words[1].to_ne_bytes()[3]);
+    assert!(catch_unwind(AssertUnwindSafe(|| bytes.load_at(8))).is_err());
+}
+
+#[test]
+fn fused_store_checks_offset_overflow_before_rhs() {
+    let mut values = [1_i32];
+    let pointer = Ptr::from_ref(&mut values[..]).offset(isize::MAX);
+    let rhs_ran = std::cell::Cell::new(false);
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        pointer.store_at_with(1, || {
+            rhs_ran.set(true);
+            2
+        });
+    }))
+    .is_err());
+    assert!(!rhs_ran.get());
+}
+
+#[test]
+fn fused_store_evaluates_rhs_before_bounds_and_borrow_checks() {
+    let mut values = [1_i32];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    let rhs_ran = std::cell::Cell::new(false);
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        pointer.store_at_with(1, || {
+            rhs_ran.set(true);
+            2
+        });
+    }))
+    .is_err());
+    assert!(rhs_ran.get());
+}
+
+#[test]
+fn fused_null_and_one_past_accesses_are_rejected() {
+    let null = Ptr::<i32>::null();
+    assert!(catch_unwind(AssertUnwindSafe(|| null.load_at(0))).is_err());
+    let mut values = [1_i32, 2];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    let _one_past = pointer.offset(2).as_ptr();
+    assert!(catch_unwind(AssertUnwindSafe(|| pointer.load_at(2))).is_err());
+}
+
+#[test]
+fn fused_access_uses_shared_dynamic_borrow_state() {
+    let mut values = [4_i32, 5];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    let alias = pointer.clone();
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        pointer.with_mut(0, |_| {
+            let _ = alias.load_at(1);
+        });
+    }))
+    .is_err());
+}
+
+#[test]
+fn fused_rhs_may_modify_an_alias_before_the_final_store() {
+    let mut values = [1_i32, 2];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    let alias = pointer.clone();
+    pointer.store_at_with(1, || {
+        alias.store(0, 9);
+        7
+    });
+    assert_eq!(values, [9, 7]);
+}
+
+#[test]
+fn fused_rhs_panic_does_not_perform_the_final_store() {
+    let mut values = [1_i32, 2];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    assert!(catch_unwind(AssertUnwindSafe(|| {
+        pointer.store_at_with(1, || panic!("rhs panic"));
+    }))
+    .is_err());
+    assert_eq!(values, [1, 2]);
+}
+
+#[test]
+fn fused_erased_keepalive_survives_source_drop() {
+    let words = Ptr::<u32>::alloc(2);
+    words.store(0, 0x0102_0304);
+    let bytes = words.cast::<u8>();
+    drop(words);
+    assert_eq!(bytes.load_at(0), 0x0102_0304_u32.to_ne_bytes()[0]);
+}
+
+#[test]
+fn legacy_and_fused_paths_reject_the_same_invalid_final_offsets() {
+    let mut values = [1_i32, 2];
+    let pointer = Ptr::from_ref(&mut values[..]);
+    for delta in [-1_isize, 2, isize::MAX] {
+        let legacy = catch_unwind(AssertUnwindSafe(|| {
+            pointer.clone().offset(delta).load(0)
+        }));
+        let fused = catch_unwind(AssertUnwindSafe(|| pointer.load_at(delta)));
+        assert_eq!(legacy.is_err(), fused.is_err(), "delta={delta}");
+    }
+}

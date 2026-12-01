@@ -127,3 +127,8 @@ docs/*
 !docs/scp-struct-access-optimization.md
 !docs/scp-optimization-ablation.md
 !docs/scp-four-variant-experiment-plan.md
+!docs/scp-four-variant-full-exploratory.md
+!docs/scp-performance-bottleneck-roadmap.md
+!docs/scp-fused-ptr-access-mvp.md
+!docs/scp-six-variant-fused-ablation.md
+!docs/scp-paper-evidence-inventory.md

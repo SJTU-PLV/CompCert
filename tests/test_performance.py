@@ -71,6 +71,20 @@ class PerformanceAnalysisTests(unittest.TestCase):
                 self.assertEqual(set(actual), set(implementations))
                 self.assertEqual(len(actual), 5)
 
+    def test_seven_implementation_blocks_are_complete_and_reproducible(self):
+        implementations = ["c", "runtime_only", "static_first", "struct_access",
+                           "combined", "fused_only", "combined_fused"]
+        order = performance.execution_order(2, 3, 20261024, implementations)
+        self.assertEqual(order,
+                         performance.execution_order(2, 3, 20261024, implementations))
+        self.assertEqual(len(order), (2 + 3) * 7)
+        for warmup, blocks in ((True, 2), (False, 3)):
+            for block in range(blocks):
+                actual = [entry[3] for entry in order
+                          if entry[0] == warmup and entry[1] == block]
+                self.assertEqual(set(actual), set(implementations))
+                self.assertEqual(len(actual), 7)
+
     def test_variant_config_and_ids(self):
         config = {"rust_variants": {"runtime_only": [],
                                      "static_first": ["-fstatic-direct"]}}

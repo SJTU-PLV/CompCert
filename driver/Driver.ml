@@ -247,6 +247,7 @@ Code generation options: (use -fno-<opt> to turn off -f<opt>)
   -drustlight    Save generated Rustlight in <file>.rs
   -fstatic-direct  Use native Rust indexing for conservatively proven local arrays
   -fstruct-access  Use scoped Ptr::with_mut for primitive struct-field stores
+  -ffused-ptr-access  Fuse immediate checked Ptr offset and load/store access
   -dcminor       Save generated Cminor in <file>.cm
   -drtl          Save RTL at various optimization points in <file>.rtl.<n>
   -dltl          Save LTL after register allocation in <file>.ltl
@@ -335,6 +336,7 @@ let cmdline_actions =
       f_opt "common" option_fcommon @
       f_opt "static-direct" option_fstatic_direct @
       f_opt "struct-access" option_fstruct_access @
+      f_opt "fused-ptr-access" option_ffused_ptr_access @
 (* Target processor options *)
   (if Configuration.arch = "arm" then
     if Configuration.model = "armv6" then

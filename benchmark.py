@@ -240,6 +240,8 @@ def main(argv=None):
                         help='Pass -fstatic-direct to ccomp (strict PASS rules are unchanged)')
     parser.add_argument('--struct-access', action='store_true',
                         help='Pass -fstruct-access to ccomp (strict PASS rules are unchanged)')
+    parser.add_argument('--fused-ptr-access', action='store_true',
+                        help='Pass -ffused-ptr-access to ccomp (strict PASS rules are unchanged)')
     parser.add_argument('--config', type=Path, help='JSON mapping benchmark stems to explicit input/output policies')
     parser.add_argument('--results', type=Path, default=Path('benchmark_results.csv'), help='CSV path; sibling .json is also written')
     args = parser.parse_args(argv)
@@ -285,7 +287,8 @@ def main(argv=None):
             config=config.get(source.stem),
             ccomp_flags=tuple(flag for enabled, flag in (
                 (args.static_direct, '-fstatic-direct'),
-                (args.struct_access, '-fstruct-access')) if enabled))
+                (args.struct_access, '-fstruct-access'),
+                (args.fused_ptr_access, '-ffused-ptr-access')) if enabled))
         results.append(result)
         print(f"{source.stem}: {result['Status']}", flush=True)
     summary = dict(Counter(r['Status'] for r in results))

@@ -137,6 +137,13 @@ let external_function_names : StringSet.t ref = ref StringSet.empty
 let current_printed_function : AST.ident option ref = ref None
 let current_name_map = Hashtbl.create 97
 let used_local_names : StringSet.t ref = ref StringSet.empty
+let fused_load_count = ref 0
+let fused_store_count = ref 0
+let fused_fallback_complex_base = ref 0
+let fused_fallback_delta = ref 0
+let fused_fallback_cast = ref 0
+let fused_fallback_noncopy_store = ref 0
+let fused_cast_tainted_locals : AST.ident list ref = ref []
 
 let rust_reserved_keywords =
   let keywords = [
@@ -239,6 +246,39 @@ let rec is_ptr_place (p: place) =
 and is_stable_local_ptr_place = function
   | Plocal (_, Rusttypes.Tslice (Rusttypes.Mutable, _, _)) -> true
   | _ -> false
+
+and is_runtime_stable_local_ptr_place = function
+  | Plocal (id, Rusttypes.Tslice (_, _, _)) ->
+      (match !current_printed_function with
+       | Some function_id ->
+           not (StaticAccessAnalysis.is_native_readonly_param function_id id)
+           && not (List.mem id !fused_cast_tainted_locals)
+       | None -> true)
+  | _ -> false
+
+and stable_fused_delta = function
+  | Econst_int (_, ty) | Econst_long (_, ty) -> is_integer_type ty
+  | Eplace (Plocal (_, ty), _) -> is_integer_type ty
+  | _ -> false
+
+and fused_pointer_parts = function
+  | Ebinop (Oadd, Eplace (place, _), delta, _)
+      when is_runtime_stable_local_ptr_place place && stable_fused_delta delta ->
+      Some (place, delta, false)
+  | Ebinop (Osub, Eplace (place, _), delta, _)
+      when is_runtime_stable_local_ptr_place place && stable_fused_delta delta ->
+      Some (place, delta, true)
+  | _ -> None
+
+and note_fused_fallback = function
+  | Ebinop ((Oadd | Osub), Eplace (place, _), delta, _)
+      when is_runtime_stable_local_ptr_place place && not (stable_fused_delta delta) ->
+      incr fused_fallback_delta
+  | Ebinop ((Oadd | Osub), _, _, _) ->
+      incr fused_fallback_complex_base
+  | Eas (_, Rusttypes.Tslice (_, _, _)) ->
+      incr fused_fallback_cast
+  | _ -> ()
 
 and extract_pointer_field_place (p: place) =
   match p with
@@ -678,7 +718,39 @@ and pexpr p (prec, e) =
        | None, Some place ->
            fprintf p "%a[%a]" print_place place print_static_index index
        | None, None ->
-           fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index)))
+           if !Clflags.option_ffused_ptr_access then
+             (match fused_pointer_parts pointer with
+              | Some (place, delta, negative) ->
+                  incr fused_load_count;
+                  if negative then
+                    fprintf p "%a.load_at(-((%a) as isize))"
+                      print_place place pexpr (0, delta)
+                  else
+                    (* The established Oadd dereference path is
+                       `base.clone().load(delta as usize)`, not
+                       `offset(delta).load(0)`.  Keep the exact signed-to-usize
+                       conversion and panic behavior; only remove the
+                       unnecessary receiver clone. *)
+                    fprintf p "%a.load((%a) as usize)"
+                      print_place place pexpr (0, delta)
+              | None ->
+                  note_fused_fallback pointer;
+                  fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index))
+           else
+             fprintf p "%a.load((%a) as usize)" pexpr (0, base) pexpr (0, index)))
+  | Ederef((Ebinop(Osub, _, _, _) as pointer), _) when !Clflags.option_ffused_ptr_access ->
+      (match fused_pointer_parts pointer with
+       | Some (place, delta, _) ->
+           incr fused_load_count;
+           fprintf p "%a.load_at(-((%a) as isize))"
+             print_place place pexpr (0, delta)
+       | None ->
+           note_fused_fallback pointer;
+           fprintf p "%a.load(0)" pexpr (0, pointer))
+  | Ederef((Eas (_, Rusttypes.Tslice (_, _, _)) as pointer), _)
+      when !Clflags.option_ffused_ptr_access ->
+      note_fused_fallback pointer;
+      fprintf p "%a.load(0)" pexpr (0, pointer)
   | Ederef(pe, ty) ->
       (match native_readonly_pointer pe with
        | Some (place, offset) when Int64.compare offset 0L >= 0 ->
@@ -2047,6 +2119,43 @@ and print_stmt_raw p (s: Rustlight.statement) =
                 pexpr (0, base_expr)
                 pexpr (0, index_expr)
                 (print_store_expr elem_ty) e
+            | None when !Clflags.option_ffused_ptr_access ->
+              let pointer = Ebinop (Oadd, base_expr, index_expr, base_ty) in
+              (match fused_pointer_parts pointer with
+               | Some (place, delta, negative) ->
+                   let target_ty =
+                     match pointed_type base_ty with
+                     | Some elem_ty -> elem_ty
+                     | None -> type_of_place v
+                   in
+                   if is_primitive_scalar_type target_ty then begin
+                     incr fused_store_count;
+                     if negative then
+                       fprintf p "@[<hv 2>%a.store_at_with(-((%a) as isize), || %a);@]"
+                         print_place place pexpr (0, delta)
+                         (print_store_expr target_ty) e
+                     else
+                       fprintf p "@[<hv 2>%a.store_at_with((%a) as isize, || %a);@]"
+                         print_place place pexpr (0, delta)
+                         (print_store_expr target_ty) e
+                   end else begin
+                     incr fused_fallback_noncopy_store;
+                     fprintf p "@[<hv 2>%a.store((%a) as usize, %a);@]"
+                       pexpr (0, base_expr)
+                       pexpr (0, index_expr)
+                       (print_store_expr target_ty) e
+                   end
+               | None ->
+                   note_fused_fallback pointer;
+                   let target_ty =
+                     match pointed_type base_ty with
+                     | Some elem_ty -> elem_ty
+                     | None -> type_of_place v
+                   in
+                   fprintf p "@[<hv 2>%a.store((%a) as usize, %a);@]"
+                     pexpr (0, base_expr)
+                     pexpr (0, index_expr)
+                     (print_store_expr target_ty) e)
             | None ->
               let target_ty =
                 match pointed_type base_ty with
@@ -2099,6 +2208,42 @@ and print_stmt_raw p (s: Rustlight.statement) =
             print_place v
             print_expr e
       | Pderef(base, _) ->
+          let handled_fused_store =
+            if not !Clflags.option_ffused_ptr_access then false
+            else
+              match base with
+              | Pparenthesize (_, _, pointer) ->
+                  (match fused_pointer_parts pointer with
+                   | Some (place, delta, negative) ->
+                       let target_ty =
+                         match pointed_type (type_of_place place) with
+                         | Some elem_ty -> elem_ty
+                         | None -> type_of_place v
+                       in
+                       if not (is_primitive_scalar_type target_ty) then begin
+                         incr fused_fallback_noncopy_store;
+                         false
+                       end else begin
+                         (* Primitive scalar values are Copy.  Constructing
+                            this closure therefore cannot move a value with an
+                            observable destructor before the checked offset. *)
+                         incr fused_store_count;
+                         if negative then
+                           fprintf p
+                             "@[<hv 2>%a.store_at_with(-((%a) as isize), || %a);@]"
+                             print_place place pexpr (0, delta)
+                             (print_store_expr target_ty) e
+                         else
+                           fprintf p
+                             "@[<hv 2>%a.store_at_with((%a) as isize, || %a);@]"
+                             print_place place pexpr (0, delta)
+                             (print_store_expr target_ty) e;
+                         true
+                       end
+                   | None -> false)
+              | _ -> false
+          in
+          if handled_fused_store then () else
           (match extract_ptr_store_target v with
            | Some (base_expr, _) when static_direct_place base_expr <> None ->
                default_assign ()
@@ -2577,8 +2722,43 @@ let native_function_parameters function_id fun_name params =
   Buffer.add_string buffer ")\n";
   Buffer.contents buffer
 
+let rec pexpr_contains_pointer_cast = function
+  | Eas (_, Rusttypes.Tslice (_, _, _)) -> true
+  | Eunop (_, pe, _) | Ederef (pe, _) -> pexpr_contains_pointer_cast pe
+  | Ebinop (_, left, right, _) ->
+      pexpr_contains_pointer_cast left || pexpr_contains_pointer_cast right
+  | Eplace _ | Eref _ | Ecktag _ | Eglobal _ | Eunit
+  | Econst_int _ | Econst_float _ | Econst_single _ | Econst_long _
+  | Esizeof _ | Eas _ -> false
+
+let expr_contains_pointer_cast = function
+  | Epure pe -> pexpr_contains_pointer_cast pe
+  | Emoveplace _ -> false
+
+let rec collect_fused_cast_tainted acc = function
+  | Sassign (Plocal (id, Rusttypes.Tslice (_, _, _)), value)
+      when expr_contains_pointer_cast value ->
+      if List.mem id acc then acc else id :: acc
+  | Scall (Plocal (id, Rusttypes.Tslice (_, _, _)), callee, _) ->
+      let allocator =
+        match get_callee_name callee with
+        | Some name ->
+            let lower = String.lowercase_ascii name in
+            lower = "malloc" || lower = "calloc" || lower = "realloc"
+        | None -> false
+      in
+      if allocator || List.mem id acc then acc else id :: acc
+  | Ssequence (left, right) ->
+      collect_fused_cast_tainted (collect_fused_cast_tainted acc left) right
+  | Sifthenelse (_, yes_branch, no_branch) ->
+      collect_fused_cast_tainted
+        (collect_fused_cast_tainted acc yes_branch) no_branch
+  | Sloop body | Slet (_, _, body) -> collect_fused_cast_tainted acc body
+  | _ -> acc
+
 let print_function p id f =
   current_printed_function := Some id;
+  fused_cast_tainted_locals := collect_fused_cast_tainted [] f.fn_body;
   setup_local_names f;
   current_function_return_type := f.fn_return;
   if is_main_id id then 
@@ -2958,6 +3138,12 @@ let collect_external_function_names defs =
     StringSet.empty defs
 
 let print_program p (prog: Rustlight.program) =
+  fused_load_count := 0;
+  fused_store_count := 0;
+  fused_fallback_complex_base := 0;
+  fused_fallback_delta := 0;
+  fused_fallback_cast := 0;
+  fused_fallback_noncopy_store := 0;
   (* Check if there are any mutable static variables *)
   let has_static_mut = 
     List.exists (fun (_, gd) ->
@@ -3002,6 +3188,12 @@ let print_program p (prog: Rustlight.program) =
   (* Emit runtime global-initialization function if needed. *)
   PrintRustsyntax.print_global_initializers p;
   print_safe_wrappers p plan;
+  if !Clflags.option_ffused_ptr_access then
+    Printf.eprintf
+      "[fused-ptr] loads=%d stores=%d fallback_complex_base=%d fallback_delta=%d fallback_cast=%d fallback_noncopy_store=%d\n%!"
+      !fused_load_count !fused_store_count
+      !fused_fallback_complex_base !fused_fallback_delta !fused_fallback_cast
+      !fused_fallback_noncopy_store;
   fprintf p "@]@."
 
 let destination : string option ref = ref None

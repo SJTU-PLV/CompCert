@@ -509,10 +509,14 @@ def formal_requirements_for(config, args, source_count, git_status, environment)
     }
     if is_multi_variant(config):
         confirmation = environment["operator_confirmation"]
-        expected = ["runtime_only", "static_first", "struct_access", "combined"]
+        variants = rust_variants(config)
         requirements.update({
-            "expected_four_rust_variants":
-                [variant_id for variant_id, _ in rust_variants(config)] == expected,
+            # The manifest records the ordered variant IDs and flags.  Formal
+            # validity must not be tied to the historical four-variant
+            # ablation: a frozen, explicitly configured six-variant ablation
+            # is equally well-formed.  rust_variants() has already rejected
+            # empty, duplicate/reserved, or malformed entries.
+            "configured_rust_variants_valid": bool(variants),
             "stable_power_confirmed": confirmation["stable_power"] is True,
             "thermal_stable_confirmed": confirmation["thermal_stable"] is True,
             "background_load_controlled": confirmation["background_load_controlled"] is True,
