@@ -1,0 +1,41 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 5mm,
+  box/.style={draw,rounded corners,align=center,minimum height=10mm,
+              text width=24mm,fill=blue!5,font=\small},
+  proof/.style={box,fill=green!9},
+  trusted/.style={box,fill=orange!10},
+  arr/.style={-{Latex[length=2mm]},thick},
+  obligation/.style={arr,dashed,red!65!black}
+]
+\node[box] (clight) {Clight AST\\CompCert front end};
+\node[box,right=of clight] (trans) {Rocq translation\\\scriptsize\code{Clight2Rustlight.v}};
+\node[box,right=of trans] (rl) {Rustlight AST};
+\node[trusted,right=of rl] (printer) {OCaml printer\\eligibility checks};
+\node[trusted,right=of printer] (rust) {Generated Rust +\\\code{runtime/ptr.rs}};
+
+\node[proof,below=14mm of rl] (model) {Independent Coq model\\old vs. fused paths};
+\node[box,left=of model] (tests) {Differential tests\\and source audit};
+\node[proof,right=of model] (theorem) {Kernel-checked\\trace/result equality};
+
+\draw[arr] (clight) -- (trans);
+\draw[arr] (trans) -- (rl);
+\draw[arr] (rl) -- (printer);
+\draw[arr] (printer) -- (rust);
+\draw[arr] (model) -- (theorem);
+\draw[obligation] (printer) -- node[right,font=\scriptsize,align=left]
+  {eligibility\\obligation} (model);
+\draw[obligation] (model) -- node[right,font=\scriptsize,align=left]
+  {Runtime correspondence\\obligation} (rust);
+\draw[arr] (tests) -- (model);
+\draw[arr] (tests) to[bend left=12] (rust);
+
+\node[draw,dashed,fit=(model)(theorem),inner sep=3mm,
+      label=below:{\scriptsize machine-checked scope}] {};
+\end{tikzpicture}
+\caption{Evidence chain and trusted boundary. Solid horizontal arrows are
+implementation stages. The green model is machine checked internally; dashed
+red arrows are audited and tested correspondence obligations, not proved links.}
+\label{fig:trust-boundary}
+\end{figure*}

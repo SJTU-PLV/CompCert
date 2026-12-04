@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "method": "each archive is analyzed independently; complete blocks are paired only within a run; aggregates below use the intersection cohort",
+  "seed": 20261024,
+  "resamples": 10000,
+  "common_performance_cohort": [
+    "aes",
+    "almabench",
+    "binarytrees",
+    "bisect",
+    "chomp",
+    "fannkuch",
+    "fft",
+    "fftsp",
+    "fftw",
+    "fib",
+    "integr",
+    "knucleotide",
+    "lists",
+    "mandelbrot",
+    "nbody",
+    "nsieve",
+    "nsievebits",
+    "perlin",
+    "qsort",
+    "sha1",
+    "sha3",
+    "siphash24",
+    "spectral"
+  ],
+  "union_performance_cohort": [
+    "aes",
+    "almabench",
+    "binarytrees",
+    "bisect",
+    "chomp",
+    "example",
+    "fannkuch",
+    "fft",
+    "fftsp",
+    "fftw",
+    "fib",
+    "integr",
+    "knucleotide",
+    "lists",
+    "mandelbrot",
+    "nbody",
+    "nsieve",
+    "nsievebits",
+    "perlin",
+    "qsort",
+    "sha1",
+    "sha3",
+    "siphash24",
+    "spectral"
+  ],
+  "archives": [
+    {
+      "label": "p0-2k",
+      "path": "/Users/yaodongdong/WorkPlace/project/Compcert/.experiments/scp-six-variant-full-exploratory",
+      "selected": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral",
+        "vmach"
+      ],
+      "performance_benchmarks": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "preflight_pass": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "excluded": {
+        "vmach": "RUST_RUNTIME_FAIL: pointer-integer round trip loses allocation provenance; source also contains signed-left-shift UB"
+      },
+      "other_failures": {},
+      "formal_execution_samples": 5040,
+      "valid_formal_execution_samples": 5040,
+      "warmup_samples": 840,
+      "formal_blocks": 720,
+      "compile_samples": 9360,
+      "valid_compile_samples": 9360,
+      "implementations": [
+        "c",
+        "combined",
+        "combined_fused",
+        "fused_only",
+        "runtime_only",
+        "static_first",
+        "struct_access"
+      ],
+      "reported_full_cohort_statistics": {
+        "schema_version": 1,
+        "method": "paired block bootstrap; independently resample complete seven-implementation blocks within each benchmark, then geometric mean of per-benchmark ratios of medians",
+        "seed": 20261024,
+        "resamples": 10000,
+        "benchmarks": 24,
+        "results": {
+          "combined": {
+            "point": 12.266575138704127,
+            "ci95_low": 12.17387635774665,
+            "ci95_high": 12.28600428413203
+          },
+          "combined_fused": {
+            "point": 8.275454523988307,
+            "ci95_low": 8.223800338803086,
+            "ci95_high": 8.304397345055884
+          },
+          "fused_only": {
+            "point": 8.768617687871634,
+            "ci95_low": 8.704400369624294,
+            "ci95_high": 8.791762364683768
+          },
+          "runtime_only": {
+            "point": 12.819081336100991,
+            "ci95_low": 12.733503239815967,
+            "ci95_high": 12.846484969915029
+          },
+          "static_first": {
+            "point": 12.408675480087004,
+            "ci95_low": 12.349772697522273,
+            "ci95_high": 12.471502783303624
+          },
+          "struct_access": {
+            "point": 12.662266059451916,
+            "ci95_low": 12.552361118398476,
+            "ci95_high": 12.70120089285951
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.645557533103643,
+          "ci95_low": 0.6428165919230554,
+          "ci95_high": 0.6486448328866814
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.35444246689635694,
+          "ci95_low": 0.3513551671133186,
+          "ci95_high": 0.3571834080769446
+        }
+      },
+      "only_in_this_archive": [
+        "example"
+      ],
+      "missing_from_union": [],
+      "common_cohort_statistics": {
+        "benchmarks": 23,
+        "results": {
+          "combined": {
+            "point": 13.606775454144877,
+            "ci95_low": 13.504404837586021,
+            "ci95_high": 13.630570360514358
+          },
+          "combined_fused": {
+            "point": 9.019664275553788,
+            "ci95_low": 8.962779621049119,
+            "ci95_high": 9.054083897864292
+          },
+          "fused_only": {
+            "point": 9.589367500935095,
+            "ci95_low": 9.51623214727981,
+            "ci95_high": 9.615097894691804
+          },
+          "runtime_only": {
+            "point": 14.257370308943935,
+            "ci95_low": 14.158330744952776,
+            "ci95_high": 14.281890478420616
+          },
+          "static_first": {
+            "point": 13.778326196559105,
+            "ci95_low": 13.709028935499957,
+            "ci95_high": 13.848422315258935
+          },
+          "struct_access": {
+            "point": 14.069451138197344,
+            "ci95_low": 13.944183903244777,
+            "ci95_high": 14.113423584620223
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.6326316901438388,
+          "ci95_low": 0.6302574573975495,
+          "ci95_high": 0.6358466724395587
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.3673683098561612,
+          "ci95_low": 0.3641533275604413,
+          "ci95_high": 0.36974254260245054
+        }
+      }
+    },
+    {
+      "label": "p0-2l2",
+      "path": "/Users/yaodongdong/WorkPlace/project/Compcert/.experiments/scp-six-variant-replication-20261202",
+      "selected": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral",
+        "vmach"
+      ],
+      "performance_benchmarks": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "preflight_pass": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "example",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "excluded": {
+        "vmach": "RUST_RUNTIME_FAIL: pointer-integer round trip loses allocation provenance; source also contains signed-left-shift UB"
+      },
+      "other_failures": {},
+      "formal_execution_samples": 5040,
+      "valid_formal_execution_samples": 5040,
+      "warmup_samples": 840,
+      "formal_blocks": 720,
+      "compile_samples": 9360,
+      "valid_compile_samples": 9360,
+      "implementations": [
+        "c",
+        "combined",
+        "combined_fused",
+        "fused_only",
+        "runtime_only",
+        "static_first",
+        "struct_access"
+      ],
+      "reported_full_cohort_statistics": {
+        "schema_version": 1,
+        "method": "paired block bootstrap; independently resample complete seven-implementation blocks within each benchmark, then geometric mean of per-benchmark ratios of medians",
+        "seed": 20261024,
+        "resamples": 10000,
+        "benchmarks": 24,
+        "results": {
+          "combined": {
+            "point": 12.256590689234319,
+            "ci95_low": 12.162610121745905,
+            "ci95_high": 12.316282559280745
+          },
+          "combined_fused": {
+            "point": 8.180795847005925,
+            "ci95_low": 8.133616576820845,
+            "ci95_high": 8.22170166715304
+          },
+          "fused_only": {
+            "point": 8.680762448942856,
+            "ci95_low": 8.634066774890464,
+            "ci95_high": 8.726242840080422
+          },
+          "runtime_only": {
+            "point": 12.856313758356348,
+            "ci95_low": 12.739440879417884,
+            "ci95_high": 12.93004771454494
+          },
+          "static_first": {
+            "point": 12.47053137985515,
+            "ci95_low": 12.356997944584752,
+            "ci95_high": 12.533661537884536
+          },
+          "struct_access": {
+            "point": 12.612182911339632,
+            "ci95_low": 12.536307152178278,
+            "ci95_high": 12.68546859521356
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.6363251551548804,
+          "ci95_low": 0.6332463277194049,
+          "ci95_high": 0.6414182760212082
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.3636748448451196,
+          "ci95_low": 0.35858172397879184,
+          "ci95_high": 0.3667536722805951
+        }
+      },
+      "only_in_this_archive": [
+        "example"
+      ],
+      "missing_from_union": [],
+      "common_cohort_statistics": {
+        "benchmarks": 23,
+        "results": {
+          "combined": {
+            "point": 13.599428196730559,
+            "ci95_low": 13.49117970911536,
+            "ci95_high": 13.670000917877134
+          },
+          "combined_fused": {
+            "point": 8.920084045048482,
+            "ci95_low": 8.867404463512408,
+            "ci95_high": 8.964899275436679
+          },
+          "fused_only": {
+            "point": 9.487651798725809,
+            "ci95_low": 9.435114833709262,
+            "ci95_high": 9.540806697253386
+          },
+          "runtime_only": {
+            "point": 14.293235152075306,
+            "ci95_low": 14.160683167917103,
+            "ci95_high": 14.381003792217768
+          },
+          "static_first": {
+            "point": 13.844923983530407,
+            "ci95_low": 13.713587789995495,
+            "ci95_high": 13.9172196052929
+          },
+          "struct_access": {
+            "point": 14.010609797761505,
+            "ci95_low": 13.923796414323833,
+            "ci95_high": 14.094209331250264
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.6240773309990166,
+          "ci95_low": 0.6208689202604722,
+          "ci95_high": 0.6290885943920955
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.37592266900098337,
+          "ci95_low": 0.3709114056079045,
+          "ci95_high": 0.37913107973952775
+        }
+      }
+    },
+    {
+      "label": "p0-3h",
+      "path": "/Users/yaodongdong/WorkPlace/project/Compcert-p03h-controlled/.experiments/scp-six-variant-controlled-final-r2",
+      "selected": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral",
+        "vmach"
+      ],
+      "performance_benchmarks": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "preflight_pass": [
+        "aes",
+        "almabench",
+        "binarytrees",
+        "bisect",
+        "chomp",
+        "fannkuch",
+        "fft",
+        "fftsp",
+        "fftw",
+        "fib",
+        "integr",
+        "knucleotide",
+        "lists",
+        "mandelbrot",
+        "nbody",
+        "nsieve",
+        "nsievebits",
+        "perlin",
+        "qsort",
+        "sha1",
+        "sha3",
+        "siphash24",
+        "spectral"
+      ],
+      "excluded": {
+        "vmach": "RUST_RUNTIME_FAIL: pointer-integer round trip loses allocation provenance; source also contains signed-left-shift UB"
+      },
+      "other_failures": {},
+      "formal_execution_samples": 4830,
+      "valid_formal_execution_samples": 4830,
+      "warmup_samples": 805,
+      "formal_blocks": 690,
+      "compile_samples": 8970,
+      "valid_compile_samples": 8970,
+      "implementations": [
+        "c",
+        "combined",
+        "combined_fused",
+        "fused_only",
+        "runtime_only",
+        "static_first",
+        "struct_access"
+      ],
+      "reported_full_cohort_statistics": {
+        "schema_version": 1,
+        "method": "paired block bootstrap; independently resample complete seven-implementation blocks within each benchmark, then geometric mean of per-benchmark ratios of medians",
+        "seed": 20261024,
+        "resamples": 10000,
+        "benchmarks": 23,
+        "results": {
+          "combined": {
+            "point": 13.548807654969723,
+            "ci95_low": 13.533679948292612,
+            "ci95_high": 13.565218124630595
+          },
+          "combined_fused": {
+            "point": 8.881058633084523,
+            "ci95_low": 8.869908519370952,
+            "ci95_high": 8.892680899355483
+          },
+          "fused_only": {
+            "point": 9.450252038670206,
+            "ci95_low": 9.43861517519289,
+            "ci95_high": 9.461828113147616
+          },
+          "runtime_only": {
+            "point": 14.204832901936799,
+            "ci95_low": 14.188417752674418,
+            "ci95_high": 14.221675561367345
+          },
+          "static_first": {
+            "point": 13.752878583203607,
+            "ci95_low": 13.736264380564284,
+            "ci95_high": 13.768059702720912
+          },
+          "struct_access": {
+            "point": 14.006438467850733,
+            "ci95_low": 13.989811010869998,
+            "ci95_high": 14.023395644585309
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.625213875755878,
+          "ci95_low": 0.6247267957004149,
+          "ci95_high": 0.6257193502129997
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.37478612424412205,
+          "ci95_low": 0.37428064978700026,
+          "ci95_high": 0.3752732042995851
+        }
+      },
+      "only_in_this_archive": [],
+      "missing_from_union": [
+        "example"
+      ],
+      "common_cohort_statistics": {
+        "benchmarks": 23,
+        "results": {
+          "combined": {
+            "point": 13.548807654969723,
+            "ci95_low": 13.533679948292612,
+            "ci95_high": 13.565218124630595
+          },
+          "combined_fused": {
+            "point": 8.881058633084523,
+            "ci95_low": 8.869908519370952,
+            "ci95_high": 8.892680899355483
+          },
+          "fused_only": {
+            "point": 9.450252038670206,
+            "ci95_low": 9.43861517519289,
+            "ci95_high": 9.461828113147616
+          },
+          "runtime_only": {
+            "point": 14.204832901936799,
+            "ci95_low": 14.188417752674418,
+            "ci95_high": 14.221675561367345
+          },
+          "static_first": {
+            "point": 13.752878583203607,
+            "ci95_low": 13.736264380564284,
+            "ci95_high": 13.768059702720912
+          },
+          "struct_access": {
+            "point": 14.006438467850733,
+            "ci95_low": 13.989811010869998,
+            "ci95_high": 14.023395644585309
+          }
+        },
+        "combined_fused_vs_runtime_only_ratio": {
+          "point": 0.625213875755878,
+          "ci95_low": 0.6247267957004149,
+          "ci95_high": 0.6257193502129997
+        },
+        "combined_fused_improvement_vs_runtime_only": {
+          "point": 0.37478612424412205,
+          "ci95_low": 0.37428064978700026,
+          "ci95_high": 0.3752732042995851
+        }
+      }
+    }
+  ]
+}

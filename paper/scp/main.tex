@@ -1,0 +1,99 @@
+\documentclass[10pt]{article}
+
+% Technical draft. The final manuscript must be migrated to the current
+% Science of Computer Programming author template before submission.
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.multipart}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\newcommand{\Ptr}{\texttt{Ptr<T>}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tool}{\textsc{Clight2Rust}}
+\newcommand{\Runtime}{\textsc{Runtime}}
+\newcommand{\yes}{\textsf{yes}}
+\newcommand{\partialmark}{\textsf{conditional}}
+\newcommand{\nomark}{\textsf{no}}
+
+\definecolor{codeblue}{RGB}{35,80,140}
+\definecolor{codegray}{RGB}{245,245,245}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{codeblue}\bfseries,
+  showstringspaces=false,
+  breaklines=true
+}
+\lstdefinelanguage{Rust}{
+  morekeywords={let,mut,fn,impl,where,match,if,else,struct,enum,pub,self,Self,
+                move,return,as,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+
+\title{Hybrid Static Selection and Checked Runtime Access Fusion for
+Lightweight C-to-Rust Translation}
+\author{Anonymous manuscript draft}
+\date{Source baseline: \texttt{381a7233bdf0543752e3803dd115d88094c6bdde}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Translating C pointer programs to Rust exposes a tension between compatibility
+and native ownership: static analyses can justify efficient arrays and slices
+for structured accesses, but difficult aliasing and provenance patterns require
+a conservative fallback.  We extend \tool, a Rocq-defined
+Clight-to-Rustlight translator, with a hybrid architecture.  Its baseline maps
+C-like pointers to \Ptr values backed by a checked, trusted Rust runtime.  An
+allocation-level Static-first analysis selects native arrays or read-only
+slices only when provenance, escape, call-effect, and required-range checks
+succeed.  Scoped structure mutation and fused checked accesses retain the
+runtime representation while avoiding whole-object copies and temporary
+derived-pointer owners.  In an independent Coq model, we kernel-check
+trace-and-result equality for the supported fused load and primitive-copy store
+operations.  The proof validates the modeled failure and RHS ordering, but
+largely reduces by case analysis because both paths share the final access
+relation.  A legacy working-tree cohort selected 25 top-level programs and
+observed agreement on 24; the clean frozen cohort contains 24 tracked
+top-level programs and observes agreement on 23.  The difference is one
+ignored, untracked example, while the same provenance-related program remains
+a documented failure.  Across the common 23-program performance cohort, three
+full-scale exploratory ablations find that the combined optimizations reduce
+geometric-mean execution time relative to Runtime-only by 36.74--37.59\%.
+These measurements are not controlled formal results, and neither
+the abstract refinement nor testing establishes end-to-end semantic
+preservation.  Raw-pointer validity, borrowed lifetimes, the OCaml analyses and
+printer, and correspondence of the Rust runtime to the abstract model remain
+explicit trusted obligations.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/baseline-translation}
+\input{sections/checked-runtime}
+\input{sections/static-first}
+\input{sections/checked-optimizations}
+\input{sections/refinement-boundary}
+\input{sections/evaluation}
+\input{sections/related-work}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

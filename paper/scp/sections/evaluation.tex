@@ -1,0 +1,172 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+We audit two related benchmark cohorts and measure six
+Rust configurations to separate representation selection, scoped structure
+updates, and checked access fusion.  The experiments answer five questions:
+\textbf{RQ1}, how many programs translate, compile, and agree with C on the
+tested inputs?  \textbf{RQ2}, how do the optimization combinations affect
+execution time?  \textbf{RQ3}, how much of the observed change is associated
+with fused access?  \textbf{RQ4}, is the direction and magnitude reproduced by
+an independent full-scale run?  \textbf{RQ5}, what translation and compilation
+costs accompany the configurations?
+
+\subsection{Experimental setup}
+
+The compiler in the second and third runs used the frozen
+\code{scp-fused-ablation-v1} tag (commit
+\code{381a7233bdf0543752e3803d}\allowbreak\code{d115d88094c6bdde}) on an Apple
+M4 (10 cores, 16\,GB) running macOS
+26.6.2.  Generated C and Rust executables were native arm64.  CompCert 3.13's
+\code{ccomp} was an x86\_64 Mach-O executable running through Rosetta; this
+fact is material to translation time but not to execution of the generated
+programs.  We used Apple Clang 21.0.0 with \code{-O3} and rustc 1.94.0
+(LLVM 21.1.8, target \code{aarch64-apple-darwin}) with \code{-O}.  These flags
+are disclosed configurations, not a claim that the two optimization pipelines
+are equivalent.
+
+The source-tree audit found 24 top-level \code{test/c/*.c} files in the frozen
+commit.  The original working directory additionally contained an ignored,
+untracked top-level \code{example.c}; the benchmark driver does not recurse
+into \code{test/c/c2rust/}.  Consequently P0-2K and P0-2L.2 selected 25
+top-level sources (including \code{example}), whereas the clean detached
+worktree used by P0-3H selected the 24 tracked top-level sources.  After the
+known \code{vmach} failure is excluded, their performance cohorts contain 24,
+24, and 23 programs, respectively.  Aggregate comparisons below use the
+23-program intersection and never pair samples across runs.
+
+This audit also exposed a gate defect: the experiment driver equated cohort
+completeness with \code{source\_count == 25}.  The repaired development
+version instead requires an explicit list of expected benchmark identifiers,
+records selected, PASS, excluded, and failed sets, and reports exact missing
+or unexpected identifiers.  Historical manifests and raw data are unchanged;
+the repair only prevents a transient working-tree count from being treated as
+a reproducible cohort definition.
+
+The implementations in each measurement block were C plus Runtime-only,
+Static-first, Struct-access, their Combined configuration, Fused-only, and
+Combined+Fused.  A fixed seed (20261024) randomly permuted all seven within
+each block.  Every implementation received five warm-up blocks and 30 measured
+blocks.  A common per-program batch size was calibrated toward 200\,ms, capped
+at 10,000 launches and at a predicted 10 seconds for the slowest
+implementation.  A sample measures external process launches, execution, pipe
+collection, and declared output handling using \code{time.perf\_counter\_ns};
+the stored normalized time is total batch time divided by the common batch
+size.  It is therefore not a pure in-process kernel time.
+
+Preflight and every batch require the expected exit status and byte-exact
+stdout; declared output files are compared by SHA-256.  Stderr is captured and
+hashed for diagnosis but is not required to be textually identical across
+language runtimes.  Each translation and compilation phase was independently
+run 30 times in fresh temporary directories.  Per benchmark, slowdown is the
+ratio of the Rust and C medians.  The comparable aggregate is the geometric
+mean of the 23 common per-benchmark ratios.  Confidence intervals were
+recomputed separately for each run with 10,000 paired
+bootstrap resamples of complete seven-implementation blocks within each
+benchmark; the configuration's lower bootstrap count did not determine the
+reported post-analysis intervals.
+
+\subsection{Tested correctness and compatibility (RQ1)}
+
+In the legacy working-tree cohort, all 25 selected top-level programs
+translated and compiled under each of the six Rust configurations; 24 agreed
+with C on the tested inputs.  This count includes the untracked
+\code{example.c} and is not the frozen commit's tracked cohort.  In the clean
+frozen worktree, all 24 tracked top-level programs translated and compiled;
+23 agreed with C.  In both cohorts the remaining program, \code{vmach}, failed
+at run time in every Rust configuration.  Its
+pointer--integer round trip loses allocation provenance required by \Ptr; the C
+source also contains a negative signed left shift, which is undefined C
+behavior.  We retain this result as a failure rather than manufacturing a
+slowdown value.  The performance result therefore uses the 23-program common
+successful cohort, not a claim of 100\% compatibility.  Differential tests
+on fixed inputs also do not establish semantic preservation or memory safety.
+
+\subsection{Execution-time ablation (RQ2--RQ4)}
+
+\input{tables/six-variant-results}
+
+On the common cohort, Runtime-only slowdowns are $14.257\times$,
+$14.293\times$, and $14.205\times$ in P0-2K, P0-2L.2, and P0-3H;
+Combined+Fused slowdowns are $9.020\times$, $8.920\times$, and
+$8.881\times$.  The corresponding geometric-mean time reductions are 36.74\%
+(95\% paired bootstrap interval 36.42--36.97\%), 37.59\% (37.09--37.91\%),
+and 37.48\% (37.43--37.53\%).  The three runs therefore agree on direction
+and approximate magnitude, but their samples were collected on different
+dates and are not merged into a single paired data set.  P0-2K and P0-2L.2's
+original 24-program aggregates were lower because they included the very short
+\code{example}; those original results remain in their archives.  P0-3H used
+the clean detached worktree and exactly the tracked cohort.
+
+\input{figures/performance-ablation}
+
+Fused-only supplies the largest aggregate change: across the three common-set
+analyses it ranges from $9.450\times$ to $9.589\times$, versus
+$14.205\times$ to $14.293\times$ for Runtime-only.  Static-first and
+Struct-access show smaller aggregate changes;
+their benefit is concentrated in programs matching their narrow eligibility
+rules.  In P0-3H, Static-first substantially changes \code{sha3} and
+\code{siphash24}, whereas scoped field updates reduce \code{nbody} from
+$35.696\times$ to $28.469\times$.  Combined+Fused improves most over Runtime-only
+on \code{fftsp} (75.32\%), \code{fft} (74.06\%), \code{spectral} (70.79\%),
+\code{fannkuch} (70.68\%), and \code{sha3} (68.82\%).  Small apparent
+regressions occur for \code{lists}, \code{fib}, \code{integr},
+\code{mandelbrot}, \code{perlin}, and \code{nsievebits}; their magnitudes are
+at most 0.67\% and are not
+interpreted as deterministic regressions under the uncontrolled environment.
+
+\input{tables/benchmark-performance}
+
+The ablation supports complementarity rather than universal improvement.
+Static-first removes selected Runtime representations, Struct-access avoids
+full-structure load/update/store sequences, and Fused access retains \Ptr while
+avoiding temporary derived owners.  The compiler authorized hundreds of fused
+static access sites and only a few native allocations, but static site counts
+are not dynamic execution frequencies.  Without profiler evidence, the table
+does not identify the exact fraction of time spent in owner cloning, dynamic
+borrow checks, or bounds checks.
+
+\subsection{Translation and compilation cost (RQ5)}
+
+\input{tables/compile-costs}
+
+Across P0-3H's 23 programs, each phase contributes 690 valid samples.  The table
+reports the median over this heterogeneous pool only as a compact descriptive
+summary; it is not a per-program speedup claim.  Static-first and
+Combined+Fused do not show an added median translation penalty in this run.
+Fused variants also produce smaller generated programs and have lower median
+Rust compilation time.  However, \code{ccomp} runs through Rosetta while Clang
+and rustc are native arm64, so these numbers must not be used as an
+architecture-neutral comparison of compiler efficiency.
+
+\subsection{Threats to validity and traceability}
+
+All three full-scale runs are explicitly exploratory: their manifests record
+\code{formal\_results=false}.  Background load was not controlled; P0-2K
+changed from battery to AC power, while the later runs used AC but still
+observed active desktop and background applications.  No thermal warning was
+recorded, but absence of such a warning is not proof of constant frequency.
+The batch target could not be fully reached for every implementation under the
+common-size and predicted-duration caps.  Very short programs include a large
+process-launch and pipe component, and some changes are comparable to noise.
+
+External validity is limited by the 23-program comparable cohort and fixed
+inputs.  The known
+\code{vmach} failure is excluded from performance aggregation, and C and Rust
+use different optimization pipelines.  The paired bootstrap quantifies
+within-run sampling uncertainty; it does not cover background load, thermal
+effects, input selection, or model misspecification.  Finally, the unsafe
+internals of the pointer Runtime are not fully verified and there is no
+end-to-end semantic-preservation proof.
+
+Artifacts remain separated by run.  The first two archives are in the main
+working tree; P0-3H was intentionally run from a clean detached worktree:
+\begin{quote}\small
+\path{.experiments/scp-six-variant-full-exploratory/}\\
+\path{.experiments/scp-six-variant-replication-20261202/}\\
+\path{../Compcert-p03h-controlled/.experiments/scp-six-variant-controlled-final-r2/}
+\end{quote}
+Each contains a manifest, raw execution samples, compilation samples, calibration data,
+preflight/failure records, CSV and JSON summaries, and an independently
+generated aggregate bootstrap file.  These repository-relative names avoid a
+machine-specific artifact reference.

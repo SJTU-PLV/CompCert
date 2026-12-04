@@ -101,6 +101,16 @@ operator confirmations for stable power, thermal stability, and controlled
 background load. Automatic observations are recorded at the start and end,
 but are not treated as proof of a controlled environment.
 
+Formal completeness is defined by the configuration's explicit
+`expected_benchmarks` list, not by a hard-coded source count.  The manifest
+records expected and selected names, known exclusions, and the eventual PASS,
+excluded, failed, and performance-eligible sets.  A full non-smoke run with a
+declared mismatch stops with the exact missing and unexpected names.  Legacy
+configurations without this field remain executable, but cannot implicitly
+satisfy the formal cohort gate.  `--smoke` and explicit `--only` subsets record
+the mismatch and remain non-formal rather than pretending to cover the full
+cohort.
+
 The default is 5 warmups, 30 execution samples, 30 compile/translation
 samples, a fixed seed, and a 200 ms minimum target for the faster executable
 in each pair. A 10-second predicted batch cap prevents a very slow counterpart

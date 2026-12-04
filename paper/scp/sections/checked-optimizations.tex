@@ -1,0 +1,146 @@
+\section{Checked Runtime Optimizations}
+\label{sec:checked-optimizations}
+
+Static-first translation replaces a runtime allocation by a native Rust array
+or read-only slice only when provenance, range, escape, and call-effect checks
+succeed.  Many allocations necessarily remain represented by \Ptr{}.  We
+therefore also optimize operations \emph{within} the runtime representation.
+These optimizations preserve the owner and its dynamic checks; they are
+complementary to, rather than a substitute for, static-first translation.
+
+\subsection{Scoped structure-field access}
+
+The baseline translation of a field assignment through a pointer loads a
+complete structure, updates a field in a temporary, and stores the complete
+value back:
+
+\begin{lstlisting}[language=Rust,caption={Schematic baseline field update.}]
+let value = rhs;
+let mut tmp = p.load(0);
+tmp.field = value;
+p.store(0, tmp);
+\end{lstlisting}
+
+This construction can clone and write fields that are unrelated to the C
+assignment.  Under \code{-fstruct-access}, the printer recognizes a restricted
+primitive scalar field update through a stable local runtime pointer and emits
+a scoped mutation:
+
+\begin{lstlisting}[language=Rust,caption={Schematic scoped field update.}]
+let value = rhs;                 // evaluated before the mutable borrow
+p.with_mut(0, |object| {
+    object.field = value;
+});
+\end{lstlisting}
+
+The transformation is confined to one statement.  It does not merge adjacent
+assignments, assume that two C pointers are distinct, or change the allocation
+representation.  The right-hand side is materialized before \code{with\_mut}
+acquires a dynamic mutable borrow.  Complex pointer places, unsupported field
+types, nested transformations for which the evaluation order is unclear, and
+other unmatched forms retain the baseline load--modify--store path.
+
+The evidence for this transformation is a code-level evaluation-order audit,
+positive and negative integration tests, runtime tests for scoped borrowing,
+and unchanged strict benchmark outcomes.  We do not currently have a Coq
+observational-equivalence theorem for this optimization, and do not present it
+as general ownership recovery for structures.
+
+\subsection{Fused checked pointer access}
+
+The more broadly applicable optimization removes a temporary derived pointer
+when it is consumed immediately.  The three supported conversions are shown
+in \cref{tab:fused-conversions}.  The snippets are schematic; the printer's
+actual decision operates on Rustlight expressions rather than Rust source
+text.
+
+Eliminating a temporary is a conventional compiler idea.  The contribution
+here is not temporary elimination by itself, but applying it across a checked
+pointer API whose intermediate construction can fail, clone an owner that
+keeps storage alive, and order RHS effects before a later access rejection.
+Legality must preserve failure stages and liveness assumptions, rather than
+merely establish address equality.
+
+\input{tables/fused-conversions}
+
+\paragraph{Direct indexed loads.}
+For pointer addition used immediately by a dereference, the established Oadd
+path is an indexed load, not a derived-pointer load.  The fused version removes
+only an unnecessary receiver clone and deliberately preserves the Rust
+\code{as usize} conversion and subsequent \code{usize}-to-\code{isize} check.
+It would be incorrect to uniformly rewrite all Oadd expressions to
+\code{load\_at}.
+
+\paragraph{Derived loads.}
+For a supported Osub or explicitly signed derived access, the old path first
+performs checked signed addition and then constructs a \Ptr{} whose owner is
+cloned.  \code{load\_at} computes the same derived base offset but directly
+calls \code{load\_from(base,0)}.  It therefore retains the owner-specific final
+checks while avoiding the temporary owner clone and drop.
+
+\paragraph{Primitive stores.}
+Method-argument evaluation makes store fusion more subtle.  In the old path,
+receiver evaluation---including checked pointer derivation---precedes RHS
+evaluation.  The runtime therefore takes the value as a closure:
+
+\begin{lstlisting}[language=Rust]
+p.store_at_with(delta, || rhs)
+\end{lstlisting}
+
+Inside \code{store\_at\_with}, \code{resolved\_offset} runs first, the closure
+body computes the RHS second, and \code{store\_from} performs final bounds,
+byte-range, and borrow checks third.  Hence offset overflow prevents RHS-body
+execution, while a final out-of-bounds or borrow failure occurs after RHS-body
+effects, matching the legacy ordering at this abstraction level.
+
+There is an important qualification.  Constructing the closure, including
+borrowing or moving captured variables, occurs before entering the method and
+therefore before the offset check.  The body is delayed, but capture is not.
+The current compiler permits fusion only when the stored target is a primitive
+scalar (and therefore \code{Copy}).  This target-type test alone would not be
+sufficient for a richer Rust expression language.  In the current pipeline,
+however, calls are extracted into separate \code{Scall} statements and the
+remaining primitive Rustlight RHS cannot own a destructor-bearing value.  A
+source-level call therefore executes before the fused store and contributes
+only a primitive result temporary to the closure.  This is a structural audit
+argument, not a machine-checked theorem about the OCaml printer.  The
+correspondence theorem consequently retains an explicit requirement that
+closure construction and rejection-time destruction are silent with respect
+to the selected observations.  Aggregate and non-Copy stores retain the old
+path.
+
+The implementation now makes this restriction explicit through a recursive
+Rustlight judgment.  It requires a primitive result and an \code{Epure} tree,
+rejects \code{Emoveplace}, explicit \code{Eref}, pairs, and unknown syntax, and
+allows pointer operations only as body expressions captured through shared
+places.  Rejection uses the legacy store path.  This judgment constrains
+closure construction; it does not claim that RHS-body loads or arithmetic are
+effect free.
+
+\subsection{Eligibility and fallback}
+
+The printer recognizes one Oadd/Osub layer whose base is a stable local runtime
+pointer and whose delta is an integer constant or stable integer local.  It
+excludes native read-only slice parameters, locals tainted by a pointer cast,
+complex bases, complex deltas, retained or escaping derived pointers, and
+non-primitive stores.  Unsupported expressions are emitted using the existing
+runtime operations; fusion is not a raw-pointer or unchecked fallback.
+
+The eligibility contract used in the proof audit additionally requires a
+well-formed runtime owner, correct legacy integer conversion, preserved
+evaluation order, and observationally silent closure capture.  The original
+Coq model contains predicates \code{eligible\_fused\_load} and
+\code{eligible\_fused\_store}.  A second capture-aware semantics makes closure
+construction occur before offset checking and uses a \code{CaptureSilent}
+premise in its refinement proof.  However, no theorem currently proves that
+the OCaml function \code{fused\_pointer\_parts} and its RHS printing branch
+implement this predicate for all Rustlight terms.
+The OCaml and Coq checkers follow the same constructor policy, but they are not
+connected by extraction or an extensional-equivalence theorem.
+
+The final access still follows its owner-specific path.  Heap performs its
+index/bounds checks before borrowing the flag and allocation.  Borrowed and
+Erased owners obtain the shared flag before their index or byte-range checks.
+Alignment is a cast-time invariant and is not rechecked by either old or fused
+access.  Fusion preserves these distinctions because both paths end in the
+same \code{load\_from}/\code{store\_from} helpers.

@@ -36,6 +36,12 @@
   "compile_timeout_seconds": 120.0,
   "bootstrap_resamples": 2000,
   "require_same_binary_architecture": true,
+  "expected_benchmarks": [
+    "aes", "almabench", "binarytrees", "bisect", "chomp", "fannkuch",
+    "fft", "fftsp", "fftw", "fib", "integr", "knucleotide", "lists",
+    "mandelbrot", "nbody", "nsieve", "nsievebits", "perlin", "qsort",
+    "sha1", "sha3", "siphash24", "spectral", "vmach"
+  ],
   "environment_confirmation": {
     "stable_power": "unknown",
     "thermal_stable": "unknown",

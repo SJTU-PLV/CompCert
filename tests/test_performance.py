@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import unittest
 
 from experiments import analyze_performance as analysis
+from experiments import audit_benchmark_cohorts as cohort_audit
 from experiments import performance
 
 
@@ -139,16 +140,59 @@ class PerformanceAnalysisTests(unittest.TestCase):
         config = {
             "warmups": 5, "repetitions": 30, "compile_repetitions": 30,
             "batch_target_ms": 200, "rust_variants": {"runtime_only": []},
+            "expected_benchmarks": ["fib", "vmach"],
         }
         args = SimpleNamespace(smoke=False, skip_compile_times=False)
         environment = {"operator_confirmation": {
             "stable_power": "unknown", "thermal_stable": "unknown",
             "background_load_controlled": "unknown"}}
+        cohort = performance.benchmark_cohort_status(
+            config, [Path("fib.c"), Path("vmach.c")])
         gates = performance.formal_requirements_for(
-            config, args, 25, " M experiments/performance.py", environment)
+            config, args, cohort, " M experiments/performance.py", environment)
         self.assertFalse(gates["clean_worktree"])
         self.assertFalse(gates["stable_power_confirmed"])
         self.assertFalse(all(gates.values()))
+
+    def test_explicit_benchmark_cohort_reports_names(self):
+        config = {"expected_benchmarks": ["fib", "vmach"]}
+        complete = performance.benchmark_cohort_status(
+            config, [Path("fib.c"), Path("vmach.c")])
+        self.assertTrue(complete["complete"])
+        mismatch = performance.benchmark_cohort_status(
+            config, [Path("fib.c"), Path("extra.c")])
+        self.assertFalse(mismatch["complete"])
+        self.assertEqual(mismatch["missing"], ["vmach"])
+        self.assertEqual(mismatch["unexpected"], ["extra"])
+
+    def test_legacy_config_runs_but_cannot_pass_cohort_gate(self):
+        cohort = performance.benchmark_cohort_status({}, [Path("fib.c")])
+        self.assertFalse(cohort["declared"])
+        self.assertFalse(cohort["complete"])
+        self.assertEqual(cohort["selected"], ["fib"])
+
+    def test_common_cohort_reanalysis_keeps_runs_independent(self):
+        record = {
+            "implementations": ["c", "runtime_only", "combined_fused"],
+            "blocks": {
+                "a": [
+                    {"c": 10, "runtime_only": 20, "combined_fused": 15},
+                    {"c": 12, "runtime_only": 24, "combined_fused": 18},
+                ],
+                "b": [
+                    {"c": 5, "runtime_only": 20, "combined_fused": 10},
+                    {"c": 6, "runtime_only": 24, "combined_fused": 12},
+                ],
+            },
+        }
+        result = cohort_audit.recompute_on_cohort(
+            record, ["a", "b"], 20, 7, "runtime_only", "combined_fused")
+        self.assertEqual(result["benchmarks"], 2)
+        self.assertAlmostEqual(result["results"]["runtime_only"]["point"],
+                               (2 * 4) ** 0.5)
+        self.assertAlmostEqual(
+            result["combined_fused_improvement_vs_runtime_only"]["point"],
+            1.0 - (0.75 * 0.5) ** 0.5)
 
     def test_batch_calibration_and_normalization(self):
         self.assertEqual(performance.calibrate_batch_size(2_000_000, 4_000_000,

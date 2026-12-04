@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Geometric-mean slowdown relative to C in three independent full-scale
+exploratory runs, recomputed on their common 23-program performance cohort.
+Intervals are paired block-bootstrap 95\% CIs from 10,000 post-analysis
+resamples.}
+\label{tab:six-variant-results}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rust configuration & P0-2K & P0-2L.2 & P0-3H \\
+\midrule
+Runtime-only & 14.257 [14.158, 14.282] & 14.293 [14.161, 14.381] & 14.205 [14.188, 14.222] \\
+Static-first & 13.778 [13.709, 13.848] & 13.845 [13.714, 13.917] & 13.753 [13.736, 13.768] \\
+Struct-access & 14.069 [13.944, 14.113] & 14.011 [13.924, 14.094] & 14.006 [13.990, 14.023] \\
+Combined & 13.607 [13.504, 13.631] & 13.599 [13.491, 13.670] & 13.549 [13.534, 13.565] \\
+Fused-only & 9.589 [9.516, 9.615] & 9.488 [9.435, 9.541] & 9.450 [9.439, 9.462] \\
+Combined+Fused & 9.020 [8.963, 9.054] & 8.920 [8.867, 8.965] & 8.881 [8.870, 8.893] \\
+\midrule
+CF improvement vs Runtime & 36.74\% [36.42, 36.97] & 37.59\% [37.09, 37.91] & 37.48\% [37.43, 37.53] \\
+\bottomrule
+\end{tabular}
+\end{table}

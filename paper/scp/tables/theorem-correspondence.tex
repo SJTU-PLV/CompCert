@@ -1,0 +1,52 @@
+\begin{table*}[t]
+\centering
+\caption{Machine-checked results and their implementation correspondence.}
+\label{tab:theorem-correspondence}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}p{0.22\textwidth}XX@{}}
+\toprule
+Coq result & Model conclusion & Implementation evidence & Not established \\
+\midrule
+\code{direct\_indexed\_load\_}\newline\code{refinement}
+& Equal trace and value/rejection after clone elimination
+& Printer branch audit; direct-index differential rejection tests
+& Universal correctness of OCaml matching; arbitrary \code{Clone} effects \\
+\code{derive\_resolve\_}\newline\code{correspondence}
+& Same derived owner/allocation/offset, or same arithmetic failure
+& Both Rust paths use \code{isize::checked\_add}
+& Full Rust panic/unwind semantics \\
+\code{derived\_offset\_load\_}\newline\code{refinement}
+& Equal trace and load result/rejection
+& Shared \code{load\_from}; Heap/Borrowed/Erased tests
+& Raw lifetime, provenance, valid bit patterns \\
+\code{primitive\_copy\_store\_}\newline\code{refinement}
+& Equal trace, state/rejection, and RHS-panic result
+& Shared \code{store\_from}; RHS effect/order tests
+& Closure capture/drop timing; non-Copy values \\
+\code{successful\_fused\_store\_}\newline
+\code{preserves\_invariant}
+& Successful write preserves state invariant
+& Runtime range tests
+& Constructor proof; requires RHS invariant preservation \\
+\code{eligible\_load/store\_}\newline\code{refines}
+& Equality is reusable under a documented eligibility premise
+& Structural audit of printer guards and fallback tests
+& Premise is unused because model equality is universal; no proof that the
+  OCaml printer implements the predicate \\
+\code{capture\_silent\_store\_}\newline\code{refinement}
+& Projected trace/result equality when capture and rejection-time destruction
+  are silent; an observable capture has a checked counterexample
+& Runtime-API Drop-order reproducer and generated RHS-call integration test
+& Rust closure/unwind semantics and proof that OCaml eligibility establishes
+  \code{CaptureSilent} \\
+\code{capture\_silent\_rhs\_}\newline
+\code{is\_pure\_primitive}
+& Accepted actual Rustlight terms have primitive target/result types and an
+  \code{Epure} syntax tree; moves and explicit references are rejected
+& Mirrored OCaml checker, fallback counter, and 192-store generated-artifact
+  audit
+& OCaml/Coq extensional equivalence and Rust closure-elaboration
+  correspondence \\
+\bottomrule
+\end{tabularx}
+\end{table*}

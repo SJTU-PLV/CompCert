@@ -132,3 +132,14 @@ docs/*
 !docs/scp-fused-ptr-access-mvp.md
 !docs/scp-six-variant-fused-ablation.md
 !docs/scp-paper-evidence-inventory.md
+
+# SCP manuscript build products (sources and tables remain tracked)
+/paper/scp/build.log
+/paper/scp/main.aux
+/paper/scp/main.bbl
+/paper/scp/main.blg
+/paper/scp/main.fdb_latexmk
+/paper/scp/main.fls
+/paper/scp/main.log
+/paper/scp/main.out
+/paper/scp/main.pdf

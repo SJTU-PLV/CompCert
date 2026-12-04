@@ -143,6 +143,7 @@ let fused_fallback_complex_base = ref 0
 let fused_fallback_delta = ref 0
 let fused_fallback_cast = ref 0
 let fused_fallback_noncopy_store = ref 0
+let fused_fallback_capture_rhs = ref 0
 let fused_cast_tainted_locals : AST.ident list ref = ref []
 
 let rust_reserved_keywords =
@@ -1277,6 +1278,38 @@ let print_store_expr (target_ty: Rusttypes.coq_type) p (expr: expr) =
   | _ ->
       print_expr p expr
 
+(* A fused store constructs [|| rhs] before the checked offset operation.
+   Admit only Rustlight expressions whose closure environment consists of
+   shared place captures and/or primitive Copy values.  Calls cannot occur in
+   [expr] (they are [Scall] statements), but keep this predicate explicit so a
+   future extension of Rustlight does not inherit the weaker "primitive target
+   implies silent capture" assumption. *)
+let rec capture_silent_place = function
+  | Plocal _ -> true
+  | Pfield (base, _, _) | Pderef (base, _) | Pdowncast (base, _, _)
+  | ParrayIndex (base, _, _) -> capture_silent_place base
+  | Pparenthesize (_, _, pe) -> capture_silent_pexpr pe
+  | Ppair _ -> false
+
+and capture_silent_pexpr pe =
+  match pe with
+  | Econst_int _ | Econst_float _ | Econst_single _ | Econst_long _
+  | Esizeof _ | Eglobal _ -> true
+  | Eplace (place, _) -> capture_silent_place place
+  | Ecktag (place, _) -> capture_silent_place place
+  | Eunop (_, inner, _) | Eas (inner, _) | Ederef (inner, _) ->
+      capture_silent_pexpr inner
+  | Ebinop (_, left, right, _) ->
+      capture_silent_pexpr left && capture_silent_pexpr right
+  | Eunit | Eref _ -> false
+
+let is_capture_silent_rhs target_ty expr =
+  is_primitive_scalar_type target_ty
+  && is_primitive_scalar_type (type_of_expr expr)
+  && match expr with
+     | Epure pe -> capture_silent_pexpr pe
+     | Emoveplace _ -> false
+
 let print_pointer_assignment_value place_ty p (expr: expr) =
   match integer_pexpr_from_expr expr, pointed_type place_ty with
   | Some int_pe, Some elem_ty when is_pointer_type place_ty ->
@@ -2128,7 +2161,7 @@ and print_stmt_raw p (s: Rustlight.statement) =
                      | Some elem_ty -> elem_ty
                      | None -> type_of_place v
                    in
-                   if is_primitive_scalar_type target_ty then begin
+                   if is_capture_silent_rhs target_ty e then begin
                      incr fused_store_count;
                      if negative then
                        fprintf p "@[<hv 2>%a.store_at_with(-((%a) as isize), || %a);@]"
@@ -2139,7 +2172,10 @@ and print_stmt_raw p (s: Rustlight.statement) =
                          print_place place pexpr (0, delta)
                          (print_store_expr target_ty) e
                    end else begin
-                     incr fused_fallback_noncopy_store;
+                     if is_primitive_scalar_type target_ty then
+                       incr fused_fallback_capture_rhs
+                     else
+                       incr fused_fallback_noncopy_store;
                      fprintf p "@[<hv 2>%a.store((%a) as usize, %a);@]"
                        pexpr (0, base_expr)
                        pexpr (0, index_expr)
@@ -2223,10 +2259,13 @@ and print_stmt_raw p (s: Rustlight.statement) =
                        if not (is_primitive_scalar_type target_ty) then begin
                          incr fused_fallback_noncopy_store;
                          false
+                       end else if not (is_capture_silent_rhs target_ty e) then begin
+                         incr fused_fallback_capture_rhs;
+                         false
                        end else begin
-                         (* Primitive scalar values are Copy.  Constructing
-                            this closure therefore cannot move a value with an
-                            observable destructor before the checked offset. *)
+                         (* The RHS judgment excludes moves and admits only
+                            primitive expression trees whose captured places
+                            are borrowed. *)
                          incr fused_store_count;
                          if negative then
                            fprintf p
@@ -3144,6 +3183,7 @@ let print_program p (prog: Rustlight.program) =
   fused_fallback_delta := 0;
   fused_fallback_cast := 0;
   fused_fallback_noncopy_store := 0;
+  fused_fallback_capture_rhs := 0;
   (* Check if there are any mutable static variables *)
   let has_static_mut = 
     List.exists (fun (_, gd) ->
@@ -3190,10 +3230,10 @@ let print_program p (prog: Rustlight.program) =
   print_safe_wrappers p plan;
   if !Clflags.option_ffused_ptr_access then
     Printf.eprintf
-      "[fused-ptr] loads=%d stores=%d fallback_complex_base=%d fallback_delta=%d fallback_cast=%d fallback_noncopy_store=%d\n%!"
+      "[fused-ptr] loads=%d stores=%d fallback_complex_base=%d fallback_delta=%d fallback_cast=%d fallback_noncopy_store=%d fallback_capture_rhs=%d\n%!"
       !fused_load_count !fused_store_count
       !fused_fallback_complex_base !fused_fallback_delta !fused_fallback_cast
-      !fused_fallback_noncopy_store;
+      !fused_fallback_noncopy_store !fused_fallback_capture_rhs;
   fprintf p "@]@."
 
 let destination : string option ref = ref None

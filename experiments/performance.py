@@ -203,6 +203,38 @@ def source_paths(test_dir, only=None):
     return sources
 
 
+def benchmark_cohort_status(config, sources):
+    """Compare discovered top-level sources with an explicit expected cohort.
+
+    Legacy configurations remain executable, but cannot satisfy the formal
+    cohort gate until they declare ``expected_benchmarks``.  This prevents an
+    arbitrary source count from being mistaken for a complete experiment.
+    """
+    selected = [path.stem for path in sources]
+    if len(selected) != len(set(selected)):
+        raise ValueError("benchmark stems must be unique")
+    expected = config.get("expected_benchmarks")
+    if expected is None:
+        return {
+            "declared": False, "expected": [], "selected": selected,
+            "missing": [], "unexpected": [], "complete": False,
+        }
+    if (not isinstance(expected, list) or
+            not all(isinstance(name, str) and VARIANT_ID_RE.fullmatch(name)
+                    for name in expected)):
+        raise ValueError("expected_benchmarks must be a list of benchmark IDs")
+    if len(expected) != len(set(expected)):
+        raise ValueError("expected_benchmarks contains duplicate IDs")
+    expected_set, selected_set = set(expected), set(selected)
+    missing = sorted(expected_set - selected_set)
+    unexpected = sorted(selected_set - expected_set)
+    return {
+        "declared": True, "expected": list(expected), "selected": selected,
+        "missing": missing, "unexpected": unexpected,
+        "complete": not missing and not unexpected,
+    }
+
+
 def copy_inputs(source, policy, *destinations):
     for relative in policy.get("inputs", []):
         item = Path(relative)
@@ -496,11 +528,13 @@ def environment_observation(config):
     return observation
 
 
-def formal_requirements_for(config, args, source_count, git_status, environment):
+def formal_requirements_for(config, args, cohort, git_status, environment):
     requirements = {
         "not_smoke": not args.smoke,
         "clean_worktree": not bool(git_status),
-        "all_25_benchmarks_selected": source_count == 25,
+        "benchmark_cohort_declared": cohort["declared"],
+        "expected_benchmark_cohort_complete": cohort["complete"],
+        "preflight_matches_declared_cohort": False,
         "compile_stage_enabled": not args.skip_compile_times,
         "warmups_at_least_5": int(config["warmups"]) >= 5,
         "execution_repetitions_at_least_30": int(config["repetitions"]) >= 30,
@@ -534,8 +568,9 @@ def create_manifest(experiment_dir, config, args, sources):
     key_files.extend(runtime / name for name in RUNTIME_FILES)
     git_status = git_output("status", "--porcelain")
     environment = environment_observation(config)
+    cohort = benchmark_cohort_status(config, sources)
     formal_requirements = formal_requirements_for(
-        config, args, len(sources), git_status, environment)
+        config, args, cohort, git_status, environment)
     formal_results = all(formal_requirements.values())
     manifest = {
         "schema_version": 1,
@@ -586,6 +621,12 @@ def create_manifest(experiment_dir, config, args, sources):
             "implementations": ["c"] + [variant_id for variant_id, _ in rust_variants(config)],
         },
         "selected_benchmarks": [source.stem for source in sources],
+        "benchmark_cohort": {
+            **cohort,
+            "known_exclusions": config.get("known_exclusions", {}),
+            "eligible_expected": [name for name in cohort["expected"]
+                                  if name not in config.get("known_exclusions", {})],
+        },
         "key_files_sha256": {str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path): sha256_file(path)
                               for path in key_files},
     }
@@ -617,6 +658,32 @@ def prepare(experiment_dir, config, args, sources):
     (experiment_dir / "failures.json").write_text(
         json.dumps({"schema_version": 1, "failures": failures}, indent=2,
                    ensure_ascii=False), encoding="utf-8")
+    manifest_path = experiment_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    cohort = manifest.setdefault("benchmark_cohort", {})
+    cohort["actual_pass"] = [record["benchmark"] for record in records
+                             if record["status"] == "PASS"]
+    cohort["actual_excluded"] = [record["benchmark"] for record in records
+                                 if record["status"] == "EXCLUDED_KNOWN_FAILURE"]
+    cohort["actual_failed"] = [record["benchmark"] for record in records
+                               if record["status"] not in
+                               ("PASS", "EXCLUDED_KNOWN_FAILURE")]
+    cohort["eligible_for_performance"] = list(cohort["actual_pass"])
+    expected_excluded = sorted(
+        name for name in cohort.get("expected", []) if name in known)
+    expected_pass = sorted(
+        name for name in cohort.get("expected", []) if name not in known)
+    preflight_complete = (
+        not cohort["actual_failed"] and
+        sorted(cohort["actual_excluded"]) == expected_excluded and
+        sorted(cohort["actual_pass"]) == expected_pass)
+    manifest["formal_requirements"]["preflight_matches_declared_cohort"] = (
+        preflight_complete)
+    manifest["formal_results"] = all(manifest["formal_requirements"].values())
+    manifest["purpose"] = ("formal performance experiment" if manifest["formal_results"]
+                           else "framework validation / pilot")
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False),
+                             encoding="utf-8")
     return records
 
 
@@ -978,6 +1045,11 @@ def main(argv=None):
         parser.error("warmups must be nonnegative; repetitions positive")
     sources = source_paths(args.test_dir, args.only)
     if args.stage in ("all", "prepare"):
+        cohort = benchmark_cohort_status(config, sources)
+        if (cohort["declared"] and not cohort["complete"] and
+                not args.smoke and not args.only):
+            parser.error("benchmark cohort mismatch: "
+                         f"missing={cohort['missing']}, unexpected={cohort['unexpected']}")
         experiment_dir.mkdir(parents=True, exist_ok=False)
         (experiment_dir / "prepared").mkdir()
         (experiment_dir / "compile_work").mkdir()

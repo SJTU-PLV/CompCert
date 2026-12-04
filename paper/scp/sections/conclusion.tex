@@ -1,0 +1,30 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This work develops a hybrid path between rejecting difficult C pointers and
+emitting unchecked operations throughout generated Rust.  A Rocq-defined
+Clight-to-Rustlight translator uses a checked \Ptr Runtime as its compatibility
+baseline.  Static-first analysis replaces selected fixed arrays and read-only
+parameters only when allocation, provenance, escape, effect, and range evidence
+is available.  Scoped structure mutation and fused checked access then reduce
+cost within the Runtime representation without removing its dynamic checks.
+
+The formal result is intentionally local: an independent Coq model
+kernel-checks trace-and-result equality for the supported fused loads and
+primitive-copy stores.  Because the paths share an abstract final checker, the
+proof is primarily a consistency check on the modeled factoring and event
+order.  Audits and differential tests relate that model to the Rust
+implementation but do not close the end-to-end proof boundary.  On the
+evaluated inputs, the legacy working-tree cohort agrees on 24 of 25 sources,
+whereas the clean frozen cohort agrees on 23 of 24 tracked top-level sources.
+Three complete exploratory ablations on their common 23-program cohort observe
+36.74--37.59\% lower geometric-mean execution time for Combined+Fused than
+Runtime-only.
+
+The next proof priorities are a soundness theorem for Static-first decisions,
+a mechanized correspondence between the fused model and the actual Runtime,
+and eventually a translation simulation.  On the implementation side, more
+general alias and region handling should be pursued only with explicit
+provenance and lifetime evidence.  These tasks, rather than an unsubstantiated
+claim of complete translation or Split-Tree support, define the path from the
+present reproducible prototype toward a verified C-to-Rust compiler.
