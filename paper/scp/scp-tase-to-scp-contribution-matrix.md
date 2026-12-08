@@ -1,5 +1,12 @@
 # TASE 2026 到 SCP 扩展贡献矩阵
 
+> P0-3O 内容继承说明：期刊稿保留会议版的 Clight→Rustlight、place/value
+> 区分、四层翻译组织和 Runtime-first 动机，并用当前源码重新核对。新架构图
+> 是对会议版流水线的实质性改绘；Static-first、Required Range、Access
+> Decision、scoped struct access、fused access、局部 Coq refinement 和严格消融
+> 仍明确标为期刊新增。旧 Split Tree、100% PASS、旧 API 示例和 1.70× 表格未被
+> 作为当前实现或当前实验复用。详见 `scp-tase-content-reuse-audit.md`。
+
 基线：TASE 稿件 `paper/clight2rustlight/main_final.tex`；SCP 实现基线 `381a7233bdf0543752e3803dd115d88094c6bdde` / `scp-fused-ablation-v1`。
 
 ## 1. 原会议版贡献的重新界定

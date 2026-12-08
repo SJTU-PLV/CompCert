@@ -53,6 +53,16 @@ source imports the Runtime modules and is compiled by rustc.  Static-first and
 the printer optimizations described later are OCaml components outside the
 Rocq translation definition.
 
+Figure~\ref{fig:system-architecture} updates the conference pipeline for the
+implemented journal system.  It separates the Rocq-defined translation from
+the OCaml analyses and printer, and native representation selection from
+checked optimizations on the Runtime path.  The proof boundary is deliberately
+narrow: neither the OCaml stages, generated Rust, nor \Ptr's unsafe
+implementation is covered by a connected end-to-end theorem.  The legacy
+Split-Tree prototype is not on the executable path.
+
+\input{figures/system-architecture}
+
 \subsection{A representative translation}
 
 For a supported scalar pointer assignment,
@@ -61,9 +71,19 @@ int update(int *p, int x) { *p = x; return *p; }
 \end{lstlisting}
 the Clight assignment has an \code{Ederef} lvalue.  The place translator records
 the dereference as a Rustlight place and the value translator records the load.
+The following middle form is an abbreviated constructor-level rendering, not
+surface Rustlight syntax.  \code{Pderef} and \code{Eplace} are actual
+constructors from \code{Rustlight.v}; \code{transl\_stmt} assembles the
+assignment and return.
+\begin{lstlisting}[language=Coq,caption={Abbreviated Rustlight AST for the running example (constructor-level schematic).}]
+lhs  = Pderef (Plocal p (Tslice ...)) Tint
+rhs  = Epure (Eplace (Plocal x Tint) Tint)
+read = Eplace (Pderef (Plocal p (Tslice ...)) Tint) Tint
+write_stmt = Sassign lhs rhs
+\end{lstlisting}
 In the Runtime-only printed Rust, the relevant operations have the following
-shape:
-\begin{lstlisting}[language=Rust]
+shape (irrelevant temporaries and integer conversions are elided):
+\begin{lstlisting}[language=Rust,caption={Generated-Rust access pattern for the running example (abridged).}]
 p.clone().store(0, x);
 let result = p.clone().load(0);
 \end{lstlisting}

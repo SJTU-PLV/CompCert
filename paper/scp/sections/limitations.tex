@@ -56,9 +56,11 @@ not implemented; the conservative audit found no real-suite hit for the
 prototype subset.
 
 \paragraph{Empirical scope.}
-The legacy working-tree cohort of 25 top-level sources included an ignored,
-untracked example; the frozen tracked cohort has 24 top-level sources.  Their
-common performance cohort has only 23 programs, and fixed inputs are
+Two historical archives included an ignored, untracked example in addition to
+the frozen repository inputs.  The submission artifact instead defines its
+cohort from the 24 tracked top-level sources: 23 agree with C on the tested
+inputs and \code{vmach} is the documented failure.  The three performance
+archives are compared only on their common 23-program cohort, and fixed inputs are
 insufficient to characterize all C software.  The successful cases establish
 tested agreement only.  All three full-scale performance runs are exploratory
 and subject to background-load effects, and external-process batching includes
@@ -66,3 +68,11 @@ startup and I/O.  Broader
 applications, multiple inputs and platforms, controlled replication, and
 profiler-supported attribution remain necessary before generalizing the
 reported magnitudes.
+
+The TASE paper's 1.70$\times$ arithmetic-mean overhead is also not a baseline
+for these results.  Its exact Runtime revision and sample-level timing records
+are unavailable, its documented optimization level conflicts with the
+retained candidate driver, and it reports neither repetition nor uncertainty
+information.  These gaps do not prove that its measurements are erroneous,
+but they preclude attributing the difference from the present roughly
+9$\times$ geometric-mean slowdown to a compiler or Runtime regression.

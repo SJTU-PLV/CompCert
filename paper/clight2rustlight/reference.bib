@@ -1,0 +1,302 @@
+@manual{C2Rust,
+  title={C2Rust: Migrating C code to Rust},
+  author={{Immunant, Inc.}},
+  note={\url{https://github.com/immunant/c2rust}},
+  year={2023}
+}
+
+@inproceedings{Li2024, series={NDSS 2025},
+   title={Translating C To Rust: Lessons from a User Study},
+   url={http://dx.doi.org/10.14722/ndss.2025.241407},
+   DOI={10.14722/ndss.2025.241407},
+   booktitle={Proceedings 2025 Network and Distributed System Security Symposium},
+   publisher={Internet Society},
+   author={Li, Ruishi and Wang, Bo and Li, Tianyu and Saxena, Prateek and Kundu, Ashish},
+   year={2025},
+   collection={NDSS 2025} }
+
+
+@misc{Corrode,
+  title={Corrode: {C} to {Rust} translator},
+  author={Sharp, Jamey},
+  year={2016},
+  note={\url{https://github.com/jameysharp/corrode}}
+}
+
+@misc{Wu2025,
+      title={End-to-end Compositional Verification of Program Safety through Verified and Verifying Compilation}, 
+      author={Jinhua Wu and Yuting Wang and Liukun Yu and Linglong Meng},
+      year={2025},
+      eprint={2510.10015},
+      archivePrefix={arXiv},
+      primaryClass={cs.PL},
+      url={https://arxiv.org/abs/2510.10015}, 
+}
+
+@article{Jung2017,
+author = {Jung, Ralf and Jourdan, Jacques-Henri and Krebbers, Robbert and Dreyer, Derek},
+title = {RustBelt: securing the foundations of the Rust programming language},
+year = {2017},
+issue_date = {January 2018},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {2},
+number = {POPL},
+url = {https://doi.org/10.1145/3158154},
+doi = {10.1145/3158154},
+abstract = {Rust is a new systems programming language that promises to overcome the seemingly fundamental tradeoff between high-level safety guarantees and low-level control over resource management. Unfortunately, none of Rust's safety claims have been formally proven, and there is good reason to question whether they actually hold. Specifically, Rust employs a strong, ownership-based type system, but then extends the expressive power of this core type system through libraries that internally use unsafe features. In this paper, we give the first formal (and machine-checked) safety proof for a language representing a realistic subset of Rust. Our proof is extensible in the sense that, for each new Rust library that uses unsafe features, we can say what verification condition it must satisfy in order for it to be deemed a safe extension to the language. We have carried out this verification for some of the most important libraries that are used throughout the Rust ecosystem.},
+journal = {Proc. ACM Program. Lang.},
+month = dec,
+articleno = {66},
+numpages = {34},
+keywords = {Rust, concurrency, logical relations, separation logic, type systems}
+}
+
+@article{Yanovski2021,
+author = {Yanovski, Joshua and Dang, Hoang-Hai and Jung, Ralf and Dreyer, Derek},
+title = {GhostCell: separating permissions from data in Rust},
+year = {2021},
+issue_date = {August 2021},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {5},
+number = {ICFP},
+url = {https://doi.org/10.1145/3473597},
+doi = {10.1145/3473597},
+abstract = {The Rust language offers a promising approach to safe systems programming based on the principle of aliasing XOR mutability: a value may be either aliased or mutable, but not both at the same time. However, to implement pointer-based data structures with internal sharing, such as graphs or doubly-linked lists, we need to be able to mutate aliased state. To support such data structures, Rust provides a number of APIs that offer so-called interior mutability: the ability to mutate data via method calls on a shared reference. Unfortunately, the existing APIs sacrifice flexibility, concurrent access, and/or performance, in exchange for safety. In this paper, we propose a new Rust API called GhostCell which avoids such sacrifices by separating permissions from data: it enables the user to safely synchronize access to a collection of data via a single permission. GhostCell repurposes an old trick from typed functional programming: branded types (as exemplified by Haskell’s ST monad), which combine phantom types and rank-2 polymorphism to simulate a lightweight form of state-dependent types. We have formally proven the soundness of GhostCell by adapting and extending RustBelt, a semantic soundness proof for a representative subset of Rust, mechanized in Coq.},
+journal = {Proc. ACM Program. Lang.},
+month = aug,
+articleno = {92},
+numpages = {30},
+keywords = {Rust, separation logics, type systems}
+}
+
+@online{NSA2022,
+  author = {{National Security Agency}},
+  title = {Software Memory Safety},
+  year = {2022},
+  url = {}
+}
+
+@online{Microsoft2019,
+  author = {Miller, Matt},
+  title = {Trends, challenges, and strategic shifts in the software vulnerability mitigation landscape},
+  organization = {Microsoft Security Response Center},
+  year = {2019}
+}
+
+@article{VanderStoep2021,
+  title = {Rust in the {Android} platform},
+  author = {Vander Stoep, Jeff},
+  journal = {Google Security Blog},
+  year = {2021}
+}
+
+
+@misc{Weiss2019,
+      title={Oxide: The Essence of Rust}, 
+      author={Aaron Weiss and Olek Gierczak and Daniel Patterson and Amal Ahmed},
+      year={2021},
+      eprint={1903.00982},
+      archivePrefix={arXiv},
+      primaryClass={cs.PL},
+      url={https://arxiv.org/abs/1903.00982}, 
+}
+
+@misc{Citrus,
+  title = {Citrus: A {C} to {Rust} transpiler},
+  author = {GitLab},
+  year = {2017},
+  note = {\url{https://gitlab.com/citrus-rs/citrus}}
+}
+
+
+@misc{zhou2025sactorllmdrivencorrectidiomatic,
+      title={SACTOR: LLM-Driven Correct and Idiomatic C to Rust Translation with Static Analysis and FFI-Based Verification}, 
+      author={Tianyang Zhou and Ziyi Zhang and Haowen Lin and Somesh Jha and Mihai Christodorescu and Kirill Levchenko and Varun Chandrasekaran},
+      year={2025},
+      eprint={2503.12511},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2503.12511}, 
+}
+
+@misc{dehghan2025translatinglargescalecrepositories,
+      title={Translating Large-Scale C Repositories to Idiomatic Rust}, 
+      author={Saman Dehghan and Tianran Sun and Tianxiang Wu and Zihan Li and Reyhaneh Jabbarvand},
+      year={2025},
+      eprint={2511.20617},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2511.20617}, 
+}
+
+@article{Emre2021,
+author = {Emre, Mehmet and Schroeder, Ryan and Dewey, Kyle and Hardekopf, Ben},
+year = {2021},
+month = {10},
+pages = {1-29},
+title = {Translating C to safer Rust},
+volume = {5},
+journal = {Proceedings of the ACM on Programming Languages},
+doi = {10.1145/3485498}
+}
+
+@INPROCEEDINGS{Ling2022,
+  author={Ling, Michael and Yu, Yijun and Wu, Haitao and Wang, Yuan and Cordy, James R. and Hassan, Ahmed E.},
+  booktitle={2022 IEEE/ACM 44th International Conference on Software Engineering: Companion Proceedings (ICSE-Companion)}, 
+  title={In Rust We Trust – A Transpiler from Unsafe C to Safer Rust}, 
+  year={2022},
+  volume={},
+  number={},
+  pages={354-355},
+  keywords={Concurrent computing;Program processors;Codes;Semantics;Focusing;Syntactics;Safety;transpiler;safety;measurement;refactoring;code transformation},
+  doi={10.1145/3510454.3528640}}
+
+@article{Leroy2009,
+author = {Leroy, Xavier},
+title = {Formal verification of a realistic compiler},
+year = {2009},
+issue_date = {July 2009},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {52},
+number = {7},
+issn = {0001-0782},
+url = {https://doi.org/10.1145/1538788.1538814},
+doi = {10.1145/1538788.1538814},
+abstract = {This paper reports on the development and formal verification (proof of semantic preservation) of CompCert, a compiler from Clight (a large subset of the C programming language) to PowerPC assembly code, using the Coq proof assistant both for programming the compiler and for proving its correctness. Such a verified compiler is useful in the context of critical software and its formal verification: the verification of the compiler guarantees that the safety properties proved on the source code hold for the executable compiled code as well.},
+journal = {Commun. ACM},
+month = jul,
+pages = {107–115},
+numpages = {9}
+}
+
+@misc{Fromherz2024,       
+title={Scylla: Translating an Applicative Subset of C to Safe Rust},       author={Aymeric Fromherz and Jonathan Protzenko},       
+year={2026},       
+eprint={2412.15042},       
+archivePrefix={arXiv},       
+primaryClass={cs.PL},       
+url={https://arxiv.org/abs/2412.15042},  }
+
+@misc{Dehghan2025,       title={Translating Large-Scale C Repositories to Idiomatic Rust},        author={Saman Dehghan and Tianran Sun and Tianxiang Wu and Zihan Li and Reyhaneh Jabbarvand},       year={2025},       eprint={2511.20617},       archivePrefix={arXiv},       primaryClass={cs.SE},       url={https://arxiv.org/abs/2511.20617},  }
+
+@misc{Yang2024,
+      title={VERT: Verified Equivalent Rust Transpilation with Large Language Models as Few-Shot Learners}, 
+      author={Aidan Z. H. Yang and Yoshiki Takashima and Brandon Paulsen and Josiah Dodds and Daniel Kroening},
+      year={2024},
+      eprint={2404.18852},
+      archivePrefix={arXiv},
+      primaryClass={cs.PL},
+      url={https://arxiv.org/abs/2404.18852}, 
+}
+
+
+@misc{cai2025rustmap,
+      title={RustMap: Towards Project-Scale C-to-Rust Migration via Program Analysis and LLM}, 
+      author={Xuemeng Cai and Jiakun Liu and Xiping Huang and Yijun Yu and Haitao Wu and Chunmiao Li and Bo Wang and Imam Nur Bani Yusuf and Lingxiao Jiang},
+      year={2025},
+      eprint={2503.17741},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2503.17741}, 
+}
+
+@misc{zhou2025sactor,
+      title={SACTOR: LLM-Driven Correct and Idiomatic C to Rust Translation with Static Analysis and FFI-Based Verification}, 
+      author={Tianyang Zhou and Ziyi Zhang and Haowen Lin and Somesh Jha and Mihai Christodorescu and Kirill Levchenko and Varun Chandrasekaran},
+      year={2025},
+      eprint={2503.12511},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2503.12511}, 
+}
+
+@misc{farrukh2025safetrans,
+      title={SafeTrans: LLM-assisted Transpilation from C to Rust}, 
+      author={Muhammad Farrukh and Smeet Shah and Baris Coskun and Michalis Polychronakis},
+      year={2025},
+      eprint={2505.10708},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2505.10708}, 
+}
+
+@misc{sim2025lac2r,
+      title={Large Language Model-Powered Agent for C to Rust Code Translation}, 
+      author={HoHyun Sim and Hyeonjoong Cho and Yeonghyeon Go and Zhoulai Fu and Ali Shokri and Binoy Ravindran},
+      year={2025},
+      eprint={2505.15858},
+      archivePrefix={arXiv},
+      primaryClass={cs.PL},
+      url={https://arxiv.org/abs/2505.15858}, 
+}
+
+@misc{luo2025irene,
+      title={Integrating Rules and Semantics for LLM-Based C-to-Rust Translation}, 
+      author={Feng Luo and Kexing Ji and Cuiyun Gao and Shuzheng Gao and Jia Feng and Kui Liu and Xin Xia and Michael R. Lyu},
+      year={2025},
+      eprint={2508.06926},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2508.06926}, 
+}
+
+//？？？
+@misc{shiraishi2024smartc2rust,
+      title={SmartC2Rust: Iterative, Feedback-Driven C-to-Rust Translation via Large Language Models for Safety and Equivalence}, 
+      author={Momoko Shiraishi and Yinzhi Cao and Takahiro Shinagawa},
+      year={2024},
+      eprint={2409.10506},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE}
+}
+
+@misc{yuan2025projectlevel,
+      title={Project-Level C-to-Rust Translation via Synergistic Integration of Knowledge Graphs and Large Language Models}, 
+      author={Zhiqiang Yuan and Wenjun Mao and Zhuo Chen and Xiyue Shang and Chong Wang and Yiling Lou and Xin Peng},
+      year={2025},
+      eprint={2510.10956},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2510.10956}, 
+}
+
+@misc{bai2025rustassure,
+      title={RustAssure: Differential Symbolic Testing for LLM-Transpiled C-to-Rust Code}, 
+      author={Yubo Bai and Tapti Palit},
+      year={2025},
+      eprint={2510.07604},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2510.07604}, 
+}
+
+@misc{nitin2025c2saferrust,
+      title={C2SaferRust: Transforming C Projects into Safer Rust with NeuroSymbolic Techniques}, 
+      author={Vikram Nitin and Rahul Krishna and Luiz Lemos do Valle and Baishakhi Ray},
+      year={2025},
+      eprint={2501.14257},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2501.14257}, 
+}
+
+@misc{wang2025evoc2rust,
+      title={EvoC2Rust: A Skeleton-guided Framework for Project-Level C-to-Rust Translation}, 
+      author={Chaofan Wang and Tingrui Yu and Beijun Shen and Jie Wang and Dong Chen and Wenrui Zhang and Yuling Shi and Chen Xie and Xiaodong Gu},
+      year={2026},
+      eprint={2508.04295},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2508.04295}, 
+}
+
+@manual{rocq,
+  title        = {The Rocq Prover},
+  author       = {The Rocq Development Team},
+  organization = {Inria},
+  url          = {https://rocq-prover.org/},
+  year         = {2024}
+}

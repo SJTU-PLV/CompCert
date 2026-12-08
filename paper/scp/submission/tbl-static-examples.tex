@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Representative transformations observed in generated artifacts.}
+\label{tab:static-examples}
+\small
+\begin{tabularx}{\linewidth}{@{}p{18mm}XX@{}}
+\toprule
+Program & Runtime-only Rust (abridged) & Static-first Rust (abridged) \\
+\midrule
+\code{sha3} &
+\code{Ptr::from\_ref(\&mut bc[..])}\newline
+\code{.offset(i as isize).store(0,v)} &
+\code{bc[usize::try\_from(i)}\newline
+\code{.expect("invalid C array index")]=v} \\
+\addlinespace
+\code{almabench} &
+\code{fn planetpv(epoch: Ptr<f64>,...)}\newline
+\code{epoch.load(0); epoch.load(1)} &
+\code{fn planetpv(epoch: \&[f64],...)}\newline
+\code{epoch[0usize]; epoch[1usize]} \\
+\addlinespace
+\code{siphash24} &
+\code{fn crypto\_auth(..., k: Ptr<u8>)}\newline
+\code{k.load(0),...,k.load(15)} &
+\code{fn crypto\_auth(..., k: \&[u8])}\newline
+\code{k[0usize],...,k[15usize]} \\
+\bottomrule
+\end{tabularx}
+\end{table}

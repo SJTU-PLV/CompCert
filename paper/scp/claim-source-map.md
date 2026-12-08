@@ -1,5 +1,13 @@
 # SCP technical draft: claim-to-evidence map
 
+P0-3O reuse note: Figure `fig:system-architecture` is a substantial redraw of
+the TASE workflow using the current executable stages.  Its component placement
+is supported by `Clight2Rustlight.v`, `StaticAccessAnalysis.ml`,
+`PrintRustlight.ml`, `runtime/ptr.rs`, and `driver/Driver.ml`; dashed boundaries
+are disclosure, not proved correspondence.  The C/Rustlight/Rust running
+example uses actual `Pderef`, `Plocal`, `Eplace`, `Epure`, and `Sassign`
+constructors, but is explicitly abbreviated and is not a semantic theorem.
+
 | Draft claim | Source or theorem | Evidence class | Required qualification |
 |---|---|---|---|
 | Core Clight→Rustlight translation is defined in Rocq | `clight2rustlight/Clight2Rustlight.v`: `transl_stmt`, `transl_function`, `transl_program` | Mechanized definition | No end-to-end semantic-preservation theorem |
@@ -19,7 +27,9 @@
 | Accepted Rustlight RHSs connect conditionally to capture refinement | `capture_silent_rhs_is_pure_primitive`, `capture_silent_rhs_rejects_move`, `rustlight_eligible_store_refines` | Machine-checked AST facts + conditional bridge | Rust closure elaboration correspondence remains an explicit premise |
 | Runtime correspondence covers representative failures | `tests/runtime_fused_correspondence.rs` (11 tests), `tests/runtime_ptr.rs` (24 tests) | Differential/regression testing | Tests are not universal proof |
 | Combined+Fused improves common-cohort geometric mean time by 36.74--37.59% | `paper/scp/cohort-audit-results.json`; the three raw-sample archives | Three independently reanalyzed full-scale exploratory experiments | All have `formal_results=false`; runs are not merged or paired across dates |
-| Legacy working-tree cohort retains 24/25 tested behavior | first two preflight archives | Differential testing on fixed inputs | Includes ignored, untracked `test/c/example.c`; `vmach` is the known failure |
+| Combined+Fused absolute slowdown is 8.881--9.020x C | common-cohort medians in the three raw-sample archives; `six-variant-results.tex` | Three independently reanalyzed exploratory experiments | This Rust/C ratio is distinct from the relative improvement over Runtime-only |
+| TASE reported 1.70x as an arithmetic mean of 24 published ratios | `paper/clight2rustlight/main_final.tex`; independent recalculation in `scp-tase-performance-discrepancy.md` | Historical-paper audit | Geometric mean is about 1.58x; exact Runtime and sample provenance are unavailable |
+| TASE and SCP performance are not directly comparable | old paper/driver history, `docs/ptr-recovery.md`, frozen SCP manifests | Protocol and provenance audit | Do not infer a regression or attribute the gap to Runtime recovery |
 | Frozen tracked cohort retains 23/24 tested behavior | P0-3H preflight/failure records | Differential testing on fixed inputs | Contains 24 tracked top-level sources; `vmach` is excluded after its known failure |
 | Split Tree is not an implemented contribution | `SplitTree.v`, commented imports, StaticSplit audit | Source audit | Do not reuse the TASE claim that it is integrated |
 | StaticDirect selects only supported fixed local arrays atomically | `clight2rustlight/StaticAccessAnalysis.ml`: candidate collection, `native_array_decision`; `docs/scp-access-decisions.md` | Code-derived + differential tests | No machine-checked soundness theorem for the OCaml analysis |

@@ -1,0 +1,156 @@
+\documentclass[preprint,10pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.multipart}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\journal{Science of Computer Programming}
+\biboptions{sort&compress}
+
+\newcommand{\Ptr}{\texttt{Ptr<T>}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tool}{\textsc{Clight2Rust}}
+\newcommand{\Runtime}{\textsc{Runtime}}
+\newcommand{\yes}{\textsf{yes}}
+\newcommand{\partialmark}{\textsf{conditional}}
+\newcommand{\nomark}{\textsf{no}}
+
+\definecolor{codeblue}{RGB}{35,80,140}
+\definecolor{codegray}{RGB}{245,245,245}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{codeblue}\bfseries,
+  showstringspaces=false,
+  breaklines=true
+}
+\lstdefinelanguage{Rust}{
+  morekeywords={let,mut,fn,impl,where,match,if,else,struct,enum,pub,self,Self,
+                move,return,as,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+\lstdefinelanguage{Coq}{
+  morekeywords={Inductive,Definition,Fixpoint,match,with,end,fun,let,in,Type},
+  sensitive=true,
+  morecomment=[s]{(*}{*)}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Hybrid Static Selection and Checked Runtime Access Fusion for
+Lightweight C-to-Rust Translation\tnoteref{tase}}
+
+\tnotetext[tase]{This article extends the authors' TASE 2026 conference
+paper, \emph{Clight2Rust: Translating a Subset of C into Safe Rust with a
+Small Trusted Runtime}.  The earlier paper is cited and the additional
+contributions are identified in the Introduction.}
+
+\author[aff1]{Dongwen Yao}
+\author[aff1]{Jinhua Wu}
+\author[aff1]{Yuting Wang\corref{cor1}\fnref{authorcheck}}
+\cortext[cor1]{Corresponding author}
+\fntext[authorcheck]{Author order, affiliation, corresponding-author
+designation, and contact details are carried over from the TASE 2026 paper
+and must be confirmed by all authors before submission.}
+\ead{yuting.wang@sjtu.edu.cn}
+
+\affiliation[aff1]{organization={John Hopcroft Center for Computer Science,
+School of Computer Science, Shanghai Jiao Tong University},
+             city={Shanghai},
+             postcode={200240},
+             country={China}}
+
+\begin{abstract}
+Translating C pointer programs to Rust exposes a tension between compatibility
+and native ownership: static analyses can justify efficient arrays and slices
+for structured accesses, but difficult aliasing and provenance patterns require
+a conservative fallback.  We extend \tool, a Rocq-defined
+Clight-to-Rustlight translator, with a hybrid architecture.  Its baseline maps
+C-like pointers to \Ptr values backed by a checked, trusted Rust runtime.  An
+allocation-level Static-first analysis selects native arrays or read-only
+slices only when provenance, escape, call-effect, and required-range checks
+succeed.  Scoped structure mutation and fused checked accesses retain the
+runtime representation while avoiding whole-object copies and temporary
+derived-pointer owners.  In an independent Coq model, we kernel-check
+trace-and-result equality for the supported fused load and primitive-copy store
+operations.  The proof validates the modeled failure and RHS ordering, but
+largely reduces by case analysis because both paths share the final access
+relation.  The frozen cohort contains 24 tracked top-level programs and
+observes agreement on 23; the remaining provenance-related program is a
+documented failure.  Across the common 23-program performance cohort, three
+full-scale exploratory ablations put Combined+Fused at
+$8.881$--$9.020\times$ the corresponding C time, while reducing
+geometric-mean execution time relative to the current Runtime-only Rust
+baseline by 36.74--37.59\%.
+These measurements are not controlled formal results, and neither
+the abstract refinement nor testing establishes end-to-end semantic
+preservation.  Raw-pointer validity, borrowed lifetimes, the OCaml analyses and
+printer, and correspondence of the Rust runtime to the abstract model remain
+explicit trusted obligations.
+\end{abstract}
+
+\begin{keyword}
+C-to-Rust translation \sep CompCert Clight \sep ownership \sep
+checked pointer runtime \sep static analysis \sep compiler optimization
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sec-introduction}
+\input{sec-background}
+\input{sec-baseline-translation}
+\input{sec-checked-runtime}
+\input{sec-static-first}
+\input{sec-checked-optimizations}
+\input{sec-refinement-boundary}
+\input{sec-evaluation}
+\input{sec-related-work}
+\input{sec-limitations}
+\input{sec-conclusion}
+
+\section*{Data and code availability}
+The source snapshots, proof scripts, test infrastructure, cohort audit, and
+derived tables are packaged in the accompanying research artifact.  The three
+raw performance archives are retained unchanged and are available to reviewers
+as supplementary material; a permanent public archive URL will be inserted
+after the authors complete the journal's artifact-deposit process.
+
+\section*{Funding}
+\textbf{PENDING AUTHOR CONFIRMATION.}  The authors must confirm which funding
+acknowledgments from the TASE paper apply to this extended work and state the
+funders' roles before submission.
+
+\section*{CRediT authorship contribution statement}
+\textbf{PENDING AUTHOR CONFIRMATION.}  All authors must agree on the CRediT
+roles recorded in the submission system and manuscript.
+
+\section*{Declaration of competing interest}
+\textbf{PENDING AUTHOR CONFIRMATION.}  No declaration is asserted in this
+review version; every author must approve the final statement.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the
+manuscript preparation process}
+\textbf{PENDING AUTHOR CONFIRMATION.}  The authors must provide an accurate
+tool, purpose, review, and responsibility statement if disclosure is required
+under Elsevier's policy.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}

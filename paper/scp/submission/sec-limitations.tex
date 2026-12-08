@@ -1,0 +1,78 @@
+\section{Limitations and Open Proof Obligations}
+\label{sec:limitations}
+
+The evaluation-specific threats in \cref{sec:evaluation} concern sampling,
+environment control, and benchmark representativeness.  This section collects
+the distinct semantic and implementation boundaries.
+
+\paragraph{No end-to-end preservation theorem.}
+The Clight-to-Rustlight functions are defined in Rocq, but there is no source
+and target state relation or simulation proof for them.  Rustlight printing,
+OCaml eligibility checks, rustc, FFI wrappers, and the Runtime lie outside a
+connected theorem.  Some broader Rust frontend files in the repository also
+contain admitted lemmas; their existence does not prove this reverse
+translation.
+
+\paragraph{Trusted Runtime invariants.}
+Heap owners combine \code{Rc}, \code{RefCell}, and a shared borrow flag;
+Borrowed and Erased owners ultimately manipulate raw addresses.  Correctness
+requires the source allocation to remain live, lengths to describe the actual
+object, alignment and initialized valid bit patterns to hold, and aliases of
+one allocation to share compatible borrow state.  These facts are not all
+encoded in \Ptr's Rust type.  In particular, Borrowed lifetimes can outlive
+their source if the translator is wrong, an Erased typed view cannot establish
+a valid $T$ bit pattern merely by checking bytes and alignment, and a generic
+write path must not mutate genuinely read-only storage.  Pointer--integer
+round trips do not recover allocation provenance.
+
+\paragraph{Optimization proof boundary.}
+Static-first selection has tests and explicit evidence records but no
+machine-checked soundness theorem.  The printer's structured matching is not
+proved to implement the analysis judgment.  The fused Coq theorem is internal
+to an abstract state machine: Runtime correspondence relies on audited
+preconditions for owner state, keepalive behavior, and observationally silent
+closure construction/capture.  A separate capture-aware model now exposes
+capture before offset checking, retains abstract Drop/Panic observations, and
+proves refinement under a logically used \code{CaptureSilent} premise.  It
+also produces a counterexample without that premise.  This does not formalize
+Rust closure inference or unwinding, and the OCaml printer is not proved to
+establish capture silence.  The original access model still shares the same
+final checker and its core equalities reduce mostly by computation.  Scoped
+structure mutation has a code and
+test argument but no refinement theorem.
+The added AST checker narrows this gap but does not close it: the OCaml and Coq
+implementations are not proved equivalent, and the mapping from accepted
+borrow-only Rustlight syntax to Rust closure capture remains an explicit
+language-semantics obligation.
+
+\paragraph{Supported programs.}
+The translator covers a useful Clight subset but rejects unsupported lvalues
+and statements.  General symbolic ranges, complex CFG joins, recursive or
+indirect call summaries, cross-function mutable slices, concurrent accesses,
+arbitrary casts, union validity, and complex callback/FFI behavior are not
+established.  \code{vmach} concretely exposes the provenance boundary and also
+contains source undefined behavior.  A complete Split Tree and StaticSplit are
+not implemented; the conservative audit found no real-suite hit for the
+prototype subset.
+
+\paragraph{Empirical scope.}
+Two historical archives included an ignored, untracked example in addition to
+the frozen repository inputs.  The submission artifact instead defines its
+cohort from the 24 tracked top-level sources: 23 agree with C on the tested
+inputs and \code{vmach} is the documented failure.  The three performance
+archives are compared only on their common 23-program cohort, and fixed inputs are
+insufficient to characterize all C software.  The successful cases establish
+tested agreement only.  All three full-scale performance runs are exploratory
+and subject to background-load effects, and external-process batching includes
+startup and I/O.  Broader
+applications, multiple inputs and platforms, controlled replication, and
+profiler-supported attribution remain necessary before generalizing the
+reported magnitudes.
+
+The TASE paper's 1.70$\times$ arithmetic-mean overhead is also not a baseline
+for these results.  Its exact Runtime revision and sample-level timing records
+are unavailable, its documented optimization level conflicts with the
+retained candidate driver, and it reports neither repetition nor uncertainty
+information.  These gaps do not prove that its measurements are erroneous,
+but they preclude attributing the difference from the present roughly
+9$\times$ geometric-mean slowdown to a compiler or Runtime regression.

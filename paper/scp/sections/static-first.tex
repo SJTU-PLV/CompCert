@@ -12,6 +12,14 @@ contiguous extent, and an aliasing discipline.  Our static-first mode therefore
 uses native Rust representations only when it can construct explicit evidence;
 otherwise, it retains the baseline runtime path.
 
+The scalar-pointer running example in \cref{sec:baseline} deliberately stays
+on this Runtime path: its caller allocation and extent are not established by
+the function body alone.  By contrast, the real \code{sha3} local array and
+the \code{almabench}/\code{siphash24} read-only parameters discussed below
+supply allocation and range evidence for native selection.  These are
+complementary examples; no single source fragment is claimed to exercise every
+translation path.
+
 The mode is enabled by \code{-fstatic-direct} and is disabled by default.  It
 does not use the legacy \code{SplitTreeOcaml.ml} implementation and does not
 implement general split trees.  Its current scope is deliberately narrow:
@@ -108,6 +116,7 @@ function call is rejected rather than locally converted back to \Ptr, which
 would create a mixed representation.
 
 \subsection{Representative generated code}
+\label{sec:static-examples}
 
 \input{tables/static-examples}
 

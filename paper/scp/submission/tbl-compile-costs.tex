@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Median translation and compilation time in the P0-3H clean-worktree
+run (690 valid samples per phase across the 23-program performance cohort).}
+\label{tab:compile-costs}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Configuration & Translation (ms) & Rust compile (ms) \\
+\midrule
+Runtime-only & 376.185 & 260.107 \\
+Static-first & 377.909 & 243.762 \\
+Struct-access & 372.894 & 259.790 \\
+Combined & 382.590 & 243.771 \\
+Fused-only & 374.326 & 205.009 \\
+Combined+Fused & 372.283 & 203.247 \\
+\midrule
+C compile & \multicolumn{2}{c}{61.830 ms} \\
+\bottomrule
+\end{tabular}
+\end{table}

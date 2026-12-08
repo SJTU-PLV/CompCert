@@ -68,11 +68,7 @@ reported post-analysis intervals.
 
 \subsection{Tested correctness and compatibility (RQ1)}
 
-In the legacy working-tree cohort, all 25 selected top-level programs
-translated and compiled under each of the six Rust configurations; 24 agreed
-with C on the tested inputs.  This count includes the untracked
-\code{example.c} and is not the frozen commit's tracked cohort.  In the clean
-frozen worktree, all 24 tracked top-level programs translated and compiled;
+In the clean frozen worktree, all 24 tracked top-level programs translated and compiled;
 23 agreed with C.  In both cohorts the remaining program, \code{vmach}, failed
 at run time in every Rust configuration.  Its
 pointer--integer round trip loses allocation provenance required by \Ptr; the C
@@ -97,6 +93,38 @@ dates and are not merged into a single paired data set.  P0-2K and P0-2L.2's
 original 24-program aggregates were lower because they included the very short
 \code{example}; those original results remain in their archives.  P0-3H used
 the clean detached worktree and exactly the tracked cohort.
+
+These two ratios answer different questions.  The $8.881$--$9.020\times$
+figures are absolute slowdowns, defined as the geometric mean across programs
+of median Combined+Fused time divided by median C time.  The 36.74--37.59\%
+figures are relative reductions against the current Runtime-only Rust
+configuration, defined as one minus the geometric mean of the paired
+Combined+Fused/Runtime-only ratios.  They are neither speedups over C nor
+cross-version speedups over the conference implementation.
+
+\subsection{Relation to the TASE performance report}
+
+The earlier TASE paper reported a 1.70$\times$ ``mean overhead'' over 24
+programs.  Recalculation of its published table confirms that this is the
+arithmetic mean of its per-program Rust/C ratios; the corresponding geometric
+mean is approximately 1.58$\times$.  That table cannot serve as a directly
+comparable baseline for the present $8.881$--$9.020\times$ result.  The
+conference paper does not retain sample-level measurements or document a
+warm-up, repetition, ordering, or uncertainty protocol.  A candidate driver
+in repository history executes each C and Rust binary once, but no retained
+record proves that this exact invocation produced the published table.  The
+paper also states C \code{-O2}, whereas the repository driver had changed to
+\code{-O3} before the table entered Git history.
+
+Runtime provenance is likewise incomplete.  The conference-era
+\code{ptr.rs} was not tracked by Git, later went missing, and was reconstructed
+from a historical blob and recorded patches.  This recovers an observed
+Runtime lineage, not the exact source or binary used for the measurements.
+The present experiments instead bind source, Runtime, configuration, and raw
+samples to frozen artifacts.  We therefore make no claim that the old-to-new
+numeric difference is a true regression, that Runtime recovery caused it, or
+that the present optimizations outperform the TASE implementation under equal
+conditions.
 
 \input{figures/performance-ablation}
 

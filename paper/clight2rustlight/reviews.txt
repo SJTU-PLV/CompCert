@@ -1,0 +1,64 @@
+----------------------- REVIEW 1 ---------------------
+
+SUBMISSION: 16
+TITLE: Clight2Rust: A Lightweight Framework for Translating a Subset of C to Safe Rust
+
+----------- Overall evaluation -----------
+SCORE: 2 (accept)
+----- TEXT:
+This paper investigates the problem of C2Rust translation. It proposes a novel approach based on pointer abstraction via PTR<T>, and implements this approach through a formally verified translation using CompCert. The authors evaluate their method on 24 benchmarks and demonstrate that all programs can be successfully translated, albeit with some runtime overhead.
+
+Overall, the paper addresses a timely and important topic and is clearly written. Compared to existing approaches, it focuses on translating C into safe Rust through abstractions of pointer operations, which is both novel and technically sound.
+
+From my perspective, there are two aspects that could be further improved:
+
+Benchmark selection. The paper would benefit from a clearer explanation of how the benchmarks were chosen. In particular, it would be helpful to quantify the extent of raw pointer usage in these programs.
+
+Handling of unsupported pointer operations and performance trade-offs. In practice, some pointer operations may not be fully supported via safe Rust. Does the translated code contain any internal unsafe blocks? If not, what potential limitations or risks might arise from this design choice? Additionally, the translation introduces noticeable runtime overhead. One possible reason is the overuse of safe Rust abstractions, such as bounds checking and reference counting. It would be interesting to explore whether selectively introducing unsafe operations could help reduce unnecessary overhead and improve performance, while still maintaining acceptable safety guarantees.
+
+
+----------------------- REVIEW 2 ---------------------
+
+SUBMISSION: 16
+TITLE: Clight2Rust: A Lightweight Framework for Translating a Subset of C to Safe Rust
+
+----------- Overall evaluation -----------
+SCORE: 1 (weak accept)
+----- TEXT:
+The authors designed and implemented a translation framework that converts a subset of C into safe Rust, and demonstrated through benchmark evaluations that the translated programs compile correctly and preserve functionality. The study presents interesting findings and offers valuable insights into how ownership-aware translation can help bridge C and Rust. However, the lack of a rigorous semantic-preservation proof and the limited scope of the benchmark evaluation are major shortcomings. The following issues need to be addressed:
+1. In the introduction and methodology sections, the authors should clarify the exact level of assurance provided by the framework, given that a full semantic-preservation proof is not provided.
+2. The current evaluation is based on a relatively small benchmark suite and should be strengthened by including more diverse and realistic programs.
+3. The manuscript should more clearly define the supported subset of C, including unsupported features and practical limitations.
+4. The authors should resolve the inconsistency between the abstract and the evaluation results concerning the translation success rate.
+5. The paper should more clearly explain the boundary between the safely generated Rust code and the unsafe runtime support library.
+6. The manuscript requires language polishing, and several expressions should be revised for clarity and correctness.
+7. Some claims, such as “formal guarantee of memory safety,” are too strong and should be stated more cautiously.
+8. The performance evaluation could be improved by reporting additional metrics, such as memory overhead and runtime panics.
+9. The conclusion section contains grammatical issues and should be polished.
+
+
+----------------------- REVIEW 3 ---------------------
+
+SUBMISSION: 16
+TITLE: Clight2Rust: A Lightweight Framework for Translating a Subset of C to Safe Rust
+
+----------- Overall evaluation -----------
+SCORE: 1 (weak accept)
+----- TEXT:
+The paper proposed Clight2Rust, a translation from a subset of C (CompCert’s Clight) to Rust. The translation is implemented inside the CompCert ecosystem, then printed to Rust and linked with a handwritten runtime library. The central idea is to bridge the gap between C’s permissive pointer model and Rust's ownership discipline by introducing a pointer abstraction, Ptr<T>. The evaluation reports successful translation of a majority of the CompCert benchmark and identical results to GCC-compiled code on the evaluation cases.
+
+Strength
+
+1. The design of the translation strategy makes the technique practically motivated. The paper proposed a coherent runtime-assisted representation through Ptr<T>. It separates ownership from offset and uses dynamic checks to support aliasing and pointer arithmetic. If static splitting is not sufficient, Ptr<T> is kept and relies on runtime enforcement.
+2. The translation is grounded with existing formal IRs in the CompCert ecosystem, which gives the work more principled structure than source-to-source translations.
+
+Weakness
+
+1. The main concern is that the phrase “safe Rust” used in the title is a bit misleading. The generated user-level Rust code may avoid unsafe, but the runtime library, which contains unsafe, is part of the TCB. Moreover, the safety discipline is enforced at runtime, with violations causing panics. In fact, the translation is better understood as translating C into Rust code with a safe interface, backed by an unsafe runtime and dynamic checking.
+2. Comparison may also overemphasize comparison with prior formal method work. Although the translation is implemented in Rocq/Coq and uses formal IRs, this work does not yet provide a semantic preservation proof. In that sense, it should be positioned more carefully relative to previous formally verified translation efforts.
+3. The evaluation remains self-contained. There is no experimental comparison against related tools. Even if direct comparison is difficult, the paper could still discuss this point explicitly. It would be useful to know whether some of the benchmarks could be attempted with other tools, and if not, why not. Even a discussion about the differences in safety targets, supported subsets, and acceptance criteria would help readers better understand the contribution.
+
+Other questions
+
+1. Why is an old version of Coq (8.12.0) used in the implementation?
+2. The introduction cited many recent LLM-based approaches as prior work, but the discussion only makes general claims that they lack strong guarantees. The claim is too rough. Since this paper has not yet provided a semantics preservation proof, either. The comparison should be developed along other dimensions as well, such as automation, safety target, practical usability, etc.

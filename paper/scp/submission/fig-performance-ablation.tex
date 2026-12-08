@@ -1,0 +1,31 @@
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=0.62cm,y=0.38cm,font=\scriptsize]
+  \draw[->] (0,0) -- (16,0) node[right] {slowdown vs C};
+  \foreach \x in {0,2,...,14} {\draw (\x,0.12)--(\x,-0.12) node[below] {\x};}
+  \foreach \name/\a/\b/\c/\y in {
+    Runtime/14.257/14.293/14.205/6,
+    Static/13.778/13.845/13.753/5,
+    Struct/14.069/14.011/14.006/4,
+    Combined/13.607/13.599/13.549/3,
+    Fused/9.589/9.488/9.450/2,
+    Combined+Fused/9.020/8.920/8.881/1} {
+      \node[anchor=east] at (-0.2,\y) {\name};
+      \fill[codeblue!45] (0,\y+0.10) rectangle (\a,\y+0.32);
+      \fill[orange!75] (0,\y-0.11) rectangle (\b,\y+0.11);
+      \fill[green!55!black] (0,\y-0.32) rectangle (\c,\y-0.10);
+    }
+  \fill[codeblue!45] (8.5,6.75) rectangle (9.0,7.0);
+  \node[anchor=west] at (9.1,6.87) {P0-2K};
+  \fill[orange!75] (11.0,6.75) rectangle (11.5,7.0);
+  \node[anchor=west] at (11.6,6.87) {P0-2L.2};
+  \fill[green!55!black] (8.5,7.15) rectangle (9.0,7.40);
+  \node[anchor=west] at (9.1,7.27) {P0-3H};
+\end{tikzpicture}%
+}
+\caption{Six-configuration geometric-mean slowdown on the common 23-program
+cohort.  Lower is better; all three runs have uncontrolled-environment
+limitations.}
+\label{fig:performance-ablation}
+\end{figure}

@@ -46,11 +46,11 @@ This extension makes four contributions:
         function-level audit and differential tests document the remaining
         correspondence assumptions.
   \item It provides strict, stage-aware validation and a randomized
-        six-configuration ablation.  A legacy 25-source working-tree cohort
-        agrees on 24 tested inputs, while the tracked frozen cohort agrees on
-        23 of 24.  Three full-scale exploratory runs on their common
-        23-program performance cohort observe 36.74--37.59\% lower
-        geometric-mean time for Combined+Fused than Runtime-only.
+        six-configuration ablation.  The tracked frozen cohort agrees with C
+        on 23 of 24 tested inputs.  Three full-scale exploratory runs on their common
+        23-program performance cohort put Combined+Fused at
+        $8.881$--$9.020\times$ C time and observe 36.74--37.59\% lower
+        geometric-mean time than the current Runtime-only Rust baseline.
 \end{enumerate}
 
 The contributions deliberately stop short of an end-to-end verified
@@ -59,13 +59,17 @@ the Runtime contains trusted unsafe code, Static-first has no soundness theorem,
 and all three performance runs have uncontrolled-environment limitations.  The
 known \code{vmach} failure is reported explicitly.
 
-Relative to the TASE 2026 version, this article replaces the earlier broad
+This article extends our TASE 2026 conference paper~\cite{Yao2026Clight2Rust}.
+Relative to that version, it replaces the earlier broad
 Split-Tree and 100\%-success descriptions with the implementation that is
 actually present.  The conference foundation---the Clight-to-Rustlight
 translation and \Ptr Runtime---is retained.  Static-first selection, scoped
 and fused access, the abstract refinement, strict benchmark infrastructure,
 six-way ablation, independent replication, and the explicit trusted-boundary
 audit are new.  A complete Split Tree is not part of the implementation.
+The conference performance table is not used as a quantitative baseline here:
+its sample-level measurements and exact Runtime version are not recoverable,
+and its aggregation and documented setup differ from the present protocol.
 
 The rest of the article introduces the semantic tension
 (\cref{sec:background}), describes the baseline pipeline

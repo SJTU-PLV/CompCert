@@ -44,6 +44,11 @@
   morecomment=[s]{/*}{*/},
   morestring=[b]"
 }
+\lstdefinelanguage{Coq}{
+  morekeywords={Inductive,Definition,Fixpoint,match,with,end,fun,let,in,Type},
+  sensitive=true,
+  morecomment=[s]{(*}{*)}
+}
 
 \title{Hybrid Static Selection and Checked Runtime Access Fusion for
 Lightweight C-to-Rust Translation}
@@ -52,6 +57,13 @@ Lightweight C-to-Rust Translation}
 
 \begin{document}
 \maketitle
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{This article extends the authors' TASE 2026 conference paper,
+\emph{Clight2Rust: Translating a Subset of C into Safe Rust with a Small
+Trusted Runtime}~\cite{Yao2026Clight2Rust}.}
+\addtocounter{footnote}{-1}
+\endgroup
 
 \begin{abstract}
 Translating C pointer programs to Rust exposes a tension between compatibility
@@ -68,19 +80,22 @@ derived-pointer owners.  In an independent Coq model, we kernel-check
 trace-and-result equality for the supported fused load and primitive-copy store
 operations.  The proof validates the modeled failure and RHS ordering, but
 largely reduces by case analysis because both paths share the final access
-relation.  A legacy working-tree cohort selected 25 top-level programs and
-observed agreement on 24; the clean frozen cohort contains 24 tracked
-top-level programs and observes agreement on 23.  The difference is one
-ignored, untracked example, while the same provenance-related program remains
-a documented failure.  Across the common 23-program performance cohort, three
-full-scale exploratory ablations find that the combined optimizations reduce
-geometric-mean execution time relative to Runtime-only by 36.74--37.59\%.
+relation.  The frozen cohort contains 24 tracked top-level programs and
+observes agreement on 23; the remaining provenance-related program is a
+documented failure.  Across the common 23-program performance cohort, three
+full-scale exploratory ablations put Combined+Fused at
+$8.881$--$9.020\times$ the corresponding C time, while reducing
+geometric-mean execution time relative to the current Runtime-only Rust
+baseline by 36.74--37.59\%.
 These measurements are not controlled formal results, and neither
 the abstract refinement nor testing establishes end-to-end semantic
 preservation.  Raw-pointer validity, borrowed lifetimes, the OCaml analyses and
 printer, and correspondence of the Rust runtime to the abstract model remain
 explicit trusted obligations.
 \end{abstract}
+
+\noindent\textbf{Keywords:} C-to-Rust translation; CompCert Clight; ownership;
+checked pointer runtime; static analysis; compiler optimization
 
 \input{sections/introduction}
 \input{sections/background}
@@ -93,6 +108,13 @@ explicit trusted obligations.
 \input{sections/related-work}
 \input{sections/limitations}
 \input{sections/conclusion}
+
+\section*{Data and code availability}
+The source snapshots, proof scripts, test infrastructure, cohort audit, and
+derived tables are packaged in the accompanying research artifact.  The three
+raw performance archives are retained unchanged and are available to reviewers
+as supplementary material; a permanent public archive URL will be inserted
+after the authors complete the journal's artifact-deposit process.
 
 \bibliographystyle{plain}
 \bibliography{references}

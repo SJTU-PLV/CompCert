@@ -1,0 +1,17 @@
+Clight2Rust SCP flattened-source verification
+Date: 2026-12-05 (Asia/Shanghai)
+
+Archive: Clight2Rust_SCP_LaTeX_Source.zip
+Archive SHA-256: fced32ada0cdc13e62dd2e517a319b6b576d568573164ce777b24d2d3e76c96d
+Archive source entries: 28, all at ZIP root
+Independent extraction directory: /tmp/clight2rust-p03o-zip.A4nk76
+Build command: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+Build result: PASS
+Output: main.pdf (31 pages, 637719 bytes)
+Output SHA-256: 41d9fe2ad4699696e32b5592a1058928bfd741a53faa07f0a5f91ef7b58d802b
+Undefined citations/references: none
+LaTeX errors: none
+Overfull boxes: none
+
+The temporary verification directory was intentionally left available for
+inspection. It is not part of the repository or submission archive.

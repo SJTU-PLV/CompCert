@@ -1,0 +1,179 @@
+\section{Refinement Model and Correctness Boundary}
+\label{sec:refinement}
+
+\subsection{An independent checked-pointer model}
+
+To isolate the semantic argument for access fusion, we developed a standalone
+Coq 8.12 model in \code{proofs/fused\_access}.  It does not import the existing
+Rustlight or Clight2Rust development.  This separation keeps the theorem small
+and exposes its assumptions, but it also means that a separate correspondence
+argument is required for the Rust implementation and OCaml printer.
+
+An abstract state contains an allocation identity, an element count, an
+element size, a logical list of values, an abstract borrow state, and the byte
+extent and alignment invariant for an erased owner.  A pointer contains an
+owner class, allocation identity, and signed element offset.  The state
+invariant requires a nonzero element size, sufficient logical memory, and an
+erased byte extent that does not exceed the modeled allocation.
+
+Executions return either a value/state or a rejection reason.  Rejections
+distinguish offset arithmetic, integer conversion, bounds, alignment, borrow,
+and invalid-owner failures.  A compact trace records the semantically relevant
+stages
+\[
+  \mathsf{EvalBase},\ \mathsf{EvalDelta},\ \mathsf{CheckOffset},\
+  \mathsf{EvalRHS},\ \mathsf{CheckAccess},\ \mathsf{Read},\ \mathsf{Write}.
+\]
+\code{CheckAccess} deliberately abstracts several internal Rust operations; it
+does not claim that all owner branches perform those checks in the same order.
+
+Old and fused operations are separately defined.  The old derived operation
+constructs a fresh pointer record after checked addition, whereas the fused
+operation resolves only a base offset.  Both then use independently defined
+old/fused final-access functions over the same owner-checking relation.  This
+mirrors the implementation, in which both paths ultimately use
+\code{load\_from} or \code{store\_from}; it is not a proof obtained by assigning
+two names to one definition.
+
+The separation is nevertheless modest.  The old and fused final-access
+functions both delegate to the same abstract \code{check\_common} relation and
+have intentionally isomorphic read/write branches.  After checked-offset case
+analysis, the principal equalities therefore reduce to computation (the Coq
+proofs use \code{destruct} and \code{reflexivity}).  This is an executable
+sanity check that the model records the intended conversion, rejection
+category, and RHS-body order; it is not a deep simulation between independently
+developed semantics.
+
+\subsection{Machine-checked refinement results}
+
+The central load theorem has the following exact shape:
+\begin{equation}
+\label{eq:load-refinement}
+\forall s\ p\ \delta,\quad
+  \mathsf{old\_derived\_load}(s,p,\delta)
+  =
+  \mathsf{new\_fused\_derived\_load}(s,p,\delta).
+\end{equation}
+Equality covers the trace and the result, including the rejection category.
+The corresponding store theorem quantifies over the modeled RHS semantics:
+\begin{equation}
+\label{eq:store-refinement}
+\forall r\ s\ p\ \delta,\quad
+  \mathsf{old\_derived\_store}(r,s,p,\delta)
+  =
+  \mathsf{new\_fused\_derived\_store}(r,s,p,\delta).
+\end{equation}
+The quantification permits the RHS to update the logical state or panic.  It
+therefore checks that offset failure suppresses RHS-body execution and that a
+final access failure retains already performed RHS effects.
+
+\input{tbl-theorem-correspondence}
+
+Invariant preservation requires an additional, explicit contract.  The input
+state must satisfy the model invariant, the RHS relation must preserve it, and
+the fused store must succeed.  The output then satisfies the same invariant.
+Without the RHS premise, this statement would be false because the abstract
+RHS may arbitrarily replace the state.
+
+All theorem files compile with Coq 8.12.0 and pass \code{coqchk}.
+
+\noindent\code{Print Assumptions} reports ``Closed under the global context'' for the direct-load,
+derived-load, primitive-store, invariant-preservation, and eligibility
+theorems.  The files contain no added \code{Admitted}, \code{Axiom},
+\code{Conjecture}, or \code{Parameter}.
+
+The two \code{eligible\_*\_refines} results require a further qualification.
+Their equality conclusions already hold for every modeled state, pointer, and
+delta, so the Boolean eligibility premises are not used by the proofs.  The
+predicates document the intended printer contract; these lemmas do not prove
+that eligibility is necessary, that the OCaml matcher implements it, or that
+an ineligible real Rust expression may safely be fused.
+
+\subsection{From the model to the implementation}
+
+\Cref{fig:trust-boundary} shows the evidence chain.  The Clight-to-Rustlight
+translation is a Rocq function, but there is no end-to-end simulation theorem.
+The OCaml printer selects fused terms.  The Rust implementation executes the
+checked API.  The machine-checked result relates two operations only inside the
+abstract model.  Dashed arrows are correspondence obligations supported by
+source audit and tests, not proved refinement links.
+
+\input{fig-trust-boundary}
+
+The implementation audit finds matching code paths for checked signed offset
+addition, 64-bit direct-index conversion, owner-specific bounds and byte-range
+conditions, dynamic-borrow rejection, RHS-body ordering, and logical memory
+effects.  Eleven dedicated Rust differential tests compare legacy and fused
+operations for Heap, Borrowed, and Erased owners.  They cover positive and
+negative offsets, overflow, one-past and null pointers, byte-range and borrow
+failures, RHS effects and panic, alias writes, and one Heap-to-Erased keepalive
+lifetime scenario.  Existing runtime and compiler integration tests provide
+additional regression evidence.
+
+Tests cannot establish validity for deliberately dangling, uninitialized, or
+invalid-bit-pattern pointers without themselves risking undefined behavior.
+Nor do they prove a universal property of all Rust executions.  The
+proposed correspondence therefore assumes that borrowed storage remains alive, erased
+views are aligned and contain valid initialized values, aliases share the
+appropriate borrow identity, and heap keepalives preserve the original drop
+layout.
+
+\subsection{Closure capture and observations}
+
+The event \code{EvalRHS} denotes execution of the closure body.  Real Rust
+separates closure construction from body execution.  In
+\code{p.store\_at\_with(delta, || rhs)}, captures are established while method
+arguments are evaluated; only afterwards does the method check the offset and
+invoke the body.  A by-value capture with observable destruction could
+therefore alter drop order on panic even though the body never executes.
+
+The capture-aware model does not make this issue disappear.  It places
+\code{Capture} before \code{CheckOffset}, retains observable \code{Drop} and
+\code{Panic} events, and contains an executable counterexample in which an
+observable capture changes the offset-failure result.  Its non-trivial theorem
+uses \code{CaptureSilent}: capture and rejection-time destruction must not
+change model state, emit an observable event, or panic.  Under that condition,
+the old and fused projected traces and results agree.  All relevant
+\code{Print Assumptions} queries are closed.
+
+A Rust Runtime-API test confirms the counterexample class: a non-\code{move}
+closure whose body moves a value with \code{Drop} changes destruction order
+when offset resolution panics.  Conversely, a source-level call test through
+the real compiler confirms that SimplExpr emits the call before
+\code{store\_at\_with}; only its primitive result temporary remains in the
+closure.  We found no printer-generated instance of the Drop-bearing
+counterexample in the current Rustlight RHS grammar.  This is a source-audit
+and test argument, not a proof that the OCaml printer establishes
+\code{CaptureSilent} for every admitted term.
+
+The subsequent authorization pass makes that source argument executable.  A
+checker over the real Rustlight AST accepts only primitive \code{Epure} trees
+without moves or explicit references.  The Coq counterpart imports the same
+AST definitions and proves that accepted terms have primitive result/target
+types, are pure-expression nodes, and reject moves.  Its bridge to the capture
+refinement deliberately retains a Rust-elaboration premise: accepted
+borrow-only syntax must elaborate to observationally silent closure capture.
+This avoids treating an absent Rust closure semantics as a proved fact.
+
+\subsection{What is and is not established}
+
+The machine-checked statement is an equality in a bounded abstract model.  Its
+value is limited but concrete: old and new derivation paths are represented
+separately, rejection/RHS ordering is executable, and equality is kernel
+checked without new axioms.  Because the final accesses share one checker, the
+original access theorem is largely definitional.  The capture-aware theorem is
+stronger in a narrow but material sense: its old and new paths differ in
+ordering, unrestricted fusion has a checked counterexample, and a used
+semantic premise restores projected trace/result refinement.  It remains a
+validation of the optimization specification, not an independent proof of the
+implementation.  Together with the audit and differential tests, it supports
+only the conditional claim that fused access preserves the \emph{modeled}
+checked-access behavior when capture silence, correspondence, and owner
+invariants hold.
+
+The result does \emph{not} verify Rust's raw-pointer semantics, borrowed
+lifetimes, valid bit patterns, \code{Rc}/\code{RefCell} implementation details,
+panic payloads, complete unwind/drop order, or the printer's eligibility
+analysis.  It also does not prove Clight-to-Rustlight semantic preservation or
+Rustlight-to-Rust printing correctness.  These exclusions are part of the
+theorem's scientific boundary, not merely implementation TODOs.

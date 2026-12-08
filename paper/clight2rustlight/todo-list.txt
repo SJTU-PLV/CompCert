@@ -1,0 +1,5 @@
+Semantics
+Benchmark (reasoning for choosing the benchmark, more diversity)
+The use of unsafe blocks
+Clearly define the subset of C supported (unsupported)
+Improve performance evaluation (memory overhead, runtime panics, comparison with related work)

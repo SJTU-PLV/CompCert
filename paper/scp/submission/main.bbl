@@ -1,0 +1,97 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{Yao2026Clight2Rust}
+D.~Yao, J.~Wu, Y.~Wang, {Clight2Rust}: Translating a subset of {C} into safe
+  {Rust} with a small trusted runtime, in: Proceedings of the 20th
+  International Symposium on Theoretical Aspects of Software Engineering, 2026,
+  accepted conference paper; bibliographic details to be updated from the
+  proceedings record.
+
+\bibitem{Leroy2009}
+X.~Leroy, Formal verification of a realistic compiler, Communications of the
+  ACM 52~(7) (2009) 107--115.
+\newblock \href {https://doi.org/10.1145/1538788.1538814}
+  {\path{doi:10.1145/1538788.1538814}}.
+
+\bibitem{Jung2017}
+R.~Jung, J.-H. Jourdan, R.~Krebbers, D.~Dreyer, {RustBelt}: Securing the
+  foundations of the {Rust} programming language, Proceedings of the ACM on
+  Programming Languages 2~(POPL) (2017).
+\newblock \href {https://doi.org/10.1145/3158154} {\path{doi:10.1145/3158154}}.
+
+\bibitem{Fromherz2024}
+A.~Fromherz, J.~Protzenko, \href{https://arxiv.org/abs/2412.15042}{Compiling
+  {C} to safe {Rust}, formalized} (2024).
+\newblock \href {http://arxiv.org/abs/2412.15042} {\path{arXiv:2412.15042}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2412.15042}
+
+\bibitem{C2Rust}
+{Immunant, Inc.}, {C2Rust}: Migrating {C} code to {Rust},
+  \url{https://github.com/immunant/c2rust} (2023).
+
+\bibitem{Wu2025}
+J.~Wu, Y.~Wang, L.~Yu, L.~Meng,
+  \href{https://arxiv.org/abs/2510.10015}{End-to-end compositional verification
+  of program safety through verified and verifying compilation} (2025).
+\newblock \href {http://arxiv.org/abs/2510.10015} {\path{arXiv:2510.10015}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2510.10015}
+
+\bibitem{Weiss2019}
+A.~Weiss, O.~Gierczak, D.~Patterson, A.~Ahmed,
+  \href{https://arxiv.org/abs/1903.00982}{Oxide: The essence of {Rust}} (2019).
+\newblock \href {http://arxiv.org/abs/1903.00982} {\path{arXiv:1903.00982}}.
+\newline\urlprefix\url{https://arxiv.org/abs/1903.00982}
+
+\bibitem{Yanovski2021}
+J.~Yanovski, H.-H. Dang, R.~Jung, D.~Dreyer, {GhostCell}: Separating
+  permissions from data in {Rust}, Proceedings of the ACM on Programming
+  Languages 5~(ICFP) (2021).
+\newblock \href {https://doi.org/10.1145/3473597} {\path{doi:10.1145/3473597}}.
+
+\bibitem{Corrode}
+J.~Sharp, Corrode: {C} to {Rust} translator,
+  \url{https://github.com/jameysharp/corrode} (2016).
+
+\bibitem{Citrus}
+{GitLab}, Citrus: A {C} to {Rust} transpiler,
+  \url{https://gitlab.com/citrus-rs/citrus} (2017).
+
+\bibitem{Emre2021}
+M.~Emre, R.~Schroeder, K.~Dewey, B.~Hardekopf, Translating {C} to safer {Rust},
+  Proceedings of the ACM on Programming Languages 5~(OOPSLA) (2021) 1--29.
+\newblock \href {https://doi.org/10.1145/3485498} {\path{doi:10.1145/3485498}}.
+
+\bibitem{Ling2022}
+M.~Ling, Y.~Yu, H.~Wu, Y.~Wang, J.~R. Cordy, A.~E. Hassan, In {Rust} we
+  trust---a transpiler from unsafe {C} to safer {Rust}, in: 44th IEEE/ACM
+  International Conference on Software Engineering: Companion Proceedings,
+  2022, pp. 354--355.
+\newblock \href {https://doi.org/10.1145/3510454.3528640}
+  {\path{doi:10.1145/3510454.3528640}}.
+
+\bibitem{Li2024}
+R.~Li, B.~Wang, T.~Li, P.~Saxena, A.~Kundu, Translating {C} to {Rust}: Lessons
+  from a user study, in: Proceedings of the 2025 Network and Distributed System
+  Security Symposium, Internet Society, 2025.
+\newblock \href {https://doi.org/10.14722/ndss.2025.241407}
+  {\path{doi:10.14722/ndss.2025.241407}}.
+
+\bibitem{Zhang2023}
+H.~Zhang, C.~David, Y.~Yu, M.~Wang, Ownership guided {C} to {Rust} translation,
+  in: Computer Aided Verification, Springer Nature Switzerland, 2023, pp.
+  459--482.
+\newblock \href {https://doi.org/10.1007/978-3-031-37709-9_22}
+  {\path{doi:10.1007/978-3-031-37709-9_22}}.
+
+\bibitem{Emre2023}
+M.~Emre, P.~Boyland, A.~Parekh, R.~Schroeder, K.~Dewey, B.~Hardekopf, Aliasing
+  limits on translating {C} to safe {Rust}, Proceedings of the ACM on
+  Programming Languages 7~(OOPSLA1) (2023) 1--29.
+\newblock \href {https://doi.org/10.1145/3586046} {\path{doi:10.1145/3586046}}.
+
+\end{thebibliography}

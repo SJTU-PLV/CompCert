@@ -8,6 +8,12 @@ therefore also optimize operations \emph{within} the runtime representation.
 These optimizations preserve the owner and its dynamic checks; they are
 complementary to, rather than a substitute for, static-first translation.
 
+For the baseline running example, the printed \code{store}/\code{load} calls
+remain the semantic fallback.  Fusion applies only when the actual Rustlight
+tree additionally contains an eligible immediate index or derived offset;
+Table~\ref{tab:fused-conversions} shows those distinct shapes.  The baseline
+listing is therefore not retroactively presented as fused output.
+
 \subsection{Scoped structure-field access}
 
 The baseline translation of a field assignment through a pointer loads a

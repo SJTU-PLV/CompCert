@@ -15,11 +15,12 @@ primitive-copy stores.  Because the paths share an abstract final checker, the
 proof is primarily a consistency check on the modeled factoring and event
 order.  Audits and differential tests relate that model to the Rust
 implementation but do not close the end-to-end proof boundary.  On the
-evaluated inputs, the legacy working-tree cohort agrees on 24 of 25 sources,
-whereas the clean frozen cohort agrees on 23 of 24 tracked top-level sources.
+evaluated inputs, the frozen cohort agrees on 23 of 24 tracked top-level sources.
 Three complete exploratory ablations on their common 23-program cohort observe
-36.74--37.59\% lower geometric-mean execution time for Combined+Fused than
-Runtime-only.
+Combined+Fused at $8.881$--$9.020\times$ C time and 36.74--37.59\% lower
+geometric-mean execution time than the current Runtime-only Rust baseline.
+The conference paper's 1.70$\times$ result used a different, incompletely
+recoverable protocol and is not treated as a cross-version comparison.
 
 The next proof priorities are a soundness theorem for Static-first decisions,
 a mechanized correspondence between the fused model and the actual Runtime,

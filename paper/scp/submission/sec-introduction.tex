@@ -1,0 +1,79 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Rust offers memory safety through ownership, borrowing, and checked library
+abstractions, but a large body of systems software remains written in C.
+Mechanical migration is difficult precisely where Rust is most valuable: C
+pointers combine address arithmetic, mutable aliasing, type reinterpretation,
+and externally managed lifetimes, while Rust references assert validity,
+lifetimes, alignment, and aliasing properties.  Existing translators either
+emit unsafe/raw-pointer-heavy code, require analyses and source restructuring
+to recover native ownership, or reject patterns outside a structured subset.
+
+\tool begins from a different point.  Its core translation is defined over
+CompCert Clight and Rustlight in Rocq, but difficult C pointers are represented
+by \Ptr rather than optimistically converted to references.  A trusted Rust
+runtime maintains an allocation owner, a typed view and offset, and dynamic
+bounds and borrow checks.  This Runtime-first choice supports more pointer
+patterns than the current static analysis can prove, at the cost of owner
+clones, checked offset resolution, dynamic dispatch, and sometimes full-value
+copies on hot access paths.
+
+This article asks whether that cost can be reduced without silently expanding
+the assumptions made about C pointers.  Our answer has two layers.  First, a
+conservative Static-first analysis chooses a native array or shared slice only
+when it has allocation, provenance, escape, call-effect, and range evidence;
+failure preserves the complete Runtime representation.  Second, when a pointer
+must remain dynamic, scoped structure mutation and fused checked access reduce
+intermediate work while retaining the Runtime's existing checks.  Thus the
+architecture is not ``static or dynamic'' but evidence-guided representation
+selection followed by checked optimization inside the dynamic representation.
+
+This extension makes four contributions:
+\begin{enumerate}
+  \item It specifies and implements allocation-level Static-first selection
+        for fixed primitive arrays and selected interprocedural read-only
+        slices.  Required ranges and explicit access decisions make failure
+        atomic and diagnosable; unresolved programs fall back to \Ptr.
+  \item It introduces two Runtime-preserving optimizations: scoped primitive
+        structure-field mutation and fused checked pointer access.  The latter
+        removes temporary derived owners while preserving checked arithmetic,
+        bounds, byte-range, the established cast-time alignment invariant, and
+        dynamic borrow paths.
+  \item It formalizes old and fused accesses in a small Coq model and
+        kernel-checks equality of their traces and results.  This validates the
+        modeled factoring and failure/RHS order, not the Rust Runtime; a
+        function-level audit and differential tests document the remaining
+        correspondence assumptions.
+  \item It provides strict, stage-aware validation and a randomized
+        six-configuration ablation.  The tracked frozen cohort agrees with C
+        on 23 of 24 tested inputs.  Three full-scale exploratory runs on their common
+        23-program performance cohort put Combined+Fused at
+        $8.881$--$9.020\times$ C time and observe 36.74--37.59\% lower
+        geometric-mean time than the current Runtime-only Rust baseline.
+\end{enumerate}
+
+The contributions deliberately stop short of an end-to-end verified
+translator.  CompCert's existing theorem does not cover this new Rust path,
+the Runtime contains trusted unsafe code, Static-first has no soundness theorem,
+and all three performance runs have uncontrolled-environment limitations.  The
+known \code{vmach} failure is reported explicitly.
+
+This article extends our TASE 2026 conference paper~\cite{Yao2026Clight2Rust}.
+Relative to that version, it replaces the earlier broad
+Split-Tree and 100\%-success descriptions with the implementation that is
+actually present.  The conference foundation---the Clight-to-Rustlight
+translation and \Ptr Runtime---is retained.  Static-first selection, scoped
+and fused access, the abstract refinement, strict benchmark infrastructure,
+six-way ablation, independent replication, and the explicit trusted-boundary
+audit are new.  A complete Split Tree is not part of the implementation.
+The conference performance table is not used as a quantitative baseline here:
+its sample-level measurements and exact Runtime version are not recoverable,
+and its aggregation and documented setup differ from the present protocol.
+
+The rest of the article introduces the semantic tension
+(\cref{sec:background}), describes the baseline pipeline
+(\cref{sec:baseline}), and then presents the Runtime, static selection, and
+checked optimizations.  \Cref{sec:refinement} states the proof boundary,
+\cref{sec:evaluation} reports the evaluation, and the final sections compare
+related work and collect limitations.

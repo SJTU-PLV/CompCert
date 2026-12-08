@@ -1,0 +1,99 @@
+\section{Baseline Clight-to-Rustlight Translation}
+\label{sec:baseline}
+
+\subsection{Pipeline and intermediate languages}
+
+The front end reuses CompCert to parse and elaborate C and then intercepts the
+pipeline at Clight.  This choice provides a typed, normalized language with
+well-documented semantics and avoids reimplementing C elaboration.  It does not
+transfer CompCert's C-to-assembly correctness theorem to the new target.
+
+Rustlight is a typed Rust-oriented AST used elsewhere in the repository.  It
+contains places, pure and effectful expressions, statements, functions,
+composites, mutability annotations, and pointer-origin metadata.  Here it is a
+structured target for code generation: it is not claimed to model every detail
+of rustc or the full Rust language.
+
+The Rocq function \code{to\_rusttype} maps C integer, long, floating, structure,
+union, array, function, and pointer types to Rustlight types.  C pointers become
+mutable Rustlight slices with an origin annotation; global pointer/array
+conversion uses immutable forms where selected by the existing translation.
+Structures become Rustlight structures and C unions become variant/union-like
+composites.  The translation environment records origins such as borrowed,
+heap, null, or unknown, but those annotations do not constitute a complete
+provenance proof.
+
+\subsection{Expressions, statements, and programs}
+
+Expression translation separates storage locations from values.
+\code{cexpr\_to\_}\allowbreak\code{place} and its helper translate Clight lvalues---locals,
+dereferences, fields, and supported indexed forms---to Rustlight places.
+\code{cexpr\_to\_pexpr} translates pure value expressions, including constants,
+loads, unary/binary operators, address-taking, casts, and \code{sizeof}/alignment
+forms supported by the implementation.  A depth argument makes unsupported
+recursive shapes fail explicitly rather than diverge.
+
+\code{transl\_stmt} recursively handles assignments, temporary updates,
+conditionals, calls, returns, sequences, loops, breaks, and continues.  Switches
+are first lowered to conditionals.  Unsupported statement forms reach an error
+case; in particular, this is an executable partial translator, not a theorem
+that every Clight statement has a target.
+
+\code{transl\_function} registers parameter, local, and temporary types and
+origins, translates the body, and checks freshness/disjointness of generated
+temporaries.  It also adapts C's integer-returning \code{main} to Rust's unit
+main.  \code{transl\_}\allowbreak\code{program} converts composites, functions and globals,
+builds the Rustlight composite environment, preserves the public/main lists,
+and supplies external \code{malloc}/\code{free} definitions when absent.
+
+The definitions use CompCert's result/error and a stateful fresh-name monad.
+They are extracted as part of \code{ccomp}; the \code{-drustlight} driver path
+runs the translation, and \code{PrintRustlight.ml} emits Rust source.  The
+source imports the Runtime modules and is compiled by rustc.  Static-first and
+the printer optimizations described later are OCaml components outside the
+Rocq translation definition.
+
+Figure~\ref{fig:system-architecture} updates the conference pipeline for the
+implemented journal system.  It separates the Rocq-defined translation from
+the OCaml analyses and printer, and native representation selection from
+checked optimizations on the Runtime path.  The proof boundary is deliberately
+narrow: neither the OCaml stages, generated Rust, nor \Ptr's unsafe
+implementation is covered by a connected end-to-end theorem.  The legacy
+Split-Tree prototype is not on the executable path.
+
+\input{fig-system-architecture}
+
+\subsection{A representative translation}
+
+For a supported scalar pointer assignment,
+\begin{lstlisting}[language=C]
+int update(int *p, int x) { *p = x; return *p; }
+\end{lstlisting}
+the Clight assignment has an \code{Ederef} lvalue.  The place translator records
+the dereference as a Rustlight place and the value translator records the load.
+The following middle form is an abbreviated constructor-level rendering, not
+surface Rustlight syntax.  \code{Pderef} and \code{Eplace} are actual
+constructors from \code{Rustlight.v}; \code{transl\_stmt} assembles the
+assignment and return.
+\begin{lstlisting}[language=Coq,caption={Abbreviated Rustlight AST for the running example (constructor-level schematic).}]
+lhs  = Pderef (Plocal p (Tslice ...)) Tint
+rhs  = Epure (Eplace (Plocal x Tint) Tint)
+read = Eplace (Pderef (Plocal p (Tslice ...)) Tint) Tint
+write_stmt = Sassign lhs rhs
+\end{lstlisting}
+In the Runtime-only printed Rust, the relevant operations have the following
+shape (irrelevant temporaries and integer conversions are elided):
+\begin{lstlisting}[language=Rust,caption={Generated-Rust access pattern for the running example (abridged).}]
+p.clone().store(0, x);
+let result = p.clone().load(0);
+\end{lstlisting}
+The exact generated function also contains Rustlight-introduced temporaries and
+C integer conversions.  Pointer arithmetic changes the view through
+\code{offset}; casts use \code{Ptr::cast}; allocation and dynamic borrowing are
+implemented by the Runtime rather than by the Rocq function itself.
+
+The TASE version introduced this Clight--Rustlight--Runtime pipeline.  The SCP
+extension does not relabel the executable definitions as a verified pass.
+Instead, it adds the explicit representation analysis and checked
+Runtime-preserving optimizations in the following sections, together with a
+narrow refinement proof and stricter empirical validation.
