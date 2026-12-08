@@ -2,13 +2,13 @@ Clight2Rust SCP flattened-source verification
 Date: 2026-12-08 (Asia/Shanghai)
 
 Archive: Clight2Rust_SCP_LaTeX_Source.zip
-Archive SHA-256: 4777f3b06c08e3a98bc9a9685f41e8e7517cf374a825bc81886e2c01770eebde
+Archive SHA-256: 0b5bcda5aa37972876ad7cb18ef1417cf6965be20802da08fab2df9495b47a5c
 Archive source entries: 31, all at ZIP root
-Independent extraction directory: /tmp/scp-author-declarations-verify.FKukyd
+Independent extraction directory: /tmp/clight2rust-final-latex-verify.dP0IAm
 Build command: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 Build result: PASS
-Output: main.pdf (33 pages, 660751 bytes)
-Output SHA-256: 12ef459d4fb2529eee1e93dbdf86b9f0e91ab6bed8ba3cf3ffc7a9fffc753d6d
+Output: main.pdf (33 pages, 661205 bytes)
+Output SHA-256: 622ca658e767123e0b31e531c040d3418743f83d3fe02a23f99f0aff5774f5cb
 Rendered bibliography entries: 31
 Undefined citations/references: none
 LaTeX errors: none

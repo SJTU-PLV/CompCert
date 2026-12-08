@@ -7,10 +7,12 @@
 
 \bibitem{Yao2026Clight2Rust}
 D.~Yao, J.~Wu, Y.~Wang, {Clight2Rust}: Translating a subset of {C} into safe
-  {Rust} with a small trusted runtime, in: Proceedings of the 20th
-  International Symposium on Theoretical Aspects of Software Engineering, 2026,
-  accepted conference paper; bibliographic details to be updated from the
-  proceedings record.
+  {Rust} with a small trusted runtime, in: Theoretical Aspects of Software
+  Engineering: 20th International Symposium, {TASE} 2026, Shanghai, China, July
+  4--6, 2026, Proceedings, Vol. 16697 of Lecture Notes in Computer Science,
+  Springer Nature Switzerland, 2027, pp. 55--72.
+\newblock \href {https://doi.org/10.1007/978-3-032-30693-7_4}
+  {\path{doi:10.1007/978-3-032-30693-7_4}}.
 
 \bibitem{Leroy2009}
 X.~Leroy, Formal verification of a realistic compiler, Communications of the

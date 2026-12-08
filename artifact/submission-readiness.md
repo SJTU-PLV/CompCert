@@ -11,18 +11,21 @@
 - three independently archived full-scale exploratory runs and reproducible
   common-cohort reanalysis;
 - complete English technical manuscript, claim/source map, tables, and figures;
+- Elsevier `elsarticle` submission PDF, independently buildable flat source
+  archive, cover letter, Highlights, artifact guide, and checksum manifest;
+- final TASE proceedings citation (LNCS 16697, pp. 55--72, DOI
+  `10.1007/978-3-032-30693-7_4`);
 - explicit separation between theorem, implementation evidence, tests, and
   trusted assumptions.
 
 ## Submission blockers
 
-1. Migrate the draft to the currently required official SCP author template
-   after verifying the journal instructions.
-2. Obtain advisor review of novelty, proof boundary, and whether exploratory
-   (uncontrolled) performance evidence is acceptable as the main evaluation.
-3. Decide whether to run one controlled performance replication. Existing
-   results are reproducible and consistent, but all manifests truthfully say
-   `formal_results=false`.
+1. Obtain final approval from every author and confirmation that the manuscript
+   is not under consideration elsewhere.
+2. Select the reviewer-supplementary delivery route for the raw performance
+   archive, or deposit it permanently and insert the real DOI.
+3. Confirm any publisher permission required for the redrawn architecture
+   figure adapted from the TASE conference paper.
 
 ## Important non-blocking future work
 
@@ -42,5 +45,7 @@
 - **Not established:** whole-compiler semantic preservation, complete Rust
   memory safety, or controlled-environment performance generality.
 
-The package is suitable for technical advisor review now. It is not yet a
-camera-ready SCP submission artifact.
+The package is suitable for final advisor review and Editorial Manager upload
+after the three author-controlled blockers above are resolved. A controlled
+performance replication remains desirable but is not represented as completed
+and is not required to reproduce the stated exploratory analyses.

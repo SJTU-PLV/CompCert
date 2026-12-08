@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  8 DEC 2026 21:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  8 DEC 2026 21:38
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1139,7 +1139,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 222--225
 
 ) (./sec-related-work.tex [26]) (./sec-limitations.tex [27] [28])
 (./sec-conclusion.tex) [29] (./main.bbl [30] [31]
-Underfull \hbox (badness 2478) in paragraph at lines 120--122
+Underfull \hbox (badness 2478) in paragraph at lines 122--124
 []\T1/cmr/m/n/10 (+20) J. Sharp, Cor-rode: C to Rust trans-la-tor, []$\T1/cmtt/
 m/n/10 https : / / github . com /
  []
@@ -1192,10 +1192,10 @@ e1/public/cm-super/sfti1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1
 /public/cm-super/sftt0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
 ublic/cm-super/sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pub
 lic/cm-super/sftt1000.pfb>
-Output written on main.pdf (33 pages, 660753 bytes).
+Output written on main.pdf (33 pages, 661205 bytes).
 PDF statistics:
- 728 PDF objects out of 1000 (max. 8388607)
- 619 compressed objects within 7 object streams
+ 732 PDF objects out of 1000 (max. 8388607)
+ 623 compressed objects within 7 object streams
  183 named destinations out of 1000 (max. 500000)
  73557 words of extra memory for PDF output out of 74296 (max. 10000000)
 

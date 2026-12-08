@@ -8,7 +8,7 @@ Access date for online policy checks: **2026-12-05**.
 |---|---|---|
 | Elsevier LaTeX class | **PASS** | Uses the official `elsarticle.cls` (2026/01/09, v3.5) in `preprint,10pt` mode and `elsarticle-num.bst`. |
 | Journal/front matter | **PASS** | Journal name, title, authors, affiliation, corresponding-author marker, abstract, and six keywords use `elsarticle` front matter. Final all-author approval is tracked outside the PDF. |
-| Conference extension disclosure | **PASS** | Disclosed in the title note, Introduction, and cover-letter draft; TASE final DOI/pages remain pending. |
+| Conference extension disclosure | **PASS** | Disclosed in the title note and Introduction; the reference now records LNCS 16697, pages 55--72, publication year 2027, and DOI `10.1007/978-3-032-30693-7_4`. Figure-reuse permission remains an author/publisher check. |
 | Abstract and performance claims | **PASS** | Reports 23/24 tested agreement, the documented `vmach` failure, 8.881--9.020x C time, 36.74--37.59% relative reductions, exploratory status, and the local proof boundary. |
 | Figures and tables | **PASS** | All four figures and eight tables render; the 23-program detail table uses two panels on one portrait page. No table or figure is clipped. |
 | Citations/references | **PASS** | Final build has no undefined citations or references. Bibliographic accuracy remains governed by the existing paper audit; the TASE entry is explicitly provisional. |

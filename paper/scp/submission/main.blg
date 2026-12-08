@@ -4,47 +4,46 @@ The top-level auxiliary file: main.aux
 The style file: elsarticle-num.bst
 Database file #1: references.bib
 Database file #2: recent-ccfa-references.bib
-Warning--empty pages in Yao2026Clight2Rust
 Warning--empty pages in Li2024
 You've used 31 entries,
             2952 wiz_defined-function locations,
-            876 strings with 11812 characters,
-and the built_in function-call counts, 10823 in all, are:
-= -- 1042
+            879 strings with 11832 characters,
+and the built_in function-call counts, 11006 in all, are:
+= -- 1066
 > -- 451
-< -- 2
+< -- 4
 + -- 171
 - -- 140
-* -- 927
-:= -- 1505
-add.period$ -- 58
+* -- 946
+:= -- 1522
+add.period$ -- 59
 call.type$ -- 31
-change.case$ -- 34
+change.case$ -- 33
 chr.to.int$ -- 0
-cite$ -- 33
-duplicate$ -- 281
-empty$ -- 1119
+cite$ -- 32
+duplicate$ -- 288
+empty$ -- 1133
 format.name$ -- 167
-if$ -- 2696
+if$ -- 2743
 int.to.chr$ -- 0
 int.to.str$ -- 31
 missing$ -- 25
-newline$ -- 131
+newline$ -- 132
 num.names$ -- 31
 pop$ -- 179
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 639
+skip$ -- 652
 stack$ -- 0
-substring$ -- 601
-swap$ -- 102
-text.length$ -- 2
+substring$ -- 623
+swap$ -- 113
+text.length$ -- 4
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
-warning$ -- 2
-while$ -- 75
+warning$ -- 1
+while$ -- 78
 width$ -- 33
-write$ -- 314
-(There were 2 warnings)
+write$ -- 317
+(There was 1 warning)

@@ -11,8 +11,10 @@ in the manuscript PDF or flattened LaTeX source archive.
   declarations as factual and complete.
 - [ ] All authors confirm that the manuscript is not under consideration by
   another journal and authorize submission to Science of Computer Programming.
-- [ ] The final TASE 2026 proceedings DOI/pages and any required reuse
-  permissions have been checked.
+- [x] The TASE proceedings citation records LNCS 16697, pages 55--72,
+  publication year 2027, and DOI `10.1007/978-3-032-30693-7_4`.
+- [ ] Any required permission for the adapted TASE architecture figure has
+  been checked.
 - [ ] The artifact delivery route and persistent URL/DOI have been finalized.
 - [ ] The corresponding author has reviewed all structured declarations in
   Editorial Manager against the manuscript.

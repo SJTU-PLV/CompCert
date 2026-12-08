@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex main"] 1796735392.04973 "main.aux" "main.bbl" "main" 1796736108.14575 0
+["bibtex main"] 1796737078.76455 "main.aux" "main.bbl" "main" 1796737119.91308 0
   "./elsarticle-num.bst" 1796442772.35485 29462 dde4ec39bf78fded04ea32048bba0a74 ""
   "./recent-ccfa-references.bib" 1796722597.38403 6783 bad9b243a2c4dc9576a192ca7a4813b7 ""
-  "./references.bib" 1796442772.15186 4854 f1ddeaf052fdf0222a19e56eee4a0c4a ""
-  "main.aux" 1796736107.75773 20670 3e3bc1fc563184447af2b90214cf985e "pdflatex"
+  "./references.bib" 1796736907.86363 4973 e59050022c964436a830e88bac845741 ""
+  "main.aux" 1796737119.52014 20670 3e3bc1fc563184447af2b90214cf985e "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796736106.78014 "main.tex" "main.pdf" "main" 1796736108.14589 0
+["pdflatex"] 1796737118.62766 "main.tex" "main.pdf" "main" 1796737119.91322 0
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1136849721 2971 def0b6c1f0b107b3b936def894055589 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -243,11 +243,11 @@
   "fig-performance-ablation.tex" 1796736105.67733 1260 c85a26f08b967a92c86af8d8a89caf21 ""
   "fig-system-architecture.tex" 1796720149.84971 2367 b3ecd103d80b405f0ff63a18f601ee40 ""
   "fig-trust-boundary.tex" 1796442917.6309 1849 95d75752892e321645221ea1fa10b299 ""
-  "main.aux" 1796736107.75773 20670 3e3bc1fc563184447af2b90214cf985e "pdflatex"
-  "main.bbl" 1796735392.14226 9463 281c21581ed19589d1a3cf56199a31f4 "bibtex main"
-  "main.out" 1796736107.759 8890 a68a975dfe7582de525d8f60704943ec "pdflatex"
-  "main.spl" 1796736107.75925 43 2928c360112602ef4e96605f60652299 "pdflatex"
-  "main.tex" 1796735406.81175 5931 b854ae8c0693bd96a67e7eb8feaef299 ""
+  "main.aux" 1796737119.52014 20670 3e3bc1fc563184447af2b90214cf985e "pdflatex"
+  "main.bbl" 1796737078.86175 9606 92ad5a6b591f499ed2a4b1e8cb47431a "bibtex main"
+  "main.out" 1796737119.52119 8890 a68a975dfe7582de525d8f60704943ec "pdflatex"
+  "main.spl" 1796737119.5214 43 2928c360112602ef4e96605f60652299 "pdflatex"
+  "main.tex" 1796737110.46888 6238 164e1a332c5a0faa44987d44a360130d ""
   "sec-background.tex" 1796714095.75594 3464 18967e89607c870b63db07f23ddf1157 ""
   "sec-baseline-translation.tex" 1796714095.75622 5558 9ded1f8c19cef0bc85ddbce322c6c5b4 ""
   "sec-checked-optimizations.tex" 1796714095.75645 8935 bdfe76237b90070b6853c3b5502d5cf0 ""

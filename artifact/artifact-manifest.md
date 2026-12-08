@@ -9,10 +9,15 @@ This artifact deliberately separates two versions.
    produced from this implementation. Their manifests all record
    `formal_results=false`; they are full-scale exploratory measurements, not
    controlled formal experiments.
-2. **Submission Research Artifact.** Tag `scp-submission-artifact-v1` identifies
-   the compiler plus the later cohort gate, CaptureSilent authorization, Coq
-   models, correspondence tests, and manuscript. Historical measurements are
-   referenced and reanalysed, never represented as reruns of this later tag.
+2. **Submission Research Artifact.** Commit
+   `885a797d0461965829ffed83ab71c31e6af48b54` introduced the compiler plus the
+   later cohort gate, CaptureSilent authorization, Coq models, correspondence
+   tests, and manuscript. The public `c2rust-light` handoff commit is
+   `2ac7e7b974340aadb510940dfad0b112fd3ca33b`. Historical measurements are
+   referenced and reanalysed, never represented as reruns of these later
+   snapshots. The locally named submission/performance tags were not present
+   on the public remote at final handoff, so public fixed commit URLs are the
+   authoritative identifiers.
 
 The Rust runtime is unchanged between the two layers. The semantic compiler
 change after the performance tag is the conservative `is_capture_silent_rhs`
@@ -45,7 +50,9 @@ not a general printer-equivalence theorem.
   historical archive index
 
 Generated binaries, Coq objects, LaTeX products, caches, and `.experiments/`
-archives are not committed in the Submission Research Artifact.
+archives are not committed in the Submission Research Artifact. A separate
+reviewer-supplementary ZIP contains only the irreplaceable CSV/JSON experiment
+records, not the regenerable prepared binaries.
 
 ## Benchmark cohorts
 
@@ -74,8 +81,8 @@ the OCaml printer, or end-to-end C-to-Rust semantic preservation. See
 - current `ccomp` before the final commit:
   `4dd551889b3ea5110e07142b46547f2cf2d8e1b04257ab16d522c65de43ac69c`
 
-The final commit and post-commit checksums are recorded in the annotated tag and
-the task handoff report.
+Final delivery-file checksums are recorded in
+`paper/scp/final-submission/SHA256SUMS.txt`.
 
 ## Known limits
 

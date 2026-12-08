@@ -18,7 +18,10 @@
 
 - [ ] Obtain final all-author approval of the author metadata and submission
   action using `author-confirmation-checklist.md`.
-- [ ] Verify the final TASE 2026 proceedings citation, DOI, pages, and copyright/permission conditions; replace the accepted-paper placeholder.
+- [x] Replace the accepted-paper placeholder with LNCS 16697, pages 55--72,
+  publication year 2027, and DOI `10.1007/978-3-032-30693-7_4`.
+- [ ] Confirm the copyright/permission treatment for the architecture figure
+  adapted from the TASE paper.
 - [x] Migrate a copy to the current Elsevier `elsarticle` format and flatten the submission bundle because Editorial Manager does not support LaTeX subfolders.
 - [ ] Deposit the artifact in an approved persistent repository and insert its public URL/DOI, or agree with the editor on reviewer-only supplementary delivery.
 - [ ] Obtain every author's approval and confirm the manuscript is not under consideration elsewhere.
