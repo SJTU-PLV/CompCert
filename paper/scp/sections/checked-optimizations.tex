@@ -69,7 +69,7 @@ merely establish address equality.
 
 \input{tables/fused-conversions}
 
-\paragraph{Direct indexed loads.}
+\paragraph{Direct indexed loads}
 For pointer addition used immediately by a dereference, the established Oadd
 path is an indexed load, not a derived-pointer load.  The fused version removes
 only an unnecessary receiver clone and deliberately preserves the Rust
@@ -77,14 +77,14 @@ only an unnecessary receiver clone and deliberately preserves the Rust
 It would be incorrect to uniformly rewrite all Oadd expressions to
 \code{load\_at}.
 
-\paragraph{Derived loads.}
+\paragraph{Derived loads}
 For a supported Osub or explicitly signed derived access, the old path first
 performs checked signed addition and then constructs a \Ptr{} whose owner is
 cloned.  \code{load\_at} computes the same derived base offset but directly
 calls \code{load\_from(base,0)}.  It therefore retains the owner-specific final
 checks while avoiding the temporary owner clone and drop.
 
-\paragraph{Primitive stores.}
+\paragraph{Primitive stores}
 Method-argument evaluation makes store fusion more subtle.  In the old path,
 receiver evaluation---including checked pointer derivation---precedes RHS
 evaluation.  The runtime therefore takes the value as a closure:
@@ -150,3 +150,15 @@ Erased owners obtain the shared flag before their index or byte-range checks.
 Alignment is a cast-time invariant and is not rechecked by either old or fused
 access.  Fusion preserves these distinctions because both paths end in the
 same \code{load\_from}/\code{store\_from} helpers.
+
+Targeted macOS stack sampling supplies mechanism evidence without changing the
+full-scale results.  In \code{fftsp}, fusion reduces printed offset sites from
+26 to 2 and receiver clones from 59 to 6; Runtime-only stacks repeatedly pass
+through \code{load\_from}, \code{store\_from}, and erased-index checks, which
+remain as the final access path after fusion.  \code{sha3} combines 33 fused
+stores with Static-first removal of native-array accesses.  Conversely,
+\code{nbody} has essentially no fused-site change and benefits from
+\code{with\_mut}, while \code{lists} has no eligible derived-access site and no
+measured fused benefit.  This supports temporary-owner elimination as the
+mechanism when eligible sites are hot, but not an exact attribution of total
+cycles to any Runtime helper.

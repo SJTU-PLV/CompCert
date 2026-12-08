@@ -48,5 +48,5 @@ The new architecture figure is generated from repository-owned TikZ source and
 is a substantial redraw, not a byte-for-byte reproduction. The manuscript cites
 the TASE article and labels the figure as adapted. The final TASE proceedings
 copyright, DOI/pages, and any publisher-specific reuse permission remain
-**PENDING_AUTHOR/PUBLISHER CONFIRMATION**. No conference result table or old
+**REQUIRES AUTHOR/PUBLISHER CONFIRMATION**. No conference result table or old
 performance figure is reproduced.

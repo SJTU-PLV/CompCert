@@ -10,13 +10,16 @@
 - [x] Conference extension is cited and disclosed in the manuscript and cover-letter draft.
 - [x] Keywords, highlights, data/code statement, artifact manifest, reproduction guide, and advisor note exist.
 - [x] LaTeX builds without undefined citations or references.
+- [x] Funding, CRediT, competing-interest, and generative-AI declarations are
+  populated with author-provided facts; no internal placeholder remains in the
+  manuscript.
 
 ## Must complete before submission
 
-- [ ] Confirm the final author list/order, affiliations, corresponding author, and email; replace the anonymous-draft front matter. SCP uses single-anonymized review.
+- [ ] Obtain final all-author approval of the author metadata and submission
+  action using `author-confirmation-checklist.md`.
 - [ ] Verify the final TASE 2026 proceedings citation, DOI, pages, and copyright/permission conditions; replace the accepted-paper placeholder.
 - [x] Migrate a copy to the current Elsevier `elsarticle` format and flatten the submission bundle because Editorial Manager does not support LaTeX subfolders.
-- [ ] Complete factual funding, competing-interest, CRediT, and any required generative-AI declarations.
 - [ ] Deposit the artifact in an approved persistent repository and insert its public URL/DOI, or agree with the editor on reviewer-only supplementary delivery.
 - [ ] Obtain every author's approval and confirm the manuscript is not under consideration elsewhere.
 

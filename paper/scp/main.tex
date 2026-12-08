@@ -66,32 +66,25 @@ Trusted Runtime}~\cite{Yao2026Clight2Rust}.}
 \endgroup
 
 \begin{abstract}
-Translating C pointer programs to Rust exposes a tension between compatibility
-and native ownership: static analyses can justify efficient arrays and slices
-for structured accesses, but difficult aliasing and provenance patterns require
-a conservative fallback.  We extend \tool, a Rocq-defined
-Clight-to-Rustlight translator, with a hybrid architecture.  Its baseline maps
-C-like pointers to \Ptr values backed by a checked, trusted Rust runtime.  An
-allocation-level Static-first analysis selects native arrays or read-only
-slices only when provenance, escape, call-effect, and required-range checks
-succeed.  Scoped structure mutation and fused checked accesses retain the
-runtime representation while avoiding whole-object copies and temporary
-derived-pointer owners.  In an independent Coq model, we kernel-check
-trace-and-result equality for the supported fused load and primitive-copy store
-operations.  The proof validates the modeled failure and RHS ordering, but
-largely reduces by case analysis because both paths share the final access
-relation.  The frozen cohort contains 24 tracked top-level programs and
-observes agreement on 23; the remaining provenance-related program is a
-documented failure.  Across the common 23-program performance cohort, three
-full-scale exploratory ablations put Combined+Fused at
-$8.881$--$9.020\times$ the corresponding C time, while reducing
-geometric-mean execution time relative to the current Runtime-only Rust
-baseline by 36.74--37.59\%.
-These measurements are not controlled formal results, and neither
-the abstract refinement nor testing establishes end-to-end semantic
-preservation.  Raw-pointer validity, borrowed lifetimes, the OCaml analyses and
-printer, and correspondence of the Rust runtime to the abstract model remain
-explicit trusted obligations.
+Translating C pointer programs to Rust requires balancing compatibility with
+native ownership.  We extend \tool{}, a Rocq-defined Clight-to-Rustlight
+translator whose compatibility baseline represents difficult pointers with
+\Ptr{} values backed by a checked Rust runtime.  Our principal optimization,
+fused checked access, removes immediately consumed derived-pointer owners while
+preserving checked offset failure, RHS evaluation order, capture eligibility,
+and final owner-specific bounds and borrow checks.  Scoped structure mutation
+avoids selected whole-object updates.  A complementary Static-first analysis
+uses native arrays or read-only slices only when allocation, escape,
+call-effect, and required-range evidence succeeds; it selects five of 23
+candidate allocations in the common cohort and otherwise retains \Ptr{}.  A
+capture-aware Coq model demonstrates why unrestricted closure fusion is not
+equivalent and kernel-checks conditional trace-and-result refinement for the
+supported operations.  The frozen cohort agrees with C on 23 of 24 tracked
+programs.  Across the common 23-program performance cohort, three full-scale
+exploratory ablations put Combined+Fused at $8.881$--$9.020\times$ C time and
+36.74--37.59\% below the current Runtime-only Rust baseline in geometric-mean
+time.  The refinement is local rather than an end-to-end compiler theorem, and
+the experiments retain their explicitly exploratory status.
 \end{abstract}
 
 \noindent\textbf{Keywords:} C-to-Rust translation; CompCert Clight; ownership;
@@ -116,6 +109,32 @@ raw performance archives are retained unchanged and are available to reviewers
 as supplementary material; a permanent public archive URL will be inserted
 after the authors complete the journal's artifact-deposit process.
 
+\section*{Funding}
+This research received no external funding.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Dongwen Yao:} Conceptualization, Methodology, Software, Formal
+analysis, Investigation, Validation, Data curation, Visualization, Writing --
+original draft, Writing -- review \& editing.  \textbf{Jinhua Wu:}
+Supervision, Writing -- review \& editing.  \textbf{Yuting Wang:}
+Supervision, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the
+manuscript preparation process}
+\begin{sloppypar}
+During the preparation of this manuscript, the authors used OpenAI ChatGPT and
+Codex to assist with software development, technical analysis, manuscript
+drafting, language editing, and LaTeX preparation. The authors reviewed and
+revised the AI-assisted outputs and take full responsibility for the final
+content of the manuscript, the implementation, experimental results, and
+scientific conclusions.
+\end{sloppypar}
+
 \bibliographystyle{plain}
-\bibliography{references}
+\bibliography{references,recent-ccfa-references}
 \end{document}

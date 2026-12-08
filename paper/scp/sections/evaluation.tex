@@ -14,7 +14,7 @@ costs accompany the configurations?
 \subsection{Experimental setup}
 
 The compiler in the second and third runs used the frozen
-\code{scp-fused-ablation-v1} tag (commit
+\code{scp-fused-}\allowbreak\code{ablation-v1} tag (commit
 \code{381a7233bdf0543752e3803d}\allowbreak\code{d115d88094c6bdde}) on an Apple
 M4 (10 cores, 16\,GB) running macOS
 26.6.2.  Generated C and Rust executables were native arm64.  CompCert 3.13's
@@ -25,23 +25,14 @@ programs.  We used Apple Clang 21.0.0 with \code{-O3} and rustc 1.94.0
 are disclosed configurations, not a claim that the two optimization pipelines
 are equivalent.
 
-The source-tree audit found 24 top-level \code{test/c/*.c} files in the frozen
-commit.  The original working directory additionally contained an ignored,
-untracked top-level \code{example.c}; the benchmark driver does not recurse
-into \code{test/c/c2rust/}.  Consequently P0-2K and P0-2L.2 selected 25
-top-level sources (including \code{example}), whereas the clean detached
-worktree used by P0-3H selected the 24 tracked top-level sources.  After the
-known \code{vmach} failure is excluded, their performance cohorts contain 24,
-24, and 23 programs, respectively.  Aggregate comparisons below use the
-23-program intersection and never pair samples across runs.
-
-This audit also exposed a gate defect: the experiment driver equated cohort
-completeness with \code{source\_count == 25}.  The repaired development
-version instead requires an explicit list of expected benchmark identifiers,
-records selected, PASS, excluded, and failed sets, and reports exact missing
-or unexpected identifiers.  Historical manifests and raw data are unchanged;
-the repair only prevents a transient working-tree count from being treated as
-a reproducible cohort definition.
+The frozen commit tracks 24 top-level benchmark sources.  The first two runs
+also selected one ignored, untracked \code{example.c}; the clean P0-3H
+worktree did not.  After excluding the known \code{vmach} failure, the three
+performance cohorts therefore contain 24, 24, and 23 programs.  All aggregate
+comparisons below use their 23-program intersection and never pair samples
+across runs.  The development driver now validates an explicit benchmark list
+rather than a fixed source count.  The artifact records the complete cohort
+audit and gate repair; historical manifests and raw samples remain unchanged.
 
 The implementations in each measurement block were C plus Runtime-only,
 Static-first, Struct-access, their Combined configuration, Fused-only, and
@@ -66,12 +57,26 @@ bootstrap resamples of complete seven-implementation blocks within each
 benchmark; the configuration's lower bootstrap count did not determine the
 reported post-analysis intervals.
 
+\subsection{Evidence layers and denominators}
+
+We keep four evidence layers separate.  First, tested compatibility concerns
+24 tracked top-level C programs and fixed inputs: 23 agree with C and
+\code{vmach} remains a failure.  Second, performance concerns only the common
+23 successful programs and three full-scale but exploratory runs.  Third,
+Static-first coverage replays compiler diagnostics over those 23 programs and
+counts allocation candidates, access decisions, and call sites with separate
+denominators; its additional positive and fallback programs are synthetic
+regression tests, not performance or external-validity samples.  Fourth, the
+targeted profiling study observes four representative executions and is used
+only to test mechanism hypotheses against the existing ablation.  It neither
+adds benchmark samples nor turns static occurrences into dynamic frequencies.
+
 \subsection{Tested correctness and compatibility (RQ1)}
 
 In the clean frozen worktree, all 24 tracked top-level programs translated and compiled;
 23 agreed with C.  In both cohorts the remaining program, \code{vmach}, failed
 at run time in every Rust configuration.  Its
-pointer--integer round trip loses allocation provenance required by \Ptr; the C
+pointer--integer round trip loses allocation provenance required by \Ptr{}; the C
 source also contains a negative signed left shift, which is undefined C
 behavior.  We retain this result as a failure rather than manufacturing a
 slowdown value.  The performance result therefore uses the 23-program common
@@ -147,12 +152,36 @@ interpreted as deterministic regressions under the uncontrolled environment.
 
 The ablation supports complementarity rather than universal improvement.
 Static-first removes selected Runtime representations, Struct-access avoids
-full-structure load/update/store sequences, and Fused access retains \Ptr while
+full-structure load/update/store sequences, and Fused access retains \Ptr{} while
 avoiding temporary derived owners.  The compiler authorized hundreds of fused
 static access sites and only a few native allocations, but static site counts
-are not dynamic execution frequencies.  Without profiler evidence, the table
-does not identify the exact fraction of time spent in owner cloning, dynamic
-borrow checks, or bounds checks.
+are not dynamic execution frequencies.  By itself, the table does not identify
+the exact fraction of time spent in owner cloning, dynamic borrow checks, or
+bounds checks.
+
+\subsection{Targeted mechanism study}
+
+\input{tables/profiling-mechanism}
+
+We additionally prepared four representative programs under Runtime-only,
+Fused-only, and Combined+Fused and sampled each Rust executable with macOS
+\code{/usr/bin/sample} at 1\,ms intervals for at most one second.  This is a
+targeted diagnostic, not another full-scale run.  Programs that finish early
+yield fewer samples, optimized functions may be inlined, and the C programs
+completed before the sampler attached; sample counts are therefore not cycle
+percentages.  Table~\ref{tab:fused-profiling} combines only qualitative stacks
+and printed static-site changes with the existing P0-3H ablation.
+
+The positive and negative controls agree with the transformation.  In
+\code{fftsp}, many temporary derived owners disappear while final checked
+accesses remain.  \code{sha3} demonstrates an additional independent effect
+from native array selection.  \code{nbody}'s Fused-only path is unchanged while
+scoped structure mutation improves Combined; \code{lists} has no eligible
+fused offset/store site.  Residual samples still contain checked index,
+load/store, owner/reference-count, and aggregate-copy/drop paths.  Along with
+external launch and pipe handling for short programs, this explains why
+fusion removes substantial overhead but does not fully attribute the remaining
+$8.881$--$9.020\times$ slowdown.
 
 \subsection{Translation and compilation cost (RQ5)}
 
@@ -189,7 +218,7 @@ end-to-end semantic-preservation proof.
 
 Artifacts remain separated by run.  The first two archives are in the main
 working tree; P0-3H was intentionally run from a clean detached worktree:
-\begin{quote}\small
+\begin{quote}\small\sloppy
 \path{.experiments/scp-six-variant-full-exploratory/}\\
 \path{.experiments/scp-six-variant-replication-20261202/}\\
 \path{../Compcert-p03h-controlled/.experiments/scp-six-variant-controlled-final-r2/}

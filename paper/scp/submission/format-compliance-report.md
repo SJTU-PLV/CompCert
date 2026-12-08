@@ -7,19 +7,19 @@ Access date for online policy checks: **2026-12-05**.
 | Check | Status | Evidence / remaining action |
 |---|---|---|
 | Elsevier LaTeX class | **PASS** | Uses the official `elsarticle.cls` (2026/01/09, v3.5) in `preprint,10pt` mode and `elsarticle-num.bst`. |
-| Journal/front matter | **PASS** | Journal name, title, authors, affiliation, corresponding-author marker, abstract, and six keywords use `elsarticle` front matter. Author metadata remains **PENDING_AUTHOR**. |
+| Journal/front matter | **PASS** | Journal name, title, authors, affiliation, corresponding-author marker, abstract, and six keywords use `elsarticle` front matter. Final all-author approval is tracked outside the PDF. |
 | Conference extension disclosure | **PASS** | Disclosed in the title note, Introduction, and cover-letter draft; TASE final DOI/pages remain pending. |
 | Abstract and performance claims | **PASS** | Reports 23/24 tested agreement, the documented `vmach` failure, 8.881--9.020x C time, 36.74--37.59% relative reductions, exploratory status, and the local proof boundary. |
-| Figures and tables | **PASS** | All four figures and eight tables render; the 23-program detail table is a single landscape page. No table or figure is clipped. |
+| Figures and tables | **PASS** | All four figures and eight tables render; the 23-program detail table uses two panels on one portrait page. No table or figure is clipped. |
 | Citations/references | **PASS** | Final build has no undefined citations or references. Bibliographic accuracy remains governed by the existing paper audit; the TASE entry is explicitly provisional. |
-| Visual pagination | **PASS** | All 31 pages were rendered and inspected. No blank/orphan page or severe collision remains. |
+| Visual pagination | **PASS** | All 33 pages were rendered and inspected. No blank/orphan page or severe collision remains. |
 | LaTeX diagnostics | **PASS** | `latexmk` succeeds; no LaTeX error or overfull box remains. Non-fatal underfull warnings persist in narrow table cells and URLs. |
 | Flat Editorial Manager source | **PASS** | Every required TeX/Bib/BST/class file is at the ZIP root; section/table/figure inputs have no subdirectory dependency. |
 | Independent archive build | **PASS after packaging** | See `zip-build-verification.txt` for the clean-directory build result and checksums. |
 | Highlights | **PASS** | `highlights.txt` contains five items; every item is at most 85 characters. |
 | Graphical abstract | **UNVERIFIED** | No SCP-specific mandatory requirement was found in the public guide. Confirm the chosen article type in Editorial Manager. |
-| Hard page limit | **NO LIMIT VERIFIED** | No hard page limit for an ordinary SCP Research Article was found in the public guide. The review manuscript is 31 pages in `elsarticle` preprint layout. |
-| Funding / CRediT / competing interest / GenAI disclosure | **PENDING_AUTHOR** | Placeholders are intentionally visible in the advisor-review PDF. Resolve before submission. |
+| Hard page limit | **NO LIMIT VERIFIED** | No hard page limit for an ordinary SCP Research Article was found in the public guide. The review manuscript is 33 pages in `elsarticle` preprint layout. |
+| Funding / CRediT / competing interest / GenAI disclosure | **PASS** | All four statements use author-provided facts and appear before the references; no internal placeholder remains in the PDF. |
 | Artifact DOI / public URL | **PENDING_ARCHIVE** | Insert after archival deposit. |
 
 ## Official sources consulted

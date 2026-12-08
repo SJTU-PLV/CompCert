@@ -26,7 +26,7 @@ TASE 2026 会议版 *Clight2Rust: Translating a Subset of C into Safe Rust with 
 
 ## 投稿前事项
 
-论文已迁移到 Elsevier `elsarticle`，当前导师审阅版为 31 页并可稳定编译；扁平 LaTeX 源码包也已在独立目录验证。正式投稿前仍需由全体作者确认作者顺序、单位和通信信息，补齐会议论文最终 DOI/页码、利益冲突、经费、CRediT 与适用的 AI 使用声明，并为 Artifact 建立永久 URL。审阅 PDF 中保留了醒目的待确认标记，不能未经确认直接作为最终投稿稿件。
+论文已迁移到 Elsevier `elsarticle`，当前导师审阅版为 33 页并可稳定编译；扁平 LaTeX 源码包也已在独立目录验证。经费、CRediT、利益冲突和 AI 辅助使用声明已经依据作者提供的事实正式填写。投稿前仍需全体作者批准最终稿及投稿行为，核对会议论文最终 DOI/页码，并为 Artifact 建立永久 URL；这些事项保留在独立的作者确认清单中，不再作为 PDF 内部提示。
 
 ## 邮件正文草稿
 

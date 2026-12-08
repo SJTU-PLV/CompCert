@@ -1,52 +1,39 @@
 \begin{table*}[t]
 \centering
-\caption{Machine-checked results and their implementation correspondence.}
+\caption{Machine-checked results and the boundary of their implementation evidence.}
 \label{tab:theorem-correspondence}
-\scriptsize
-\begin{tabularx}{\textwidth}{@{}p{0.24\textwidth}p{0.22\textwidth}XX@{}}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{0.21\textwidth}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
 \toprule
-Coq result & Model conclusion & Implementation evidence & Not established \\
+Result & Established result and implementation evidence & Proof boundary \\
 \midrule
-\code{direct\_indexed\_load\_}\newline\code{refinement}
-& Equal trace and value/rejection after clone elimination
-& Printer branch audit; direct-index differential rejection tests
-& Universal correctness of OCaml matching; arbitrary \code{Clone} effects \\
-\code{derive\_resolve\_}\newline\code{correspondence}
-& Same derived owner/allocation/offset, or same arithmetic failure
-& Both Rust paths use \code{isize::checked\_add}
-& Full Rust panic/unwind semantics \\
-\code{derived\_offset\_load\_}\newline\code{refinement}
-& Equal trace and load result/rejection
-& Shared \code{load\_from}; Heap/Borrowed/Erased tests
-& Raw lifetime, provenance, valid bit patterns \\
-\code{primitive\_copy\_store\_}\newline\code{refinement}
-& Equal trace, state/rejection, and RHS-panic result
-& Shared \code{store\_from}; RHS effect/order tests
-& Closure capture/drop timing; non-Copy values \\
-\code{successful\_fused\_store\_}\newline
-\code{preserves\_invariant}
-& Successful write preserves state invariant
-& Runtime range tests
-& Constructor proof; requires RHS invariant preservation \\
-\code{eligible\_load/store\_}\newline\code{refines}
-& Equality is reusable under a documented eligibility premise
-& Structural audit of printer guards and fallback tests
-& Premise is unused because model equality is universal; no proof that the
-  OCaml printer implements the predicate \\
-\code{capture\_silent\_store\_}\newline\code{refinement}
-& Projected trace/result equality when capture and rejection-time destruction
-  are silent; an observable capture has a checked counterexample
-& Runtime-API Drop-order reproducer and generated RHS-call integration test
-& Rust closure/unwind semantics and proof that OCaml eligibility establishes
-  \code{CaptureSilent} \\
-\code{capture\_silent\_rhs\_}\newline
-\code{is\_pure\_primitive}
-& Accepted actual Rustlight terms have primitive target/result types and an
-  \code{Epure} syntax tree; moves and explicit references are rejected
-& Mirrored OCaml checker, fallback counter, and 192-store generated-artifact
-  audit
-& OCaml/Coq extensional equivalence and Rust closure-elaboration
-  correspondence \\
+Direct and derived load refinement
+& The model gives the same trace and value or rejection, and equates checked
+  derivation with fused offset resolution.  Evidence: printer-branch audit,
+  shared \code{load\_from}, and Heap/Borrowed/Erased differential tests.
+& No universal matcher proof; arbitrary \code{Clone}/Drop effects, raw
+  lifetime, and provenance remain outside the model. \\
+Primitive-Copy store refinement
+& With capture abstracted away, the model preserves RHS order, state or
+  rejection, and RHS panic.  Evidence: shared \code{store\_from} plus RHS
+  effect, failure-order, and alias tests.
+& Observable closure capture/destruction and non-Copy values are excluded. \\
+Capture-silent store refinement
+& Projected trace/result equality holds under the logically used
+  \code{CaptureSilent} premise; a checked counterexample exists without it.
+  Evidence: Runtime-API Drop-order reproducer and source-level call-extraction
+  test.
+& Full Rust closure elaboration, unwind, and drop semantics are not modeled. \\
+Rustlight CaptureSilent eligibility
+& Accepted terms are primitive \code{Epure} trees; moves and explicit
+  references are rejected.  Evidence: mirrored OCaml guard, fallback tests,
+  and generated-store audit.
+& No OCaml/Coq extensional-equivalence proof or proof that Rust elaboration
+  makes every accepted capture silent. \\
 \bottomrule
 \end{tabularx}
 \end{table*}

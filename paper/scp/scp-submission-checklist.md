@@ -10,13 +10,16 @@
 - [x] Conference extension is cited and disclosed in the manuscript and cover-letter draft.
 - [x] Keywords, highlights, data/code statement, artifact manifest, reproduction guide, and advisor note exist.
 - [x] LaTeX builds without undefined citations or references.
+- [x] Funding, CRediT, competing-interest, and generative-AI declarations are
+  populated with author-provided facts; no internal placeholder remains in the
+  manuscript.
 
 ## Must complete before submission
 
-- [ ] Confirm the final author list/order, affiliations, corresponding author, and email; replace the anonymous-draft front matter. SCP uses single-anonymized review.
+- [ ] Obtain final all-author approval of the author metadata and submission
+  action using `submission/author-confirmation-checklist.md`.
 - [ ] Verify the final TASE 2026 proceedings citation, DOI, pages, and copyright/permission conditions; replace the accepted-paper placeholder.
-- [ ] Migrate a copy to the current Elsevier `elsarticle` format and flatten the submission bundle because Editorial Manager does not support LaTeX subfolders.
-- [ ] Complete factual funding, competing-interest, CRediT, and any required generative-AI declarations.
+- [x] Migrate a copy to the current Elsevier `elsarticle` format and flatten the submission bundle because Editorial Manager does not support LaTeX subfolders.
 - [ ] Deposit the artifact in an approved persistent repository and insert its public URL/DOI, or agree with the editor on reviewer-only supplementary delivery.
 - [ ] Obtain every author's approval and confirm the manuscript is not under consideration elsewhere.
 
@@ -25,7 +28,7 @@
 - [ ] Advisor review of the novelty story, proof boundary, and whether the exploratory performance evidence is sufficient.
 - [ ] Native-speaker/technical English pass after template migration.
 - [ ] Confirm in Editorial Manager whether Highlights and a graphical abstract are requested for the selected research-article type; a graphical abstract is not currently treated as mandatory.
-- [ ] Create a flattened source archive and test it in a clean TeX environment.
+- [x] Create a flattened source archive and test it in a clean TeX environment.
 - [ ] Consider, but do not make submission contingent on, a controlled performance replication.
 
 ## Future work, not submission blockers

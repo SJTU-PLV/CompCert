@@ -29,7 +29,7 @@ dynamic conditions.
 
 Rust's safe abstractions can encapsulate unsafe implementation code, but doing
 so introduces a proof obligation for the abstraction~\cite{Jung2017}.  The
-baseline \Ptr follows this pattern: call sites use a safe method surface while
+baseline \Ptr{} follows this pattern: call sites use a safe method surface while
 the Runtime performs checked address resolution and contains the raw-pointer
 operations.  This preserves an allocation identity and supports aliases that
 the translator cannot turn into simultaneous native borrows.  It also performs
@@ -44,15 +44,15 @@ rewrite code when its proof obligations fail.  Scylla exemplifies a formally
 motivated slice-oriented design for an applicative C subset, with Split Trees
 and mutability analysis~\cite{Fromherz2024}.
 
-\tool uses a Runtime-first default.  This is not free: deriving an offset from
-a cloned \Ptr and immediately loading through it may clone an owner, construct
+\tool{} uses a Runtime-first default.  This is not free: deriving an offset from
+a cloned \Ptr{} and immediately loading through it may clone an owner, construct
 a temporary view, resolve a checked index, and dynamically borrow storage.  The present
 work recovers performance at two distinct points:
 \begin{itemize}
   \item \emph{Static-first selection} replaces the entire allocation or
         read-only parameter representation only when explicit evidence is
         available.  Otherwise it preserves the dynamic representation.
-  \item \emph{Checked fusion} keeps \Ptr and its rejection behavior but
+  \item \emph{Checked fusion} keeps \Ptr{} and its rejection behavior but
         combines immediate derivation and access, avoiding a temporary owner.
 \end{itemize}
 The distinction matters.  Static-first needs alias, escape, range, and

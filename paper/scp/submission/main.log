@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  5 DEC 2026 19:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  8 DEC 2026 21:21
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -897,7 +897,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 99.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 93.
 
  (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
@@ -905,7 +905,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 99.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 93.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -914,44 +914,29 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
+(./sec-introduction.tex
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\<def>-command' on input line 114.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\cnotenum' on input line 114.
+(hyperref)                removing `\<def>-command' on input line 12.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\<def>-command' on input line 114.
+(hyperref)                removing `\cnotenum' on input line 12.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\@corref' on input line 114.
+(hyperref)                removing `\<def>-command' on input line 12.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\<let>-command' on input line 114.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\comma' on input line 114.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\<def>-command' on input line 114.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\@fnmark' on input line 114.
+(hyperref)                removing `\@corref' on input line 12.
 
 [1
 
 
 {/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/loc
 al/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
-(./sec-introduction.tex [2]) (./sec-background.tex
+[2]) (./sec-background.tex
 (/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
@@ -1042,6 +1027,11 @@ Underfull \hbox (badness 2142) in paragraph at lines 26--26
 []|\T1/cmr/m/n/9 (+20) Rust ar-ray in-dex-ing with
  []
 
+
+Underfull \hbox (badness 1584) in paragraph at lines 26--26
+[]|\T1/cmr/m/n/9 (+20) Missing or con-flict-ing ev-i-
+ []
+
 ) [10] (./tbl-static-range-algorithm.tex) [11] (./tbl-static-examples.tex
 Underfull \hbox (badness 10000) in paragraph at lines 28--28
 \T1/cmtt/m/n/9 .offset(i as
@@ -1072,7 +1062,8 @@ Underfull \hbox (badness 10000) in paragraph at lines 28--28
 []|\T1/cmtt/m/n/9 fn crypto_auth(..., k:
  []
 
-) [12]) (./sec-checked-optimizations.tex [13] (./tbl-fused-conversions.tex
+) [12] (./tbl-static-coverage.tex) [13]) (./sec-checked-optimizations.tex
+[14] (./tbl-fused-conversions.tex
 Underfull \hbox (badness 10000) in paragraph at lines 26--26
 []|\T1/cmr/m/n/7 (+20) Direct in-dexed
  []
@@ -1107,210 +1098,104 @@ Underfull \hbox (badness 10000) in paragraph at lines 26--26
 \T1/cmr/m/n/7 (+20) silent clo-sure cap-ture
  []
 
-) [14] [15]) (./sec-refinement-boundary.tex [16]
+) [15] [16]) (./sec-refinement-boundary.tex [17]
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmss' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 
-(./tbl-theorem-correspondence.tex
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Implementation ev-i-
+(./tbl-theorem-correspondence.tex) [18] (./fig-trust-boundary.tex) [19])
+(./sec-evaluation.tex [20] [21] (./tbl-six-variant-results.tex) [22]
+(./fig-performance-ablation.tex) (./tbl-benchmark-performance.tex)
+(./tbl-profiling-mechanism.tex
+Underfull \hbox (badness 1259) in paragraph at lines 26--26
+\T1/cmr/m/n/9 (+20) bined+Fused also re-moves
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Equal trace and
+Underfull \hbox (badness 5548) in paragraph at lines 26--26
+\T1/cmr/m/n/9 (+20) native-array ac-cesses and
  []
 
 
-Underfull \hbox (badness 2753) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) value/rejection af-ter
+Underfull \hbox (badness 10000) in paragraph at lines 26--26
+[]|\T1/cmr/m/n/9 (+20) Fusion leaves its ac-cess
  []
 
 
-Underfull \hbox (badness 5091) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Printer branch au-dit;
+Underfull \hbox (badness 1137) in paragraph at lines 26--26
+\T1/cmr/m/n/9 (+20) shapes un-changed; Struct-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Same de-rived
+Underfull \hbox (badness 2073) in paragraph at lines 26--26
+\T1/cmr/m/n/9 (+20) gre-gate drop, and owner-
  []
 
-
-Underfull \hbox (badness 2237) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Both Rust paths use
+[23] [24]) (./tbl-compile-costs.tex) [25]
+Underfull \hbox (badness 10000) in paragraph at lines 222--225
+\T1/cmtt/m/n/9 . . /Compcert-[]p03h-[]controlled / .experiments /
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Shared \T1/cmtt/m/n/7 load_from\T1/cmr/m/n/7 (+20) ;
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Raw life-time, prove-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Equal trace,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) state/rejection,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Closure cap-ture/drop
- []
-
-
-Underfull \hbox (badness 1067) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Constructor proof; re-
- []
-
-
-Underfull \hbox (badness 5533) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) quires RHS in-vari-ant
- []
-
-
-Underfull \hbox (badness 1082) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Equality is reusable
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Structural au-dit of
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) printer guards and
- []
-
-
-Underfull \hbox (badness 2653) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) struc-tion are silent;
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Runtime-API Drop-
- []
-
-
-Underfull \hbox (badness 4072) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) order re-pro-ducer and
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) gen-er-ated RHS-call
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-[]|\T1/cmr/m/n/7 (+20) Accepted ac-tual
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) Rust-light terms
- []
-
-
-Underfull \hbox (badness 6575) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) have prim-i-tive tar-
- []
-
-
-Underfull \hbox (badness 5847) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) moves and ex-plicit
- []
-
-
-Underfull \hbox (badness 3407) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) fall-back counter, and
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) 192-store generated-
- []
-
-
-Underfull \hbox (badness 3861) in paragraph at lines 53--53
-\T1/cmr/m/n/7 (+20) equiv-a-lence and Rust
- []
-
-) [17] (./fig-trust-boundary.tex) [18] [19]) (./sec-evaluation.tex [20]
-[21] (./tbl-six-variant-results.tex) [22] (./fig-performance-ablation.tex)
-(./tbl-benchmark-performance.tex [23] [24]) (./tbl-compile-costs.tex) [25
-
-
-])
-(./sec-related-work.tex [26]) (./sec-limitations.tex [27])
-(./sec-conclusion.tex [28]) [29] (./main.bbl
-Underfull \hbox (badness 2478) in paragraph at lines 57--59
+) (./sec-related-work.tex [26]) (./sec-limitations.tex [27] [28])
+(./sec-conclusion.tex) [29] (./main.bbl [30] [31]
+Underfull \hbox (badness 2478) in paragraph at lines 120--122
 []\T1/cmr/m/n/10 (+20) J. Sharp, Cor-rode: C to Rust trans-la-tor, []$\T1/cmtt/
 m/n/10 https : / / github . com /
  []
 
-[30]) [31] (./main.aux)
+[32]) [33] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: A3EC89B4976777125B9A17CD85780601;8802.
+(rerunfilecheck)             Checksum: A68A975DFE7582DE525D8F60704943EC;8890.
  ) 
 Here is how much of TeX's memory you used:
- 28990 strings out of 467525
- 539818 string characters out of 5418982
- 1217003 words of memory out of 5000000
- 56937 multiletter control sequences out of 15000+600000
- 658026 words of font info for 238 fonts, out of 8000000 for 9000
+ 29118 strings out of 467525
+ 542978 string characters out of 5418982
+ 1216642 words of memory out of 5000000
+ 57018 multiletter control sequences out of 15000+600000
+ 662161 words of font info for 258 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,13n,94p,1001b,1254s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb><
 /usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></u
-sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr
-/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/l
-ocal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/loca
-l/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/t
-exlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/texl
-ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/local/texli
-ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texliv
-e/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive/
-2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/20
-26/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2026
-/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/
-2026/texmf-dist/fonts/type1/public/cm-super/sfbx0900.pfb></usr/local/texlive/20
-26/texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026
-/texmf-dist/fonts/type1/public/cm-super/sfcc1000.pfb></usr/local/texlive/2026/t
-exmf-dist/fonts/type1/public/cm-super/sfit0900.pfb></usr/local/texlive/2026/tex
-mf-dist/fonts/type1/public/cm-super/sfrm0600.pfb></usr/local/texlive/2026/texmf
--dist/fonts/type1/public/cm-super/sfrm0700.pfb></usr/local/texlive/2026/texmf-d
-ist/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2026/texmf-dis
-t/fonts/type1/public/cm-super/sfrm0900.pfb></usr/local/texlive/2026/texmf-dist/
-fonts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026/texmf-dist/fo
-nts/type1/public/cm-super/sfrm1440.pfb></usr/local/texlive/2026/texmf-dist/font
-s/type1/public/cm-super/sfti0600.pfb></usr/local/texlive/2026/texmf-dist/fonts/
-type1/public/cm-super/sfti0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/ty
-pe1/public/cm-super/sfti1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type
-1/public/cm-super/sftt0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/
-public/cm-super/sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pu
-blic/cm-super/sftt1000.pfb>
-Output written on main.pdf (31 pages, 637719 bytes).
+sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr
+/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></usr/l
+ocal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/loc
+al/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/
+texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/local/tex
+live/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/local/texl
+ive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texli
+ve/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/local/texlive
+/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/local/texlive/2
+026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/202
+6/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/local/texlive/2026/
+texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/te
+xmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/202
+6/texmf-dist/fonts/type1/public/cm-super/sfbx0900.pfb></usr/local/texlive/2026/
+texmf-dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026/te
+xmf-dist/fonts/type1/public/cm-super/sfcc1000.pfb></usr/local/texlive/2026/texm
+f-dist/fonts/type1/public/cm-super/sfit0900.pfb></usr/local/texlive/2026/texmf-
+dist/fonts/type1/public/cm-super/sfrm0700.pfb></usr/local/texlive/2026/texmf-di
+st/fonts/type1/public/cm-super/sfrm0800.pfb></usr/local/texlive/2026/texmf-dist
+/fonts/type1/public/cm-super/sfrm0900.pfb></usr/local/texlive/2026/texmf-dist/f
+onts/type1/public/cm-super/sfrm1000.pfb></usr/local/texlive/2026/texmf-dist/fon
+ts/type1/public/cm-super/sfrm1440.pfb></usr/local/texlive/2026/texmf-dist/fonts
+/type1/public/cm-super/sfti0600.pfb></usr/local/texlive/2026/texmf-dist/fonts/t
+ype1/public/cm-super/sfti0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/typ
+e1/public/cm-super/sfti1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1
+/public/cm-super/sftt0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
+ublic/cm-super/sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pub
+lic/cm-super/sftt1000.pfb>
+Output written on main.pdf (33 pages, 660753 bytes).
 PDF statistics:
- 654 PDF objects out of 1000 (max. 8388607)
- 552 compressed objects within 6 object streams
- 165 named destinations out of 1000 (max. 500000)
- 58189 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 728 PDF objects out of 1000 (max. 8388607)
+ 619 compressed objects within 7 object streams
+ 183 named destinations out of 1000 (max. 500000)
+ 73557 words of extra memory for PDF output out of 74296 (max. 10000000)
 

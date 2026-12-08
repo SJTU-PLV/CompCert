@@ -1,65 +1,60 @@
 \section{Related Work}
 \label{sec:related-work}
 
-\paragraph{Verified compilation.}
-CompCert proves semantic preservation from its supported C source through its
-verified backend to assembly~\cite{Leroy2009}.  \tool reuses CompCert's front
-end and Clight representation, but redirects compilation to Rustlight and a
-handwritten printer/Runtime.  Therefore the CompCert theorem is background and
-infrastructure, not a correctness theorem for our path.  The repository also
-contains Rust-oriented verification infrastructure~\cite{Wu2025}, but no
-simulation theorem connects it to \code{transl\_program} in this work.
+\paragraph{Verified compilation}
+CompCert proves semantic preservation from its supported C source language to
+assembly~\cite{Leroy2009}.  \tool{} reuses its front end and Clight
+representation, but redirects compilation to Rustlight and a handwritten
+printer and Runtime; CompCert's theorem therefore does not cover our path.
+Recent work on compositional certified compilers and translation validation
+illustrates substantially stronger whole-pipeline or pass-local guarantees
+than the local refinement established here~\cite{Zhang2025CompCertOC,
+Ebresafe2025CertifiedCompilers,Berger2025AArch64Validation,
+McLoughlin2025InstructionSelection}.  The Rust-oriented verification
+infrastructure elsewhere in our repository is likewise not connected to
+\code{transl\_program} by a simulation theorem~\cite{Wu2025}.
 
-\paragraph{Rust semantic foundations and interior mutability.}
-RustBelt gives a semantic account of a representative Rust subset and a method
-for proving unsafe library abstractions sound~\cite{Jung2017}.  Oxide develops
-a type-level account of Rust ownership and borrowing~\cite{Weiss2019}.
-GhostCell demonstrates how branded permissions can safely decouple shared
-structure from mutation~\cite{Yanovski2021}.  These works motivate treating
-our safe API surface and its unsafe implementation separately.  Unlike them,
-we have not proved \Ptr sound in a Rust semantic model; dynamic bounds and
-borrow checks are executable defenses, not a replacement for that proof.
+\paragraph{Rust semantics and verification}
+RustBelt gives a semantic account of unsafe Rust library abstractions, Oxide
+formalizes ownership and borrowing at the type level, and GhostCell uses
+branded permissions to separate sharing from mutation~\cite{Jung2017,
+Weiss2019,Yanovski2021}.  Tree Borrows directly sharpens the aliasing model for
+unsafe Rust~\cite{Villani2025TreeBorrows}.  Thrust, hybrid Rust verification,
+linearity-derived borrowing, place capability graphs, and AutoVerus provide
+complementary refinement, ownership, and proof-automation techniques
+~\cite{Ogawa2025Thrust,Ayoun2025HybridRust,Wagner2025Linearity,
+Grannan2025PlaceCapabilities,Yang2025AutoVerus}.  These works explain why a
+safe generated API and its unsafe implementation require separate arguments.
+Unlike them, we do not prove \Ptr{} sound in a Rust semantic model; its dynamic
+checks are executable defenses, not a substitute for such a proof.
 
-\paragraph{Practical C-to-Rust translation.}
-C2Rust, Corrode, and Citrus translate C toward Rust with different degrees of
-raw-pointer use and post-translation refactoring~\cite{C2Rust,Corrode,Citrus}.
-Emre et al. study transformations from C to safer Rust, including ownership and
-pointer-oriented rewrites~\cite{Emre2021}.  Ling et al. similarly target safer
-Rust through analysis-driven transformation~\cite{Ling2022}.  A user study reports
-practical lessons and remaining human effort in C-to-Rust migration
-~\cite{Li2024}.  Ownership-guided translation uses static ownership analysis
-to recover Rust-compatible representations~\cite{Zhang2023}, while a later
-study quantifies how aliasing imprecision limits conversion to safe references
-and evaluates analysis refinements~\cite{Emre2023}.  These are especially
-close to our Static-first layer; our distinguishing choice is to retain a
-checked Runtime representation when such recovery cannot be justified.
-These systems address a broader engineering migration problem;
-our focus is a compact Clight-level path with explicit checked fallback,
-traceable representation decisions, and a narrow machine-checked optimization
-model.
+\paragraph{C-to-Rust translation}
+C2Rust, Corrode, and Citrus translate C toward Rust with different uses of raw
+pointers and post-translation refactoring~\cite{C2Rust,Corrode,Citrus}.
+Analysis-driven systems recover safer Rust representations through ownership
+and pointer transformations~\cite{Emre2021,Ling2022,Zhang2023}; empirical work
+documents the remaining human effort and the limits imposed by alias-analysis
+imprecision~\cite{Li2024,Emre2023}.  Program skeletons address automated
+translation more generally~\cite{Wang2025ProgramSkeletons}.  Our distinguishing
+choice is allocation-level hybrid representation: native arrays and shared
+slices are selected only with explicit evidence, while difficult cases retain
+a checked Runtime representation.
 
-\paragraph{Slice-oriented and formalized translation.}
+\paragraph{Slice-oriented translation and pointer analysis}
 Scylla translates an applicative C subset to safe Rust using a slice-first,
-type-directed approach, Split Trees for disjoint regions, a symbolic solver,
-and mutability analysis~\cite{Fromherz2024}.  Its static discipline can obtain
-native Rust representations where the source falls within its structured
-subset, while programs outside the analysis may require restrictions,
-annotations, or rewriting.  \tool instead defaults to a checked Runtime and
-uses native arrays/shared slices only for allocations with explicit evidence.
-This increases the role of dynamic checks and trusted code but supplies a
-fallback for some cases that the current static analysis cannot represent.
-The approaches are therefore complementary design points rather than a claim
-of general superiority.  Our repository contains an old Split Tree prototype,
-but it is not connected to translation and is not reported as an implemented
-contribution.
+type-directed approach, Split Trees, symbolic comparison, and mutability
+analysis~\cite{Fromherz2024}.  \tool{} instead begins with a Runtime fallback
+and selects native representations conservatively.  The designs are
+complementary: our repository's legacy Split-Tree prototype is not connected
+to translation and is not an implemented contribution.
 
-\paragraph{Provenance, alias, and region analyses.}
-Static ownership recovery generally needs pointer provenance, escape and alias
-information, lifetime constraints, and region non-overlap.  Our Static-first
-analysis implements only a conservative constant-offset, allocation-qualified
-subset.  Required Range resembles a local region obligation, while Access
-Decision separates analysis evidence from printing.  It does not attempt the
-general symbolic/CFG reasoning of mature pointer analyses, nor does it recover
-provenance after integer round trips.  Fused access addresses a different
-problem: once dynamic representation is already chosen, it removes an
-intermediate checked view without asserting a new alias relation.
+Static recovery requires provenance, escape, alias, lifetime, and range
+information.  Region ownership, invalidation effects, open-program memory
+safety, and object-sensitive pointer analysis make related obligations
+explicit~\cite{Stoldt2025RegionOwnership,Gao2025Invalidation,
+Takhar2025OpenMemory,Zhang2025PointerAnalysis}; Symbolic MRD formalizes dynamic
+memory and undefined behavior at a more general semantic level
+~\cite{Richards2025SymbolicMRD}.  Our Static-first analysis implements only a
+constant-offset, allocation-qualified subset.  Fused access solves a different
+problem: after dynamic representation has been chosen, it removes an
+immediately consumed derived owner without asserting a new alias relation.

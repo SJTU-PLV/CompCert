@@ -3,47 +3,48 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: main.aux
 The style file: elsarticle-num.bst
 Database file #1: references.bib
+Database file #2: recent-ccfa-references.bib
 Warning--empty pages in Yao2026Clight2Rust
 Warning--empty pages in Li2024
-You've used 15 entries,
+You've used 31 entries,
             2952 wiz_defined-function locations,
-            775 strings with 7901 characters,
-and the built_in function-call counts, 4653 in all, are:
-= -- 442
-> -- 165
+            876 strings with 11812 characters,
+and the built_in function-call counts, 10823 in all, are:
+= -- 1042
+> -- 451
 < -- 2
-+ -- 65
-- -- 50
-* -- 323
-:= -- 635
-add.period$ -- 26
-call.type$ -- 15
-change.case$ -- 18
++ -- 171
+- -- 140
+* -- 927
+:= -- 1505
+add.period$ -- 58
+call.type$ -- 31
+change.case$ -- 34
 chr.to.int$ -- 0
-cite$ -- 17
-duplicate$ -- 153
-empty$ -- 535
-format.name$ -- 61
-if$ -- 1220
+cite$ -- 33
+duplicate$ -- 281
+empty$ -- 1119
+format.name$ -- 167
+if$ -- 2696
 int.to.chr$ -- 0
-int.to.str$ -- 15
-missing$ -- 9
-newline$ -- 67
-num.names$ -- 15
-pop$ -- 115
+int.to.str$ -- 31
+missing$ -- 25
+newline$ -- 131
+num.names$ -- 31
+pop$ -- 179
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 319
+skip$ -- 639
 stack$ -- 0
-substring$ -- 129
-swap$ -- 54
+substring$ -- 601
+swap$ -- 102
 text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
 warning$ -- 2
-while$ -- 27
-width$ -- 17
-write$ -- 154
+while$ -- 75
+width$ -- 33
+write$ -- 314
 (There were 2 warnings)

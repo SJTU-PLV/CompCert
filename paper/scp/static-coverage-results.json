@@ -1,0 +1,883 @@
+{
+  "benchmarks": [
+    {
+      "accepted_allocations": 0,
+      "benchmark": "aes",
+      "candidates": 4,
+      "dynamic": 4,
+      "dynamic_details": [
+        {
+          "allocation": "ckey",
+          "function": "do_test",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "temp",
+          "function": "do_test",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "ckey",
+          "function": "do_bench",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "temp",
+          "function": "do_bench",
+          "reason": "CallReceivesAllocation"
+        }
+      ],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {
+        "CallReceivesAllocation": 4
+      },
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "rijndaelKeySetupEnc",
+          "parameter": "cipherKey",
+          "range": "[0,32)",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "rijndaelDecrypt",
+          "parameter": "ct",
+          "range": "[0,16)",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "rijndaelEncrypt",
+          "parameter": "pt",
+          "range": "[0,16)",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate rijndaelKeySetupEnc::cipherKey strict=true range=[0,32) address-taken=false calls=3 compatible=false",
+        "[static-direct] readonly-candidate rijndaelDecrypt::ct strict=true range=[0,16) address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate rijndaelEncrypt::pt strict=true range=[0,16) address-taken=false calls=2 compatible=false",
+        "[static-direct] arrays=4 static=0 dynamic=4 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0",
+        "[static-direct] fallback CallReceivesAllocation=4",
+        "[static-direct] call-effect NoAccessToAllocation=2",
+        "[static-direct] call-effect MayWrite=3",
+        "[static-direct] call-effect MayEscape=5",
+        "[static-direct] call-effect UnknownEffect=10",
+        "[static-direct] Dynamic do_test::ckey reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=0 may-escape=3 unknown=5)",
+        "[static-direct] Dynamic do_test::temp reason=CallReceivesAllocation calls(no-access=1 read-only=0 may-write=2 may-escape=0 unknown=5)",
+        "[static-direct] Dynamic do_bench::ckey reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=0 may-escape=2 unknown=0)",
+        "[static-direct] Dynamic do_bench::temp reason=CallReceivesAllocation calls(no-access=1 read-only=0 may-write=1 may-escape=0 unknown=0)"
+      ]
+    },
+    {
+      "accepted_allocations": 2,
+      "benchmark": "almabench",
+      "candidates": 6,
+      "dynamic": 4,
+      "dynamic_details": [
+        {
+          "allocation": "position",
+          "function": "bench",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "pv",
+          "function": "test",
+          "reason": "UnsupportedElementType"
+        },
+        {
+          "allocation": "pv",
+          "function": "bench",
+          "reason": "UnsupportedElementType"
+        },
+        {
+          "allocation": "position",
+          "function": "test",
+          "reason": "CallReceivesAllocation"
+        }
+      ],
+      "insufficient_calls": 0,
+      "native_array_accesses": 6,
+      "native_array_details": [],
+      "native_functions": 1,
+      "native_slice_access_decisions": 2,
+      "native_slice_allocations": 2,
+      "native_slice_call_decisions": 2,
+      "primary_fallback_reasons": {
+        "CallReceivesAllocation": 2,
+        "UnsupportedElementType": 2
+      },
+      "readonly_candidates": [
+        {
+          "compatible": true,
+          "function": "planetpv",
+          "parameter": "epoch",
+          "range": "[0,2)",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate planetpv::epoch strict=true range=[0,2) address-taken=false calls=2 compatible=true",
+        "[static-direct] arrays=6 static=2 dynamic=4 accesses=6 native-functions=1 native-allocations=2",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=2 native-call=2",
+        "[static-direct] fallback UnsupportedElementType=2",
+        "[static-direct] fallback CallReceivesAllocation=2",
+        "[static-direct] call-effect NoAccessToAllocation=7",
+        "[static-direct] call-effect ReadOnlyAccess=4",
+        "[static-direct] call-effect MayWrite=4",
+        "[static-direct] Dynamic bench::position reason=CallReceivesAllocation calls(no-access=1 read-only=0 may-write=1 may-escape=0 unknown=0)",
+        "[static-direct] Dynamic test::pv reason=UnsupportedElementType calls(no-access=1 read-only=1 may-write=1 may-escape=0 unknown=0)",
+        "[static-direct] Dynamic bench::pv reason=UnsupportedElementType calls(no-access=0 read-only=1 may-write=1 may-escape=0 unknown=0)",
+        "[static-direct] NativeReadOnlySlice test::jd accesses=2 calls=1",
+        "[static-direct] Dynamic test::position reason=CallReceivesAllocation calls(no-access=2 read-only=0 may-write=1 may-escape=0 unknown=0)",
+        "[static-direct] NativeReadOnlySlice bench::jd accesses=4 calls=1"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "binarytrees",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "bisect",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "sturm",
+          "parameter": "c",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "sturm",
+          "parameter": "b",
+          "range": "unknown",
+          "strict": false
+        },
+        {
+          "compatible": false,
+          "function": "sturm",
+          "parameter": "beta",
+          "range": "unknown",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 2,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate sturm::c strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate sturm::b strict=false range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate sturm::beta strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=2 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "chomp",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "copy_data",
+          "parameter": "data",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "get_real_move",
+          "parameter": "data1",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "get_real_move",
+          "parameter": "data2",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "melt_data",
+          "parameter": "data2",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "valid_data",
+          "parameter": "data",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "show_data",
+          "parameter": "data",
+          "range": "unknown",
+          "strict": false
+        },
+        {
+          "compatible": false,
+          "function": "equal_data",
+          "parameter": "data1",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "equal_data",
+          "parameter": "data2",
+          "range": "unknown",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 7,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate copy_data::data strict=true range=unknown address-taken=false calls=4 compatible=false",
+        "[static-direct] readonly-candidate get_real_move::data1 strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate get_real_move::data2 strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate melt_data::data2 strict=true range=unknown address-taken=false calls=2 compatible=false",
+        "[static-direct] readonly-candidate valid_data::data strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate show_data::data strict=false range=unknown address-taken=false calls=2 compatible=false",
+        "[static-direct] readonly-candidate equal_data::data1 strict=true range=unknown address-taken=false calls=5 compatible=false",
+        "[static-direct] readonly-candidate equal_data::data2 strict=true range=unknown address-taken=false calls=5 compatible=false",
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=7 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "fannkuch",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "fft",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "fftsp",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "fftw",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "e01_8",
+          "parameter": "is",
+          "range": "unknown",
+          "strict": false
+        }
+      ],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate e01_8::is strict=false range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "fib",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "integr",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "knucleotide",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "lists",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "mandelbrot",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "nbody",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "nsieve",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "nsievebits",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "perlin",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "qsort",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "sha1",
+      "candidates": 4,
+      "dynamic": 4,
+      "dynamic_details": [
+        {
+          "allocation": "output",
+          "function": "do_test",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "output",
+          "function": "do_bench",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "data",
+          "function": "do_bench",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "data",
+          "function": "SHA1_transform",
+          "reason": "CallReceivesAllocation"
+        }
+      ],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {
+        "CallReceivesAllocation": 4
+      },
+      "readonly_candidates": [],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] arrays=4 static=0 dynamic=4 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0",
+        "[static-direct] fallback CallReceivesAllocation=4",
+        "[static-direct] call-effect NoAccessToAllocation=6",
+        "[static-direct] call-effect UnknownEffect=7",
+        "[static-direct] Dynamic do_test::output reason=CallReceivesAllocation calls(no-access=3 read-only=0 may-write=0 may-escape=0 unknown=3)",
+        "[static-direct] Dynamic do_bench::output reason=CallReceivesAllocation calls(no-access=2 read-only=0 may-write=0 may-escape=0 unknown=1)",
+        "[static-direct] Dynamic do_bench::data reason=CallReceivesAllocation calls(no-access=1 read-only=0 may-write=0 may-escape=0 unknown=2)",
+        "[static-direct] Dynamic SHA1_transform::data reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=0 may-escape=0 unknown=1)"
+      ]
+    },
+    {
+      "accepted_allocations": 1,
+      "benchmark": "sha3",
+      "candidates": 4,
+      "dynamic": 3,
+      "dynamic_details": [
+        {
+          "allocation": "md",
+          "function": "main",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "temp",
+          "function": "keccak",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "st",
+          "function": "keccak",
+          "reason": "CallReceivesAllocation"
+        }
+      ],
+      "insufficient_calls": 0,
+      "native_array_accesses": 83,
+      "native_array_details": [
+        {
+          "accesses": 83,
+          "allocation": "bc",
+          "function": "keccakf"
+        }
+      ],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {
+        "CallReceivesAllocation": 3
+      },
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "get64le",
+          "parameter": "p",
+          "range": "[0,8)",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate get64le::p strict=true range=[0,8) address-taken=false calls=2 compatible=false",
+        "[static-direct] arrays=4 static=1 dynamic=3 accesses=83 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0",
+        "[static-direct] fallback CallReceivesAllocation=3",
+        "[static-direct] call-effect NoAccessToAllocation=4",
+        "[static-direct] call-effect ReadOnlyAccess=1",
+        "[static-direct] call-effect MayWrite=3",
+        "[static-direct] call-effect UnknownEffect=15",
+        "[static-direct] Dynamic main::md reason=CallReceivesAllocation calls(no-access=1 read-only=0 may-write=0 may-escape=0 unknown=4)",
+        "[static-direct] StaticDirect keccakf::bc accesses=83 calls(no-access=0 read-only=0 may-write=0 may-escape=0 unknown=0)",
+        "[static-direct] Dynamic keccak::temp reason=CallReceivesAllocation calls(no-access=3 read-only=1 may-write=1 may-escape=0 unknown=4)",
+        "[static-direct] Dynamic keccak::st reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=2 may-escape=0 unknown=7)"
+      ]
+    },
+    {
+      "accepted_allocations": 2,
+      "benchmark": "siphash24",
+      "candidates": 5,
+      "dynamic": 3,
+      "dynamic_details": [
+        {
+          "allocation": "in",
+          "function": "test_vectors",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "out",
+          "function": "speed_test",
+          "reason": "CallReceivesAllocation"
+        },
+        {
+          "allocation": "out",
+          "function": "test_vectors",
+          "reason": "CallReceivesAllocation"
+        }
+      ],
+      "insufficient_calls": 0,
+      "native_array_accesses": 2,
+      "native_array_details": [],
+      "native_functions": 1,
+      "native_slice_access_decisions": 16,
+      "native_slice_allocations": 2,
+      "native_slice_call_decisions": 2,
+      "primary_fallback_reasons": {
+        "CallReceivesAllocation": 3
+      },
+      "readonly_candidates": [
+        {
+          "compatible": true,
+          "function": "crypto_auth",
+          "parameter": "k",
+          "range": "[0,16)",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 0,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate crypto_auth::k strict=true range=[0,16) address-taken=false calls=2 compatible=true",
+        "[static-direct] arrays=5 static=2 dynamic=3 accesses=2 native-functions=1 native-allocations=2",
+        "[static-direct] required-range unknown=0 insufficient-calls=0",
+        "[static-direct] decisions native-access=16 native-call=2",
+        "[static-direct] fallback CallReceivesAllocation=3",
+        "[static-direct] call-effect NoAccessToAllocation=2",
+        "[static-direct] call-effect ReadOnlyAccess=2",
+        "[static-direct] call-effect MayWrite=2",
+        "[static-direct] call-effect MayEscape=1",
+        "[static-direct] call-effect UnknownEffect=4",
+        "[static-direct] NativeReadOnlySlice speed_test::k accesses=1 calls=1",
+        "[static-direct] Dynamic test_vectors::in reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=0 may-escape=1 unknown=2)",
+        "[static-direct] NativeReadOnlySlice test_vectors::k accesses=1 calls=1",
+        "[static-direct] Dynamic speed_test::out reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=1 may-escape=0 unknown=0)",
+        "[static-direct] Dynamic test_vectors::out reason=CallReceivesAllocation calls(no-access=0 read-only=0 may-write=1 may-escape=0 unknown=2)"
+      ]
+    },
+    {
+      "accepted_allocations": 0,
+      "benchmark": "spectral",
+      "candidates": 0,
+      "dynamic": 0,
+      "dynamic_details": [],
+      "insufficient_calls": 0,
+      "native_array_accesses": 0,
+      "native_array_details": [],
+      "native_functions": 0,
+      "native_slice_access_decisions": 0,
+      "native_slice_allocations": 0,
+      "native_slice_call_decisions": 0,
+      "primary_fallback_reasons": {},
+      "readonly_candidates": [
+        {
+          "compatible": false,
+          "function": "eval_At_times_u",
+          "parameter": "u",
+          "range": "unknown",
+          "strict": true
+        },
+        {
+          "compatible": false,
+          "function": "eval_A_times_u",
+          "parameter": "u",
+          "range": "unknown",
+          "strict": true
+        }
+      ],
+      "required_range_unknown": 2,
+      "stderr_diagnostics": [
+        "[static-direct] readonly-candidate eval_At_times_u::u strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] readonly-candidate eval_A_times_u::u strict=true range=unknown address-taken=false calls=1 compatible=false",
+        "[static-direct] arrays=0 static=0 dynamic=0 accesses=0 native-functions=0 native-allocations=0",
+        "[static-direct] required-range unknown=2 insufficient-calls=0",
+        "[static-direct] decisions native-access=0 native-call=0"
+      ]
+    }
+  ],
+  "cohort": [
+    "aes",
+    "almabench",
+    "binarytrees",
+    "bisect",
+    "chomp",
+    "fannkuch",
+    "fft",
+    "fftsp",
+    "fftw",
+    "fib",
+    "integr",
+    "knucleotide",
+    "lists",
+    "mandelbrot",
+    "nbody",
+    "nsieve",
+    "nsievebits",
+    "perlin",
+    "qsort",
+    "sha1",
+    "sha3",
+    "siphash24",
+    "spectral"
+  ],
+  "excluded_known_failures": [
+    "vmach"
+  ],
+  "method": "existing ccomp -fstatic-direct diagnostics",
+  "reason_semantics": "one retained primary fallback reason per dynamic allocation",
+  "totals": {
+    "accepted_allocations": 5,
+    "candidates": 23,
+    "dynamic": 18,
+    "insufficient_calls": 0,
+    "native_array_accesses": 91,
+    "native_functions": 2,
+    "native_slice_access_decisions": 18,
+    "native_slice_allocations": 4,
+    "native_slice_call_decisions": 4,
+    "primary_fallback_reasons": {
+      "CallReceivesAllocation": 16,
+      "UnsupportedElementType": 2
+    },
+    "required_range_unknown": 11
+  }
+}

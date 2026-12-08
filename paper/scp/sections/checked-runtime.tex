@@ -16,7 +16,7 @@ C2Rust illustrates the former point in the design space \cite{C2Rust}; the
 slice-first Scylla translator illustrates a formally motivated, static-first
 point for an applicative subset of C \cite{Fromherz2024}.
 
-\tool uses a runtime-first representation for pointer operations that are not
+\tool{} uses a runtime-first representation for pointer operations that are not
 discharged statically.  The core Clight-to-Rustlight transformation is defined
 in Rocq, but the concrete implementation of pointer operations resides in
 \code{runtime/ptr.rs}.  Generated code calls a safe Rust API, while the runtime
@@ -53,7 +53,7 @@ stores.
 \input{tables/ptr-owners}
 
 Cloning a pointer does not copy the allocation.  It clones the relevant
-\code{Rc}s and preserves the offset and view length.  This is important for
+\code{Rc} instances and preserves the offset and view length.  This is important for
 aliasing but also introduces reference-count traffic in hot pointer loops.
 The runtime's \code{offset} method first performs checked signed addition and
 then constructs a new pointer with a cloned owner.  A one-past pointer may be

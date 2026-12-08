@@ -2,30 +2,28 @@
 \label{sec:conclusion}
 
 This work develops a hybrid path between rejecting difficult C pointers and
-emitting unchecked operations throughout generated Rust.  A Rocq-defined
-Clight-to-Rustlight translator uses a checked \Ptr Runtime as its compatibility
-baseline.  Static-first analysis replaces selected fixed arrays and read-only
-parameters only when allocation, provenance, escape, effect, and range evidence
-is available.  Scoped structure mutation and fused checked access then reduce
-cost within the Runtime representation without removing its dynamic checks.
+emitting unchecked operations throughout generated Rust.  Its main performance
+mechanism is fused checked access: immediately consumed derived pointers are
+eliminated while checked offset failure, RHS ordering, capture eligibility,
+and the final Runtime access remain explicit.  Scoped structure mutation
+removes selected whole-object updates.  Complementing these dynamic-path
+optimizations, Static-first conservatively selects native arrays and shared
+slices for five of 23 candidate allocations and otherwise preserves \Ptr{}.
 
-The formal result is intentionally local: an independent Coq model
-kernel-checks trace-and-result equality for the supported fused loads and
-primitive-copy stores.  Because the paths share an abstract final checker, the
-proof is primarily a consistency check on the modeled factoring and event
-order.  Audits and differential tests relate that model to the Rust
-implementation but do not close the end-to-end proof boundary.  On the
-evaluated inputs, the frozen cohort agrees on 23 of 24 tracked top-level sources.
+The formal result is intentionally local.  A capture-aware Coq semantics
+exhibits a counterexample without CaptureSilent and proves conditional
+trace-and-result refinement for the supported fused operations.  Audits and
+differential tests relate that model to the Rust implementation without
+closing the end-to-end proof boundary.  On the evaluated inputs, the frozen
+cohort agrees on 23 of 24 tracked top-level sources.
 Three complete exploratory ablations on their common 23-program cohort observe
 Combined+Fused at $8.881$--$9.020\times$ C time and 36.74--37.59\% lower
 geometric-mean execution time than the current Runtime-only Rust baseline.
 The conference paper's 1.70$\times$ result used a different, incompletely
 recoverable protocol and is not treated as a cross-version comparison.
 
-The next proof priorities are a soundness theorem for Static-first decisions,
-a mechanized correspondence between the fused model and the actual Runtime,
-and eventually a translation simulation.  On the implementation side, more
-general alias and region handling should be pursued only with explicit
-provenance and lifetime evidence.  These tasks, rather than an unsubstantiated
-claim of complete translation or Split-Tree support, define the path from the
-present reproducible prototype toward a verified C-to-Rust compiler.
+The remaining research boundary is clear: Static-first lacks a soundness
+theorem, the fused model is not yet connected by a mechanized correspondence
+to the Rust Runtime and OCaml printer, and no source-to-target simulation has
+been proved.  These are future proof obligations, not qualifications that
+erase the demonstrated checked optimization and reproducible empirical result.
