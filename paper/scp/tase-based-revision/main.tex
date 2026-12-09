@@ -54,13 +54,17 @@ foundation; the journal-specific extensions are identified in the
 Introduction.}
 
 \author[aff1]{Dongwen Yao}
-\author[aff1]{Jinhua Wu}
-\author[aff1]{Yuting Wang\corref{cor1}}
+\author[aff2]{Jinhua Wu}
+\author[aff2]{Yuting Wang\corref{cor1}}
 \cortext[cor1]{Corresponding author}
 \ead{yuting.wang@sjtu.edu.cn}
-\affiliation[aff1]{organization={John Hopcroft Center for Computer Science,
+\affiliation[aff1]{organization={School of Artificial Intelligence, 
+Shanghai Jiao Tong University},
+city={Shanghai}, postcode={200240}, country={China}}
+\affiliation[aff2]{organization={John Hopcroft Center for Computer Science,
 School of Computer Science, Shanghai Jiao Tong University},
 city={Shanghai}, postcode={200240}, country={China}}
+
 
 \begin{abstract}
 Translating C into Rust requires reconciling C's permissive pointer arithmetic,
@@ -72,12 +76,14 @@ linked with a small trusted Runtime. Its central \Ptr{} abstraction separates
 allocation identity, logical offset, and accessible range, allowing generated
 code to express C pointer operations through checked \code{load}, \code{store},
 \code{offset}, and \code{cast} operations while confining raw-pointer and FFI
-operations to the Runtime boundary. The journal extension adds conservative
-Static-first selection of native arrays and read-only slices, scoped structure
-updates, and fused checked pointer accesses with complete Runtime fallback. A
-capture-aware Coq model exhibits a counterexample to unrestricted closure-based
-fusion and proves conditional local refinement for the supported subset; it is
-not an end-to-end compiler theorem. Across 24 tracked benchmarks, 23 agree with
+operations to the Runtime boundary. Compared with the conference version, this
+journal article introduces several optimizations to reduce the overhead of the
+pointer Runtime. These optimizations use native Rust data structures when
+possible and simplify pointer and structure accesses in other cases, while
+retaining the original Runtime for unsupported cases. We also use Rocq to
+examine whether the optimized pointer operations preserve the behavior of the
+original translation, and establish a correctness result under explicitly
+stated conditions. Across 24 tracked benchmarks, 23 agree with
 the reference C execution and \code{vmach} remains a documented provenance
 failure. Three full-scale exploratory runs on the common 23-program cohort put
 the combined translation at 8.881--9.020 times C execution time and reduce

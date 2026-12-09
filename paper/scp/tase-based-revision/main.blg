@@ -8,47 +8,55 @@ Database file #3: tase-additional-references.bib
 Warning--entry type for "Microsoft2019" isn't style-file defined
 --line 5 of file tase-additional-references.bib
 Warning--entry type for "NSA2022" isn't style-file defined
---line 12 of file tase-additional-references.bib
+--line 13 of file tase-additional-references.bib
+Warning--entry type for "VanderStoep2021" isn't style-file defined
+--line 20 of file tase-additional-references.bib
+Warning--entry type for "rocq" isn't style-file defined
+--line 28 of file tase-additional-references.bib
+Warning--empty year in VanderStoep2021
+Warning--empty year in rocq
 Warning--empty pages in Li2024
+Warning--empty pages in shiraishi2024smartc2rust
+Warning--empty pages in wang2025evoc2rust
 You've used 45 entries,
             2952 wiz_defined-function locations,
-            951 strings with 14794 characters,
-and the built_in function-call counts, 14922 in all, are:
-= -- 1407
-> -- 657
-< -- 4
-+ -- 249
-- -- 204
-* -- 1235
-:= -- 2095
+            955 strings with 15201 characters,
+and the built_in function-call counts, 15190 in all, are:
+= -- 1418
+> -- 660
+< -- 5
++ -- 250
+- -- 205
+* -- 1252
+:= -- 2099
 add.period$ -- 83
 call.type$ -- 45
-change.case$ -- 47
+change.case$ -- 50
 chr.to.int$ -- 0
-cite$ -- 46
-duplicate$ -- 410
-empty$ -- 1564
-format.name$ -- 242
-if$ -- 3756
+cite$ -- 50
+duplicate$ -- 425
+empty$ -- 1613
+format.name$ -- 243
+if$ -- 3830
 int.to.chr$ -- 0
 int.to.str$ -- 45
-missing$ -- 26
-newline$ -- 196
+missing$ -- 28
+newline$ -- 193
 num.names$ -- 45
-pop$ -- 312
+pop$ -- 313
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 875
+skip$ -- 915
 stack$ -- 0
-substring$ -- 625
-swap$ -- 159
-text.length$ -- 4
+substring$ -- 661
+swap$ -- 160
+text.length$ -- 5
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
-warning$ -- 1
-while$ -- 92
+warning$ -- 5
+while$ -- 95
 width$ -- 47
-write$ -- 450
-(There were 3 warnings)
+write$ -- 449
+(There were 9 warnings)

@@ -26,24 +26,13 @@ write path must not mutate genuinely read-only storage.  Pointer--integer
 round trips do not recover allocation provenance.
 
 \paragraph{Optimization proof boundary}
-Static-first selection has tests and explicit evidence records but no
-machine-checked soundness theorem.  The printer's structured matching is not
-proved to implement the analysis judgment.  The fused Coq theorem is internal
-to an abstract state machine: Runtime correspondence relies on audited
-preconditions for owner state, keepalive behavior, and observationally silent
-closure construction/capture.  A separate capture-aware model now exposes
-capture before offset checking, retains abstract Drop/Panic observations, and
-proves refinement under a logically used \code{CaptureSilent} premise.  It
-also produces a counterexample without that premise.  This does not formalize
-Rust closure inference or unwinding, and the OCaml printer is not proved to
-establish capture silence.  The original access model still shares the same
-final checker and its core equalities reduce mostly by computation.  Scoped
-structure mutation has a code and
-test argument but no refinement theorem.
-The added AST checker narrows this gap but does not close it: the OCaml and Coq
-implementations are not proved equivalent, and the mapping from accepted
-borrow-only Rustlight syntax to Rust closure capture remains an explicit
-language-semantics obligation.
+The machine-checked result in \cref{sec:refinement} is a local refinement of an
+abstract fused-access model, conditional on capture silence and the stated
+Runtime correspondence assumptions. It does not prove the OCaml eligibility
+checker equivalent to the Rocq judgment, formalize Rust closure elaboration or
+unwinding, or verify the Runtime implementation. Static-first selection and
+scoped structure mutation have analysis records and regression tests but no
+machine-checked soundness or refinement theorem.
 
 \paragraph{Supported programs}
 The translator covers a useful Clight subset but rejects unsupported lvalues

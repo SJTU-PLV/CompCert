@@ -1,0 +1,829 @@
+\section{Introduction}
+\label{sec:intro}
+
+The systems programming landscape is currently witnessing a paradigm shift from C to Rust. For decades, C has been the lingua franca of operating systems and embedded software due to its performance and low-level control. However, this power comes at a steep cost: memory safety vulnerabilities. Industry reports highlight that approximately 70\% of all security vulnerabilities in major software projects—including Microsoft Windows \cite{Microsoft2019} and Google Chrome—are derived from memory safety issues such as buffer overflows and use-after-free errors. Consequently, major organizations like the NSA \cite{NSA2022} and the Linux kernel community are actively pushing for the adoption of memory-safe languages.
+
+Rust has emerged as the most viable successor to C. Its unique ownership and borrowing model enforces memory safety at compile-time without the runtime overhead of garbage collection \cite{Jung2017}. While writing new components in Rust is becoming standard practice \cite{VanderStoep2021}, the vast ecosystem of legacy C code presents a formidable barrier. Manually rewriting millions of lines of mission-critical C code is not only prohibitively expensive but also risky, as human translation is prone to introducing new logic errors or subtle semantic deviations.
+
+\subsection{Challenge for C-to-Rust Translation: the Semantic Gap}
+Automated source-to-source translation offers a promising solution. However, it faces a fundamental challenge: the mismatch between C's permissive memory model and Rust's strict safety guarantees.
+%
+On one hand, in C semantics, pointers are unchecked iterators. They can be
+freely cast between different types, offset by arbitrary integer expressions,
+and mutably aliased (i.e., different pointers \texttt{*p} and \texttt{*q} can
+mutate the same memory).
+%
+On the other hand, in Rust Semantics, safe Rust enforces the ``aliasing XOR mutability'' discipline. At any given point, data can have either multiple immutable references (\texttt{\&T}) or exactly one mutable reference (\texttt{\&mut T}), but not both.
+%
+Bridging this gap requires not just syntactic translation, but a semantic reconstruction of the program's memory behavior.
+
+\subsection{Limitations of the State-of-the-Art}
+%
+Existing translation approaches make different trade-offs among source
+coverage, idiomatic Rust output, static guarantees, and engineering cost. We
+group the approaches relevant to this work as follows.
+%
+\begin{enumerate}
+    \item \textbf{Syntactic Transpilers:} Tools like C2Rust~\cite{C2Rust}
+    prioritize broad translation coverage and behavior preservation by mapping
+    many C pointers to Rust raw pointers (\texttt{*mut T}) inside
+    \texttt{unsafe} code. This is useful for migration, but it leaves a
+    substantial unsafe surface that later refactoring must reduce. Recent work
+    augments such baselines with neuro-symbolic refinement
+    \cite{nitin2025c2saferrust}; an unsafe fallback nevertheless remains part
+    of the translated system.
+    \item \textbf{Analysis-based and Formalized Translators:} Recent work uses
+    static analysis and formal models to generate safer Rust representations
+    for supported C subsets~\cite{Emre2021,Fromherz2024}. The stronger
+    representation guarantees require restrictions or conservative rejection
+    when aliasing, effects, or pointer ranges cannot be established. This is a
+    deliberate precision--coverage trade-off rather than a general inability
+    to generate safe Rust.
+      %% Furthermore, they often lack integration with industrial-strength verified compilers.
+    \item \textbf{LLM-Assisted Translators:} Systems such as SACTOR
+    \cite{zhou2025sactor}, SafeTrans \cite{farrukh2025safetrans}, and LAC2R
+    \cite{sim2025lac2r} combine model generation with static-analysis or
+    compilation feedback. Project-level approaches add skeletons, dependency
+    recovery, knowledge graphs, rule constraints, and symbolic testing
+    \cite{wang2025evoc2rust,yuan2025projectlevel,cai2025rustmap,
+    luo2025irene,bai2025rustassure,shiraishi2024smartc2rust}. These techniques
+    can produce more idiomatic translations and broader project-level support.
+    Their evidence is commonly based on compilation, tests, and iterative
+    validation; such evidence is valuable but answers a different question
+    from a machine-checked semantic-preservation theorem.
+\end{enumerate}
+
+\subsection{Our Approach and Contributions}
+%
+We propose \textbf{Clight2Rust}, a lightweight C-to-Rust translation framework
+built on CompCert's precisely defined Clight intermediate language~\cite{Leroy2009}.
+The core translation is defined in Rocq, but the present system does not have an
+end-to-end semantic-preservation theorem.  Its central engineering device is a
+checked \texttt{Ptr<T>} Runtime representation that retains allocation identity,
+logical offset, and accessible range while supporting C-style aliasing and
+pointer arithmetic.
+
+We implement the approach within CompCert: \emph{Clight}---a deterministic
+subset of C with formal semantics in CompCert---serves as the source
+intermediate language, and the core translation pass is defined in the Rocq
+theorem prover~\cite{rocq}. Our specific contributions are:
+\begin{itemize}
+    \item \textbf{A Checked Pointer Abstraction:} We design the \texttt{Ptr<T>}
+    model to express C-style aliasing and pointer arithmetic through checked
+    \texttt{load}, \texttt{store}, \texttt{offset}, and \texttt{cast} operations.
+    Raw-pointer and FFI operations are confined to the trusted Runtime boundary.
+    \item \textbf{A Rocq-defined Translation:} We define the bottom-up
+    Clight-to-Rustlight translation in \texttt{Clight2Rustlight.v}, then print
+    Rustlight through an OCaml backend and link the result with the Runtime.
+    \item \textbf{Implementation and Evaluation:} We implement the translation
+    within CompCert and evaluate the generated Rust programs against their C
+    counterparts. The journal version revisits this evaluation with a clearly
+    defined set of 24 tracked benchmarks: all translate and compile, 23 agree
+    with the reference C execution, and \texttt{vmach} remains a documented
+    pointer--integer provenance failure.
+\end{itemize}
+
+Compared with the TASE 2026 conference paper~\cite{Yao2026Clight2Rust}, this
+journal article adds three conservative performance mechanisms without
+replacing the Runtime fallback: native arrays and read-only slices for proved
+simple allocations, scoped mutation for selected structure fields, and fused
+checked accesses that avoid short-lived derived \texttt{Ptr<T>} values.  It
+also adds a capture-aware Rocq model of the fused store, a six-configuration
+ablation, static coverage and profiling evidence, and two independent
+full-scale replications.  These additions are local optimizations and a local
+conditional refinement result, not a proof of the complete compiler.
+
+The remainder first presents the conference system---its languages, pointer
+motivation, translation, and Runtime---and then introduces the journal
+optimizations, their local refinement boundary, and the updated evaluation.
+%
+%% We also provide a detailed reflections on the design choices, security implications, extensibility, and limitations in Appendix \ref{appendix:discussion}.
+
+
+\section{Background and Related Work}
+\label{sec:background}
+
+%% Our work aims to bridge the semantic gap between the relaxed memory model of C—specifically the Clight subset used by CompCert—and the strict ownership discipline of Safe Rust. 
+
+\subsection{CompCert and Clight}
+CompCert \cite{Leroy2009} is a formally verified compiler that provides a machine-checked proof of semantic preservation from C to Assembly. To facilitate verification, CompCert defines several intermediate representations. Of particular relevance to this work is \emph{Clight}, a deterministic subset of C. Clight simplifies C syntax by separating expressions from statements and making side effects explicit, while retaining the pointer, control-flow, aggregate, and dynamic-allocation constructs needed by the supported source subset considered here.
+
+In CompCert, a pointer is represented as a pair $(b, \delta)$, where $b$ is a block identifier and $\delta$ is an integer offset within that block. This explicitly handles pointer provenance, distinguishing different memory regions even if they are adjacent in physical memory. However, Clight permits unrestricted aliasing and arbitrary pointer arithmetic. These features directly conflict with Rust's strict borrowing rules. By targeting Clight rather than raw C Abstract Syntax Trees (ASTs), our translation exploits a precise, unambiguous semantic structure.%% , avoiding the parsing ambiguities inherent in standard C.
+
+\subsection{Rustlight}
+To formally define the translation in Rocq, and to bridge the gap between Clight's memory model and Rust's strict safety guarantees, we make use of \emph{Rustlight} \cite{Wu2025}. Rustlight is a formalized intermediate representation for safe Rust that models the core tenets of the Rust type system, including ownership, borrowing, and lifetimes, similar to prior formalizations like RustBelt \cite{Jung2017} and Oxide \cite{Weiss2019}. In our pipeline, Rustlight serves as the target of the translation before being printed into Rust, allowing us to ground our translation rules in a rigorous framework which may enable its formal verification in the future.
+
+\subsection{Comparison of Syntax}
+\label{sec:syntax_comparison}
+
+\begin{lstlisting}[language=Coq, caption={Clight Expressions}, frame=tlrb, label={lst:clight}, basicstyle=\ttfamily\footnotesize, float=!htbp]
+Inductive expr : Type :=
+    | Econst_int: int -> type -> expr
+    | Econst_float: float -> type -> expr
+    | Econst_single: float32 -> type -> expr
+    | Econst_long: int64 -> type -> expr
+    | Evar: ident -> type -> expr
+    | Etempvar: ident -> type -> expr
+    | Ederef: expr -> type -> expr
+    | Eaddrof: expr -> type -> expr
+    | Eunop: unary_op -> expr -> type -> expr
+    | Ebinop: bin_op -> expr -> expr -> type -> expr
+    | Ecast: expr -> type -> expr
+    | Efield: expr -> ident -> type -> expr
+    | Esizeof: type -> type -> expr
+    | Ealignof: type -> type -> expr
+.
+\end{lstlisting}
+\begin{lstlisting}[language=Coq, caption={Rustlight Expressions}, frame=tlrb, label={lst:rustlight}, basicstyle=\ttfamily\footnotesize, float=!htbp]
+Inductive pexpr : Type :=
+    | Econst_int: int -> type -> pexpr
+    | Econst_float: float -> type -> pexpr
+    | Econst_single: float32 -> type -> pexpr
+    | Econst_long: int64 -> type -> pexpr
+    | Eplace: place -> type -> pexpr
+    | Eref: origin -> mutkind -> place -> type -> pexpr
+    | Ebinop: bin_op -> pexpr -> pexpr -> type -> pexpr
+    | Ederef: pexpr -> type -> pexpr
+with place : Type :=
+    | Plocal : ident -> type -> place
+    | Pfield : place -> ident -> type -> place
+    | Pderef : place -> type -> place
+    | Pdowncast: place -> ident -> type -> place
+    | Pparenthesize: ident -> type -> pexpr -> place
+    | ParrayIndex : place -> ident -> type -> place.
+\end{lstlisting}
+
+To understand the correspondence in translation, we compare the
+abstract syntax of expressions in Clight (Listing~\ref{lst:clight})
+and Rustlight (Listing~\ref{lst:rustlight}). A key difference is that
+Clight allows arbitrary pointer arithmetic by taking addresses (by
+\texttt{Eaddrof}) and offsetting pointers (by applying \texttt{Ebinop}
+to a pointer and an integer), while Rustlight only allows pointer
+arithmetic expressed as \texttt{place}s which are
+essentially l-values represented as accessing paths.
+%
+That is, Rustlight explicitly models ownership-related constructs for
+enforcing borrow checking.
+
+
+%% \vspace{1em}
+%% \noindent As shown above, the Clight \texttt{Efield} and \texttt{Evar} constructs are unified into the \texttt{Eplace} and \texttt{place} definitions in Rustlight, reflecting Rust's requirement for explicit path tracking for borrow checking[cite: 43, 44].
+
+\subsection{Related Work}
+
+%% The domain of C-to-Rust translation has expanded significantly in recent years. We categorize existing approaches into syntactic transpilation, refactoring-based lifting, and formal semantic translation.
+We elaborate on the related work and compare them with our approach.
+Research on C-to-Rust translation started with \emph{Syntactic Transpilation to Unsafe Rust.}
+%
+Early tools like Corrode~\cite{Corrode} and Citrus~\cite{Citrus} attempt to map C constructs to Rust, but development has largely stalled. The current industrial standard is C2Rust~\cite{C2Rust}, which parses C ASTs (via Clang) and emits functionally equivalent Rust code. C2Rust prioritizes compilability and behavior preservation but almost exclusively generates unsafe Rust. It preserves raw pointers (\texttt{*mut T}) and manual memory management (\texttt{malloc} and \texttt{free}). While robust for migrating build systems, the resulting code retains memory safety vulnerabilities of the original C program.
+
+Subsequent research focuses on \emph{Post-Translation Refactoring and Lifting.}
+%
+Recognizing that C2Rust produces unidiomatic and unsafe code, several works focus on automated refactoring to lift this output into safe Rust. Emre et al. conducted a comprehensive study on the sources of unsafety in C2Rust-generated code and proposed techniques to rewrite specific patterns of raw pointers into safe references~\cite{Emre2021}. Similarly, Laertes~\cite{Emre2021} and CRustS~\cite{Ling2022} apply static analysis to promote raw pointers to references. However, these approaches are fundamentally ``cleanup'' operations; they struggle to reconstruct high-level safe abstractions when the underlying C pointer arithmetic is complex or when the initial transpilation has already erased semantic intents.
+
+The most recent and promising approaches adopt translation based on formal methods.
+The methodology most aligned with our goals involves formally modeling the translation from C semantics to safe Rust constructs. Fromherz and Protzenko recently proposed a type-directed translation from a subset of C to Safe Rust, formalized in Rocq~\cite{Fromherz2024}. A key contribution of their work is the \emph{Split Trees} (or ``cell set'') analysis. This technique allows the compiler to statically track disjoint slices of memory arrays, enabling the generation of Rust code that uses \texttt{split\_at\_mut} to dynamically partition slices. This effectively maps C's pointer arithmetic to Rust's safe slice operations.
+
+\emph{Our Distinction:} our production translation is Runtime-first.  It uses
+the generalized \texttt{Ptr<T>} abstraction and dynamic checks to retain a
+fallback for pointer patterns that cannot be represented by native Rust
+borrows.  A legacy Split Tree prototype exists in the repository but is not
+connected to the production translation.  The journal extension instead adds
+a much narrower, conservative static-first selection for fixed arrays and
+read-only slices; general mutable Split Trees remain future work.
+
+\subsection{Verification and Memory Analysis}
+
+The journal extension also has to be positioned against work that appeared
+after the conference study.  Recent research on compositional certified
+compilers, verified instruction selection, and translation validation provides
+stronger whole-pipeline or pass-local guarantees than the local refinement
+established in this article~\cite{Zhang2025CompCertOC,
+Ebresafe2025CertifiedCompilers,Berger2025AArch64Validation,
+McLoughlin2025InstructionSelection}.  These results emphasize the boundary of
+our claim: CompCert's theorem does not extend automatically through the
+Clight-to-Rustlight translation, OCaml printer, and handwritten Runtime.
+
+For Rust itself, Tree Borrows sharpens the operational account of aliasing in
+unsafe code~\cite{Villani2025TreeBorrows}.  Thrust, hybrid Rust verification,
+linearity-derived borrowing, place capability graphs, and AutoVerus explore
+complementary refinement, ownership, and proof-automation techniques
+~\cite{Ogawa2025Thrust,Ayoun2025HybridRust,Wagner2025Linearity,
+Grannan2025PlaceCapabilities,Yang2025AutoVerus}.  GhostCell demonstrates how
+branded permissions can separate sharing from mutation~\cite{Yanovski2021}.
+Unlike these works, we do not prove the unsafe implementation of \texttt{Ptr<T>}
+sound in a semantic model of Rust; its checks remain part of the trusted
+execution boundary.
+
+Analysis-driven C-to-Rust systems recover safer representations through
+ownership and pointer transformations~\cite{Zhang2023}; empirical studies
+document both the remaining human effort and the limits imposed by
+alias-analysis imprecision~\cite{Li2024,Emre2023}.  Program skeletons address
+automated program translation through a different decomposition of source
+structure and synthesized fragments~\cite{Wang2025ProgramSkeletons}.  Our
+Static-first extension is intentionally narrower: it selects only
+allocation-qualified native arrays and shared slices for which its local
+conditions succeed.
+
+Those conditions are related to broader work on region ownership,
+invalidation effects, open-program memory safety, object-sensitive pointer
+analysis, and semantics for dynamic memory and undefined behavior
+~\cite{Stoldt2025RegionOwnership,Gao2025Invalidation,Takhar2025OpenMemory,
+Zhang2025PointerAnalysis,Richards2025SymbolicMRD}.  Clight2Rust currently
+implements only a constant-offset, allocation-qualified subset of such
+reasoning.  Difficult provenance, escape, cast, and alias cases remain on the
+checked Runtime path rather than being treated as statically proved.
+
+\section{Key Ideas}
+\label{sec:algorithm}
+
+The fundamental challenge for translating C to safe Rust lies in bridging the semantics of C pointers and Rust's strict ownership disciplines.
+%
+In CompCert, a pointer consists of a memory block identifier $b$ and an offset
+$\delta$. The block identifies the allocation, while the offset determines a
+position relative to that allocation. Rust separates ownership (e.g.,
+\texttt{Box}), borrowing (\texttt{\&}) of places, and slicing
+(\texttt{\&[T]}). A naive translation that maps C pointers directly to Rust's
+standard constructs (e.g., \texttt{Box<[T]>} or \texttt{\&mut [T]}) fails
+because it cannot simultaneously satisfy three C behaviors: unrestricted
+aliasing, pointer arithmetic independent of allocation bounds, and dynamic
+lifetimes.
+Our key idea is to bridge the semantic gap between C and Rust by establishing a mapping from C pointers to a pointer structure in Rust based on reference counting and interior mutability called \texttt{Ptr<T>}, as illustrated in Fig. \ref{fig:memory_mapping}. This design ensures that the abstract pointer provenance ($b$) and logical offset ($\delta$) are explicitly tracked and guarded by Rust's runtime safety mechanisms.
+%
+
+Below, we first discuss the design of \texttt{Ptr<T>}, then present our hybrid technique for translation of C into safe Rust, and finally discuss the critical cases of our translation process.
+%% The fundamental challenge in translating C to Safe Rust lies in the "impedance mismatch" between C's permissive pointer model and Rust's strict ownership discipline. C pointers serve dual purposes: they act as \textit{owning handles} (managing memory life-cycle) and \textit{iterators} (traversing memory via arithmetic). Rust separates these concerns into ownership (\texttt{Box}), borrowing (\texttt{\&}), and slicing (\texttt{\&[T]}). To bridge the semantic gap between C and Rust, we first establish a mapping from Clight's block-offset memory model to our \texttt{Ptr<T>} abstraction, as illustrated in Fig. \ref{fig:memory_mapping}. This design ensures that the abstract pointer provenance ($b$) and logical offset ($\delta$) are explicitly tracked and guarded by Rust's runtime safety mechanisms.
+
+%% A naive translation that maps C pointers directly to Rust's standard constructs (e.g., \texttt{Box<[T]>} or \texttt{\&mut [T]}) fails because it cannot simultaneously satisfy three C behaviors: unrestricted aliasing, pointer arithmetic independent of allocation bounds, and dynamic lifetimes.
+
+%% To resolve this, we propose a runtime-assisted translation strategy centered on a unified pointer abstraction, \texttt{Ptr<T>}. This section details the data structure definition, its operational semantics, and provides a comparative analysis to demonstrate the correctness of our design.
+
+\vspace{-0.5cm}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 2.8cm, % 缩小纵向和横向间距，使图形更紧凑
+    % 样式定义
+    box/.style={rectangle, draw=blue!50!black, fill=blue!5, text width=3.2cm, text centered, rounded corners=3pt, minimum height=0.8cm, line width=0.6pt},
+    struct/.style={rectangle, draw=green!50!black, fill=green!5, text width=4cm, minimum height=2cm, rounded corners=3pt, line width=0.5pt}, % 高度从3.5缩至2.4
+    field/.style={rectangle, draw=gray!50, fill=white, text width=3.8cm, font=\ttfamily\scriptsize, minimum height=0.5cm}, % 减小字段高度
+    arrow/.style={-stealth, thick, color=black!60, line width=0.8pt}
+]
+
+    % --- 左侧：C Pointer ---
+    \node [box] (c_ptr) {C Pointer: $(b, \delta)$};
+    \node [below=0.1cm of c_ptr, align=center, font=\scriptsize\color{gray}] {
+        Block ID: $b$ \\ 
+        Offset: $\delta$
+    };
+
+    % --- 右侧：Ptr Structure ---
+    \node [struct, right=of c_ptr] (ptr_struct) {};
+    \node [above=0.1cm of ptr_struct, font=\bfseries\small] {\texttt{Ptr<T>} Structure};
+
+    % 将中间的 offset 放在正中心，确保与左侧节点完美水平对齐
+    \node [field] (f_offset) at (ptr_struct.center) {offset: isize};
+    \node [field, above=0.15cm of f_offset] (f_owner) {owner: Rc<RefCell<...{>}{>}};
+    \node [field, below=0.15cm of f_offset] (f_len) {len: Option<usize>};
+
+    % --- 映射箭头：带圆角的折线，文字交错分布避免重叠 ---
+    % 到 owner 的上折线 (先向右走 1.0cm，再向上拐弯)
+    \draw [arrow, rounded corners=4pt] (c_ptr.east) -- ++(0.3, 0) |- (f_owner.west) 
+        node[pos=0.75, above=0.02cm, font=\tiny] {Provenance ($b$)};
+    
+    % 到 offset 的直线 (文字在正中央)
+    \draw [arrow] (c_ptr.east) -- (f_offset.west) 
+        node[pos=0.6, above=0.02cm, font=\tiny] {Logical Position ($\delta$)};
+        
+    % 到 len 的下折线 (文字贴在下方折线上)
+    \draw [arrow, rounded corners=4pt] (c_ptr.east) -- ++(0.3, 0) |- (f_len.west)
+        node[pos=0.75, above=0.02cm, font=\tiny] {Allocation Bounds};
+
+\end{tikzpicture}
+%% \vspace{0.5em}
+\caption{Mapping from C pointers to the unified \texttt{Ptr<T>} abstraction}
+\label{fig:memory_mapping}
+\vspace{-0.5cm} % 增加下方间距，防止与正文或 Algorithm 挨得太近
+\end{figure}
+
+
+%% \subsection{Motivation: Comparative Analysis with Naive Translation}
+%% \label{sec:motivation}
+
+% 插入文字引导
+%% To bridge the semantic gap between C and Rust, we first establish a mapping from Clight's block-offset memory model to our \texttt{Ptr<T>} abstraction, as illustrated in Fig. \ref{fig:memory_mapping}. This design ensures that the abstract pointer provenance ($b$) and logical offset ($\delta$) are explicitly tracked and guarded by Rust's runtime safety mechanisms.
+
+% 随后开始 Scenario 分析...
+% In the following, we identify three critical scenarios...
+
+
+\subsection{A Unified Pointer Abstraction}
+
+%% \noindent
+%% \begin{minipage}[t]{\textwidth}
+%% \begin{lstlisting}[language=Rust, caption={Definition of Unified Pointers}, frame=tlrb]
+%% Inductive expr : Type :=
+%%     | Econst_int: int -> type -> expr
+%%     | Econst_float: float -> type -> expr
+%%     | Econst_single: float32 -> type -> expr
+%%     | Econst_long: int64 -> type -> expr
+%%     | Evar: ident -> type -> expr
+%%     | Etempvar: ident -> type -> expr
+%%     | Ederef: expr -> type -> expr
+%%     | Eaddrof: expr -> type -> expr
+%%     | Eunop: unary_op -> expr -> type -> expr
+%%     | Ebinop: bin_op -> expr -> expr -> type -> expr
+%%     | Ecast: expr -> type -> expr
+%%     | Efield: expr -> ident -> type -> expr
+%%     | Esizeof: type -> type -> expr
+%%     | Ealignof: type -> type -> expr
+%% .
+%% \end{lstlisting}
+%% \label{lst:clight}
+%% \end{minipage}
+
+We present \texttt{Ptr<T>}---the polymorphic Rust structure for representing a pointer to an l-value of type \texttt{T}. Its key feature is that it decouples the \textit{view} of memory from the \textit{ownership} of memory. With this, it enables a direct and safe translation of C pointers to Rust by encoding ownership, offset, and bounds information. Formally, this structure is composed of three fields:
+%
+\begin{itemize}
+\item \textbf{\texttt{owner}: \texttt{PtrOwner<T>}}. This field encodes the backing storage of the pointer: either \texttt{Heap(Rc<RefCell<Box<[T]{>}{>}{>})} for heap-allocated arrays, \texttt{Borrowed\{\linebreak[0]base, len, borrow\_flag\}} for borrowed views (e.g., stack arrays, read-only globals, or FFI-provided buffers), or \texttt{Null}.
+
+\item \textbf{\texttt{offset}: \texttt{isize}}. It encodes the offset to a pointer, indicating that the pointer value is \texttt{p + offset} where \texttt{p} is the base address of the owned memory.
+  
+\item \textbf{\texttt{len}: \texttt{Option<usize>}}. This records the accessible
+element extent when it is known.  It is initialized by Runtime constructors and
+is not maintained by a production Split Tree analysis.
+
+\end{itemize}
+
+%% \begin{algorithm}[!ht]
+%% \caption{Definition of the \texttt{Ptr<T>} Abstraction}
+%% \label{alg:ptr_def}
+%% \footnotesize
+%% \begin{algorithmic}[1]
+%% \Statex \textbf{Struct} \texttt{Ptr<T>}:
+%% \State \textbf{field} \texttt{owner}: \texttt{PtrOwner<T>}
+%% \Statex \hspace*{1.5em} $\triangleright$ \textit{Encodes ownership: Option (NULL), Rc (aliasing), RefCell (mutability)}
+%% \State \textbf{field} \texttt{offset}: \texttt{isize}
+%% \Statex \hspace*{1.5em} $\triangleright$ \textit{Logical cursor position ($p + i$), decoupled from physical address}
+%% \State \textbf{field} \texttt{len}: \texttt{Option<usize>}
+%% \Statex \hspace*{1.5em} $\triangleright$ \textit{Dynamic bounds derived from Split Tree analysis}
+%% \end{algorithmic}
+%% % 底部说明
+%% % \vspace{0.5em}
+%% % \noindent\textit{\footnotesize This structure enables safe translation of C pointers to Rust by encoding ownership, offset, and bounds information.}
+%% \end{algorithm}
+
+%% \subsubsection{Operational Semantics.}
+By definition, \texttt{Ptr<T>} encapsulates the supported C pointer operations
+behind Rust methods. The methods below retain owner and offset information and
+perform selected dynamic checks; they are not a complete executable semantics
+for every C pointer behavior:
+
+\begin{itemize}
+    \item \textbf{Memory Allocation (\texttt{alloc} and \texttt{null}).}
+    \texttt{Ptr::alloc(i)} creates an initialized, heap-backed allocation of
+    \texttt{i} elements and returns a \texttt{Ptr<T>} owner. It provides the
+    allocation operation used by the supported translation patterns; it is not
+    claimed to reproduce every byte-level or uninitialized-memory behavior of
+    C \texttt{malloc}. Also, \texttt{Ptr::null()} creates a null pointer value.
+
+    \item \textbf{Aliasing via clone (\texttt{clone}).} \texttt{clone()} returns an aliasing \texttt{Ptr<T>} by cloning the owner. Heap allocations use \texttt{Rc} for liveness, while \texttt{RefCell} and a shared borrow flag reject conflicting dynamic borrows on the modeled access paths.
+    \item \textbf{Pointer Arithmetic (\texttt{offset}).} 
+    In C, $p + i$ produces a new pointer without affecting the original. The
+    \texttt{offset} method returns a new \texttt{Ptr} with the same owner and a
+    checked signed offset sum. Forming this derived value performs no memory
+    access, but successful offset construction alone does not prove that a
+    later dereference is in bounds or otherwise valid; those checks occur at
+    access time.
+    
+    \item \textbf{Memory Access (\texttt{load} and \texttt{store}):} 
+    Dereferencing is where safety is enforced. A read (\texttt{load(i)}) or
+    write (\texttt{store(i, v)}) resolves the logical index, dispatches on the
+    owner class, and applies the checks appropriate to that representation:
+    \begin{enumerate}
+        \item \textbf{Null Check:} The \texttt{Null} owner rejects a load or
+        store by panicking before a memory access. This is a Runtime rejection,
+        not a claim that the corresponding undefined C execution has acquired
+        equivalent defined semantics.
+        \item \textbf{Range and Layout Checks:} It verifies the element range;
+        erased cross-type views additionally validate their byte range. Cast
+        construction carries the required alignment obligation.
+        \item \textbf{Borrow Check:} Heap-backed owners use \texttt{RefCell}
+        together with a shared borrow flag; borrowed and erased owners use the
+        shared flag around raw storage. The exact order of range and borrow
+        checks is owner-specific and is preserved by the fused access API.
+        \item \textbf{Access:} Finally, read or write happens on the underlying data. This step uses a small amount of \texttt{unsafe} internally in the runtime to dereference raw pointers, but it is only reachable after the checks above.
+    \end{enumerate}
+\end{itemize}
+
+%% To resolve this, we propose a runtime-assisted translation strategy centered on a unified pointer abstraction, \texttt{Ptr<T>}. This section details the data structure definition, its operational semantics, and provides a comparative analysis to demonstrate the correctness of our design.
+
+As we can see, the \texttt{Ptr<T>} abstraction acts as a dynamic layer for
+checked C-style pointer operations.  Reference counting retains heap
+allocations, while owner-specific borrow flags and bounds checks reject several
+invalid accesses.  This design reduces the need to reject complex pointer
+patterns, but it does not by itself prove semantic equivalence or memory safety
+for the whole generated program; raw-pointer, cast, lifetime, and FFI
+obligations remain in the trusted Runtime boundary.
+
+\subsection{Why a Runtime Fallback Is Needed}
+
+The following example, retained from the conference motivation, contrasts a
+statically splittable access with a dynamic offset.  It explains why the
+production translator needs a checked Runtime fallback.  It does not claim
+that the legacy Split Tree prototype is connected to the current pipeline.
+
+\begin{lstlisting}[style=mystyle, language=C, caption={A C function with a dynamic pointer offset}, label={lst:c_example}]
+void demonstrate_split_tree(int *arr, int dynamic_offset) {
+    // Aliasing analyzable statically 
+    int *p1 = arr + 0;
+    int *p2 = arr + 5;
+    *p1 = 10;
+    *p2 = 20;
+
+    // Aliasing not statically analyzable due to dynamic offset
+    int *p3 = p1 + dynamic_offset;
+    *p3 = *p1 + *p2; }
+\end{lstlisting}
+
+Consider the C function in Listing~\ref{lst:c_example} which exhibits a common scenario involving pointer arithmetic on both static and dynamic offsets. A translation that represents these pointers as native Rust mutable slices must ensure that the write operations (\texttt{*p1 = 10}, \texttt{*p2 = 20}, \texttt{*p3 = *p1 + *p2}) do not violate Rust's requirement on uniqueness of mutable references.
+%
+Here, the offsets for \texttt{p1} and \texttt{p2} are constants. To convert such pointers, a static analyzer could detect the constant offsets and divide a continuous memory into disjoint memory slices. That is, tools based on pure static analysis (e.g., Split Trees~\cite{Fromherz2024}) can generate slices by calling \texttt{p.split\_at\_mut(i)}, which divides a mutable slice into \texttt{p[0..i]} and \texttt{p[i..]}. This is shown schematically in Listing~\ref{lst:scylla_failure}: the two constant accesses occupy disjoint regions, but the code intentionally leaves the dynamic access unresolved rather than presenting a compilable translation.
+
+\begin{lstlisting}[style=mystyle, language=Rust, caption={Schematic slice-first translation and its unresolved dynamic split}, label={lst:scylla_failure}, float=!htbp]
+// Schematic: illustrates the missing static split; not complete Rust.
+fn demonstrate_split_tree_static(arr: &mut [i32], dynamic_offset: i32) {
+    let (left, right) = arr.split_at_mut(5);
+    left[0] = 10;       // source p1 = arr + 0
+    right[0] = 20;      // source p2 = arr + 5
+
+    // p3 = p1 + dynamic_offset may fall in either region.
+    // No statically selected disjoint region and local index are known here.
+    /* unresolved: select_region_and_index(dynamic_offset) */
+}
+\end{lstlisting}
+
+The same local constant-splitting argument cannot determine a representation
+for \texttt{p3}. Because \texttt{dynamic\_offset} is unknown, \texttt{p3} may
+fall in either region, so the translator cannot select a disjoint slice and
+local index for \texttt{split\_at\_mut}. A slice-first translator must either
+establish stronger symbolic facts, restrict this source pattern, or use a
+different fallback representation. The example motivates the last option; it
+is not a claim that every static or slice-based translator necessarily rejects
+the complete program.
+
+The production framework translates this pattern through \texttt{Ptr<T>}; the
+dynamic offset and subsequent accesses remain mediated by the Runtime, as shown
+in Listing~\ref{lst:rust_example}.  The journal Static-first pass can select
+only allocations satisfying its narrower proof obligations and otherwise
+retains this path.
+
+\begin{lstlisting}[style=mystyle, language=Rust, caption={Corresponding checked-Runtime Rust code generated by our framework}, label={lst:rust_example}, float=!h]
+fn demonstrate_split_tree(mut arr: Ptr<i32>, mut dynamic_offset: i32) {
+    let mut p1: Ptr<i32> = Ptr::null();
+    let mut p2: Ptr<i32> = Ptr::null();
+    let mut p3: Ptr<i32> = Ptr::null();
+    
+    p1 = arr.clone().offset(0 as isize);
+    p2 = arr.clone().offset(5 as isize);
+    p1.store(0, 10 as i32);
+    p2.store(0, 20 as i32);
+    
+    // Fallback to dynamic tracking
+    p3 = p1.clone().offset(dynamic_offset as isize);
+    p3.store(0, (p1.clone().load(0) as i32 + p2.clone().load(0) as i32)); }
+\end{lstlisting}
+
+Here, dereferences in C are replaced with checked \texttt{load} and
+\texttt{store} operations, and pointer aliases share an owner through
+\texttt{clone}.  Bounds and dynamic-borrow violations are rejected rather than
+silently accessing memory.  The example demonstrates the Runtime fallback; it
+does not establish support for every C idiom or an end-to-end safety theorem.
+
+\subsection{Critical Cases of Our Translation}
+
+Below we discuss the critical cases of our translation algorithm. To motivate their design, we compare it with the existing approaches.
+
+\vspace{-0.3cm}
+\subsubsection{Scenario 1: Mutable Aliasing.}
+C permits multiple pointers to alias the same mutable memory. For example, we have the following C code:
+%
+\begin{lstlisting}[language=C]
+int *p = malloc(2 * sizeof(int));
+int *q = p; // 'q' is an alias of 'p'
+q[0] = 1;   // Modification via 'q'
+return p[0]; // Read via 'p', expects 1
+\end{lstlisting}
+%
+
+A direct translation produces code rejected by the Rust compiler because of non-unique mutable aliasing. A naive fix to this problem may not preserve the original semantics. For example, the following code forces a deep copy of \texttt{Box} to satisfy the type system, breaking the shared memory semantics.
+\begin{lstlisting}[language=Rust]
+let mut p: Option<Box<[i32]{>}{>} = Some(vec![0; 2].into_boxed_slice());
+// ERROR: Box does not support shared ownership. 
+// Cloning creates a DISTINCT memory block.
+let mut q = p.clone(); 
+q.as_mut().unwrap()[0] = 1; // Modifies only q's copy.
+return p.as_ref().unwrap()[0]; // Returns 0 (original p is unchanged).
+\end{lstlisting}
+
+Our approach fixes this problem by using \texttt{Rc}, i.e., cloning \texttt{Ptr} only increments the reference count. Both \texttt{p} and \texttt{q} point to the same \texttt{RefCell}.
+\begin{lstlisting}[language=Rust]
+let mut p: Ptr<i32> = Ptr::alloc(2);
+let mut q = p.clone();  // Shallow copy. Sharing the same RefCell.
+q.store(0, 1);          // Modifies the shared memory.
+return p.load(0);       // Correctly returns 1.
+\end{lstlisting}
+
+\vspace{-0.3cm}
+\subsubsection{Scenario 2: Pointer Arithmetic and Memory Ownership}
+A common C idiom is to use \texttt{malloc} to allocate heap memory which should be freed later. Pointers to this heap are used for iteration by pointer arithmetic. For example, 
+%
+\begin{lstlisting}[language=C]
+int *p = malloc(2 * sizeof(int));
+p = p + 1; // p now points to the 2nd element
+*p = 42;   // Writes to alloc[1]
+... // the original memory should be freed (if we have tracked it)
+\end{lstlisting}
+
+A naive translation using \texttt{Box} to manage ownership of allocated memory is problematic. We cannot simply ``increment'' the box pointer. Using slices (\texttt{p[1..]}) as in the Split Tree algorithm destroys the original ownership information, making correct deallocation problematic (equivalent to \texttt{free(p+1)} in C, which is undefined behavior).
+
+To solve this problem, we have separated the offset (in the \texttt{offset} of \texttt{Ptr<T>}) from the ownership information (in the \texttt{owner} field). As a result, a direct translation is possible as follows where the allocated memory is automatically freed by reference counting when its only pointer \texttt{p} goes out of scope.
+%
+\begin{lstlisting}[language=Rust]
+let mut p: Ptr<i32> = Ptr::alloc(2);
+p = p.offset(1); // Returns new Ptr { owner: ..., offset: 1 }
+p.store(0, 42);  // Internally accesses owner[1 + 0]
+// 'p' goes out of scope, Rc's reference counts drops to 0 and Box is freed
+\end{lstlisting}
+
+\vspace{-0.3cm}
+\subsubsection{Scenario 3: Lifetime Extension.}
+In C, pointers can outlive the scope where they were defined if the memory was allocated on the heap. For example,
+%
+\begin{lstlisting}[language=C]
+int *p = NULL;
+if (cond) {
+  p = malloc(10 * sizeof(int)); // Allocation happens in an inner scope
+}
+if (p != NULL) { p[0] = 7; } // Accessed in another scope
+\end{lstlisting}
+
+A direct translation would try to lift a temporary allocation to an
+outer scope, violating Rust's borrowing checking and resulting in a
+compilation error.
+%
+\begin{lstlisting}[language=Rust]
+let mut p: Option<&mut [i32]> = None;
+if cond {
+    let mut tmp = vec![0; 10].into_boxed_slice();
+    // ERROR E0597: `tmp` is dropped here while still borrowed.
+    p = Some(&mut tmp); }
+\end{lstlisting}
+
+With our approach, \texttt{Ptr::alloc} creates an \texttt{Rc} structure on the heap. Assigning it to \texttt{p} (defined in the outer scope) extends the lifetime of the heap data naturally via reference counting.
+%
+\begin{lstlisting}[language=Rust]
+let mut p: Ptr<i32> = Ptr::null();
+if cond {
+    p = Ptr::alloc(10); // Ownership shared by 'p', lifetime extended
+}
+if !p.is_null() { p.store(0, 7); } // Valid access
+\end{lstlisting}
+
+%% \subsection{Illustrative Example: Handling Dynamic Aliasing}
+
+%% To demonstrate the practical limitations of purely static pointer analysis and the necessity of our hybrid approach, consider the C function in Listing \ref{lst:c_example}. It exhibits a common real-world scenario involving both predictable and dynamic memory accesses.
+
+%% \begin{lstlisting}[style=mystyle, language=C, caption={A C function with dynamic pointer offsetting.}, label={lst:c_example}]
+%% void demonstrate_split_tree(int *arr, int dynamic_offset) {
+%%     // Statically analyzable disjoint regions
+%%     int *p1 = arr + 0;
+%%     int *p2 = arr + 5;
+%%     *p1 = 10;
+%%     *p2 = 20;
+
+%%     // Complex aliasing: static isolation fails due to dynamic_offset
+%%     int *p3 = p1 + dynamic_offset;
+%%     *p3 = *p1 + *p2; 
+%% }
+%% \end{lstlisting}
+
+%% In this snippet, the offsets for \texttt{p1} and \texttt{p2} are constants, which a static analyzer can trivially divide into disjoint memory slices. However, the calculation of \texttt{p3} relies on \texttt{dynamic\_offset}, a parameter strictly unknown until runtime. Consequently, it is mathematically impossible for a compile-time solver to prove that \texttt{p3} does not alias with the regions held by \texttt{p1} or \texttt{p2}. 
+
+%% When facing such unresolvable symbolic constraints, existing static-first tools (e.g., Scylla) or syntactic transpilers (e.g., C2Rust) fail to provide a safe fallback. As illustrated in Listing \ref{lst:scylla_failure}, they are forced to abandon safe references (\texttt{\&mut T}) entirely, degrading the translation into raw pointer arithmetic wrapped in \texttt{unsafe} blocks. This compromise effectively retains C's memory vulnerabilities, defeating the primary purpose of migrating to Rust.
+
+%% \begin{lstlisting}[style=mystyle, language=Rust, caption={The unsafe fallback generated by purely static translators due to unresolvable dynamic aliasing.}, label={lst:scylla_failure}]
+%% extern "C" fn demonstrate_split_tree_static(arr: *mut i32, dynamic_offset: i32) {
+%%     unsafe {
+%%         // Safe slices (&mut [T]) cannot be used because 
+%%         // disjointness is statically unprovable
+%%         let p1: *mut i32 = arr.offset(0);
+%%         let p2: *mut i32 = arr.offset(5);
+%%         *p1 = 10;
+%%         *p2 = 20;
+        
+%%         // Degrades to raw pointer arithmetic, losing all safety guarantees
+%%         let p3: *mut i32 = p1.offset(dynamic_offset as isize);
+%%         *p3 = *p1 + *p2; 
+%%     }
+%% }
+%% \end{lstlisting}
+
+%% Our framework addresses this bottleneck by recognizing the boundaries of static reasoning and proactively transitioning to a runtime-enforced model. Instead of halting translation or emitting hazardous naked pointers, it delegates the aliasing resolution to our \texttt{Ptr<T>} abstraction. Listing \ref{lst:rust_example} displays the generated safe code.
+
+%% \begin{lstlisting}[style=mystyle, language=Rust, caption={The corresponding Rust code generated by our framework, utilizing dynamic fallback.}, label={lst:rust_example}]
+%% extern "C" fn demonstrate_split_tree(mut arr: Ptr<i32>, mut dynamic_offset: i32) {
+%%         let mut p1: Ptr<i32> = Ptr::null();
+%%         let mut p2: Ptr<i32> = Ptr::null();
+%%         let mut p3: Ptr<i32> = Ptr::null();
+        
+%%         p1 = arr.clone().offset(0 as isize);
+%%         p2 = arr.clone().offset(5 as isize);
+%%         p1.store(0, 10 as i32);
+%%         p2.store(0, 20 as i32);
+        
+%%         // Fallback to dynamic tracking
+%%         p3 = p1.clone().offset(dynamic_offset as isize);
+%%         p3.store(0, (p1.clone().load(0) as i32 + p2.clone().load(0) as i32) as i32);
+%% }
+%% \end{lstlisting}
+
+%% Here, unchecked dereferences are strictly replaced with mediated \texttt{.load()} and \texttt{.store()} calls, and the complex aliasing relationships are legally maintained via explicit \texttt{.clone()} operations. If \texttt{dynamic\_offset} ultimately causes \texttt{p3} to overlap with \texttt{p1} or \texttt{p2} during execution, the underlying \texttt{RefCell} mechanism will dynamically enforce Rust's borrowing rules to prevent data races. This hybrid strategy ensures that even the most unpredictable C idioms can be compiled into 100\% Safe Rust without undefined behaviors.
+%\subsection{Advanced Translation Features}
+
+\subsubsection{Decay and Casting of Arrays.}
+%
+To integrate arrays into our framework, we encapsulate the raw view creation
+behind a Runtime trait. The intended generated access path uses the trait's safe
+method signature; the Runtime and FFI boundary still contains trusted
+\texttt{unsafe} code and associated lifetime and layout obligations.
+%
+For example, in C, arrays implicitly decay to pointers. To emulate this in Rust, where arrays \texttt{[T; N]} and pointers are distinct, we introduce the \texttt{ArrayPtrCastExt} trait.
+\begin{lstlisting}[language=Rust]
+pub trait ArrayPtrCastExt<T: 'static> {
+    fn cast<U: 'static>(&self) -> Ptr<U>;
+}
+impl<T: 'static, const N: usize> ArrayPtrCastExt<T> for [T; N] {
+    fn cast<U: 'static>(&self) -> Ptr<U> {
+        Ptr::from_ref_const(&self[..]).cast::<U>()
+    }
+}
+\end{lstlisting}
+This allows generated code to seamlessly treat stack arrays as \texttt{Ptr} objects, enabling calls like \texttt{arr.cast::<i32>().offset(2)}.
+
+\subsubsection{Safe Initialization.}
+Safe Rust requires all variables to be initialized before use. Clight allows
+uninitialized declarations. We bridge this gap with \texttt{array\_default},
+which constructs every element using \texttt{T::default()} before exposing the
+array. This satisfies Rust's initialization analysis; it should not be read as
+a byte-level model of every uninitialized C object.
+
+%% \subsection{Summary of Improvements}
+
+
+
+
+\section{Overview of the Framework}
+\label{sec:overview}
+
+Our framework \textbf{Clight2Rust} (as shown in Figure~\ref{fig:workflow}) intercepts the compilation pipeline of the CompCert compiler \cite{Leroy2009} at the \emph{Clight} intermediate representation and redirects the target to \emph{Rustlight} \cite{Wu2025}. The core of the system is the translation pass defined in the Coq file \texttt{Clight2Rustlight.v}, which implements a formal transformation that realizes the key ideas in Sec.~\ref{sec:algorithm}. After that, Rustlight programs are printed into Rust source code and compiled together with our runtime library to generate executable code. A more in-depth discussion of the implementation of \textbf{Clight2Rust} is given in Section~\ref{sec:impl}.
+
+\begin{figure}[htbp]
+\vspace{-0.4cm}  
+\centering
+\begin{tikzpicture}[node distance=0.8cm, auto,
+    block/.style={rectangle, draw, fill=blue!10, text centered, rounded corners, minimum height=0.5cm},
+    arrow/.style={thick,->,>=stealth}]
+    
+    % --- 主流程节点 ---
+    \node [block, text width = 0.9cm] (csrc) {C Source};
+    \node [block, text width = 0.9cm, right=1.5 of csrc] (clight) {Clight IR};
+    \node [block, text width = 1.3cm, right=2 of clight] (rustlight) {Rustlight IR};
+    \node [block, text width = 0.9cm, right=1of rustlight] (rssrc) {Rust Source};
+    \node [block, text width = 0.7cm, right=1.2 of rssrc] (binary) {Exec File};
+    
+    % --- 新增节点：定位在 Rust Source 上方 ---
+    % 使用 above=of rssrc 将其放在 Rust Source 正上方
+    \node [block, above=of rssrc, above=0.2cm of rssrc] (runtime) {Runtime Library};
+    
+    % --- 描述文字 ---
+    %% \node [text width=2.5cm, align=center, below=0.2cm of clight] {\footnotesize (CompCert Frontend)};
+    %% \node [text width=2.5cm, align=center, below=0.4cm of rustlight] {\footnotesize (\textbf{Clight2Rustlight.v})};
+    %% \node [text width=2.5cm, align=center, below=0.1cm of rssrc] {\footnotesize (PrintRustlight.ml)};
+    
+    % --- 箭头连接 ---
+    % 1. 主流程
+    \draw [arrow, line width = 0.1cm, dashed] (csrc) --
+    node[above, font=\footnotesize] {\texttt{CompCert}}
+    node[below, font=\footnotesize] {\texttt{frontend}}
+    (clight);
+    
+    \draw [arrow] (clight) --
+    node[above, font=\tiny] {\texttt{Clight2Rustlight.v}}
+    (rustlight);
+    
+    \draw [arrow] (rustlight) --
+    node[above, font=\footnotesize] {\texttt{Print}}
+    (rssrc);
+    
+    % 2. Rust Source -> Executable (标注 rustc)
+    % 为了让标签不重叠，我们可以把标签放在这条线上
+    \draw [arrow] (rssrc) -- node[above, pos=0.4, font=\small] {\texttt{rustc}} (binary);
+    
+    % 3. Runtime Library -> Executable
+    % 从上方节点直接指向 binary
+    \draw [arrow] (runtime) -- (binary);
+    
+\end{tikzpicture}
+
+\caption{End-to-end translation pipeline of Clight2Rust}
+\label{fig:workflow}
+\vspace{-0.7cm}
+\end{figure}
+
+\subsection{Translation Architecture}
+
+The translation in \texttt{Clight2Rustlight.v} is structured as a \emph{bottom-up recursive} function, processing the Clight Abstract Syntax Tree (AST) from the leaves (expressions) to the root (the entire program). This process is implemented with a monadic context (using the \texttt{res} error monad in Rocq) to handle potential translation failures and propagate the compilation environment (e.g., type definitions and global symbols).
+%
+The transformation proceeds in four phases, as follows.
+
+\textbf{Phase 1: Expression and Pointer Transformation (\texttt{transl\_expr}).}
+%
+This is the most critical phase, which materializes the ideas for turning Clight expressions into the \texttt{Ptr<T>} API calls formulated in Section 3. Clight distinguishes between \textit{l-values} (locations) and \textit{r-values} (values), allowing implicit conversions (decay). In contrast, Rustlight requires explicit method calls for memory accesses.
+%
+The function \texttt{transl\_expr} recursively traverses Clight expressions as shown in Algorithm~\ref{alg:translation}. The complex pointer operations are handled as follows:
+\begin{itemize}
+    \item \textbf{Recursive Composition:} For a nested expression like \texttt{**p} (double dereference), the translator first recursively calls \texttt{transl\_expr(p)} to resolve the inner pointer, producing a Rustlight expression representing a \texttt{Ptr<T>}. It then generates a \texttt{load} operation on this result to get the inner address, and finally generates another \texttt{load} for the outer dereference.
+    \item \textbf{Explicit Memory Access:} The translation explicitly distinguishes between pointer arithmetic and memory access.
+    \begin{itemize}
+        \item \texttt{Ebinop(Oadd, p, i)} is translated to \texttt{p.offset(i)}. This merely calculates a new view (updating the offset field) without touching memory.
+        \item \texttt{Ederef(p)} is translated into \texttt{p.load(0)}. This forces a runtime borrow check and performs memory read.
+        \item \texttt{Efield(p, id)} (struct access) is translated into \texttt{(p.load(0)).id}, effectively loading the struct instance before accessing its field.
+    \end{itemize}
+\end{itemize}
+
+
+\begin{algorithm}[!ht]
+\caption{Core Recursive Translation Logic in \texttt{transl\_expr}}
+\label{alg:translation}
+\footnotesize
+\begin{algorithmic}[1]
+\Require A Clight expression $e$
+\Ensure A translated Rustlight expression or an error
+
+\Statex \textbf{Function} \texttt{transl\_expr}($e$):
+\State \textbf{match} $e$ \textbf{with}
+    \State \quad $|$ \texttt{Econst\_int}($n, \_$): \quad\quad \textbf{return} $\texttt{OK}(\texttt{Rconst\_i32 } n)$;
+    \State \quad $|$ \texttt{Etempvar}($id, \_$): \quad\quad \textbf{return} $\texttt{OK}(\texttt{Rvar } id)$;
+    
+    \State \quad $|$ \texttt{Ebinop(Oadd, } $e_1, e_2, \_$\texttt{)}: \Comment{Pointer Arithmetic}
+        \State \quad\quad $r_1 \gets \texttt{transl\_expr}(e_1)$; 
+        \quad $r_2 \gets \texttt{transl\_expr}(e_2)$;
+        \State \quad\quad \textbf{return} $\texttt{OK}(\texttt{Rcall } (\texttt{Rmethod } r_1 \texttt{ "offset"}) \ [r_2])$;
+    
+    \State \quad $|$ \texttt{Ederef(}$e_1, \_$\texttt{)}: \Comment{Dereference}
+        \State \quad\quad $r_1 \gets \texttt{transl\_expr}(e_1)$;
+        \quad \textbf{return} $\texttt{OK}(\texttt{Rcall } (\texttt{Rmethod } r_1 \texttt{ "load"}) \ [0])$;
+    
+    \State \quad $|$ \texttt{Efield(}$e_1, id, \_$\texttt{)}: \Comment{Field Access}
+        \State \quad\quad $r_1 \gets \texttt{transl\_expr}(e_1)$;
+        \quad $struct\_val \gets \texttt{Rcall } (\texttt{Rmethod } r_1 \texttt{ "load"}) \ [0]$;
+        \State \quad\quad \textbf{return} $\texttt{OK}(\texttt{Rfield } struct\_val, id)$;
+
+    \State \quad $|$ \_: 
+     ...
+\State \textbf{end match}
+\end{algorithmic}
+
+% 将描述文字放在算法底部，使用 \caption* 生成无编号的副标题样式
+% 如果不想用 caption 包，也可以直接用 \vspace{2mm} \noindent \textit{...}
+% \caption*{This algorithm depicts the recursive lowering logic described above.}
+\end{algorithm}
+
+\textbf{Phase 2: Statement Mapping (\texttt{transl\_statement}).}
+This phase handles control flow and side effects after translating expressions.
+\begin{itemize}
+    \item \textbf{Assignments:} An assignment \texttt{*p = v} in C involves evaluating the left-hand side to a location and the right-hand side to a value. Our translator converts this into a method call: \texttt{p.store(0, v)}. This ensures all memory writes go through the dynamic safety checks provided by the \texttt{Ptr<T>} abstraction.
+    \item \textbf{Control Flow normalization:} C loops (e.g., \texttt{Sloop}, \texttt{Swhile} in Clight) are normalized into Rust's infinite \texttt{loop} structure combined with \texttt{match} statements to handle \texttt{break} and \texttt{continue} conditions, bridging the semantic gap between C's structured jumps and Rust's expression-based control flow.
+\end{itemize}
+
+\textbf{Phase 3: Function Processing (\texttt{transl\_function}).}
+The function-level translation creates a local environment and iterates over the function's parameters and local variable declarations.
+\begin{itemize}
+    \item \textbf{Stack Allocation:} Local arrays and structs in C are identified. The translator generates corresponding Rust initialization code (using \texttt{array\_default}) to ensure that all stack variables are initialized before use, satisfying Rust's definite initialization requirement.
+    \item \textbf{Signature Matching:} The function signature is transformed, mapping C types to Rustlight types (e.g., \texttt{int} $\to$ \texttt{i32}, \texttt{char*} $\to$ \texttt{Ptr<i8>}).
+\end{itemize}
+
+\textbf{Phase 4: Whole-Program Assembly (\texttt{trans\_program}).}
+Finally, the function \texttt{trans\_program} aggregates all translated functions and global variables.
+A specific detail in our implementation (as in \texttt{Clight2Rustlight.v}) is the explicit injection of external definitions for \texttt{malloc} and \texttt{free}. Since these are built-in primitives in C, our pass checks for their existence and injects the corresponding \texttt{External} function definitions into the Rustlight AST. This ensures that the generated code links correctly against our runtime library.
+
+\subsection{Printing and Runtime}
+\label{ssec:runtime}
+\label{sec:runtime}
+To generate Rust source code from Rustlight, we use an OCaml printer
+(\texttt{PrintRustlight.ml}) that traverses the Rustlight AST and handles
+control-flow constructs, module imports, indentation, and formatting.
+Moreover, we design a Runtime Library to provide the concrete implementation of \texttt{Ptr<T>}, \texttt{malloc}, and \texttt{free}, serving as the trusted execution environment for our translation.
+
+

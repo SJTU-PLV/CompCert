@@ -60,12 +60,12 @@ in \cref{tab:fused-conversions}.  The snippets are schematic; the printer's
 actual decision operates on Rustlight expressions rather than Rust source
 text.
 
-Eliminating a temporary is a conventional compiler idea.  The contribution
-here is not temporary elimination by itself, but applying it across a checked
-pointer API whose intermediate construction can fail, clone an owner that
-keeps storage alive, and order RHS effects before a later access rejection.
-Legality must preserve failure stages and liveness assumptions, rather than
-merely establish address equality.
+A derived \Ptr{} is not a semantically inert temporary. Constructing it performs
+checked offset arithmetic and clones an owner that may keep the allocation
+alive; a later store can also evaluate its right-hand side before the final
+access check rejects the operation. Fusion must therefore preserve failure
+order, right-hand-side effects, and owner lifetime, not merely compute the same
+address.
 
 \input{tbl-fused-conversions}
 

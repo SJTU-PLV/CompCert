@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Geometric-mean slowdown relative to C in three independent full-scale
+exploratory runs, recomputed on their common 23-program performance cohort.
+Intervals are paired block-bootstrap 95\% CIs from 10,000 post-analysis
+resamples.}
+\label{tab:six-variant-results}
+\footnotesize
+\newcommand{\estci}[2]{\shortstack{#1\\{\scriptsize[#2]}}}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rust configuration & P0-2K & P0-2L.2 & P0-3H \\
+\midrule
+Runtime-only & \estci{14.257}{14.158, 14.282} & \estci{14.293}{14.161, 14.381} & \estci{14.205}{14.188, 14.222} \\
+Static-first & \estci{13.778}{13.709, 13.848} & \estci{13.845}{13.714, 13.917} & \estci{13.753}{13.736, 13.768} \\
+Struct-access & \estci{14.069}{13.944, 14.113} & \estci{14.011}{13.924, 14.094} & \estci{14.006}{13.990, 14.023} \\
+Combined & \estci{13.607}{13.504, 13.631} & \estci{13.599}{13.491, 13.670} & \estci{13.549}{13.534, 13.565} \\
+Fused-only & \estci{9.589}{9.516, 9.615} & \estci{9.488}{9.435, 9.541} & \estci{9.450}{9.439, 9.462} \\
+Combined+Fused & \estci{9.020}{8.963, 9.054} & \estci{8.920}{8.867, 8.965} & \estci{8.881}{8.870, 8.893} \\
+\midrule
+CF improvement vs Runtime & \estci{36.74\%}{36.42, 36.97} & \estci{37.59\%}{37.09, 37.91} & \estci{37.48\%}{37.43, 37.53} \\
+\bottomrule
+\end{tabular}
+\let\estci\relax
+\end{table}

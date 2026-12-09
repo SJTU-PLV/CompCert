@@ -3,10 +3,10 @@
 
 Figure~\ref{fig:workflow} preserves the conference pipeline: CompCert parses C
 and produces Clight; the Rocq pass constructs Rustlight; an OCaml printer emits
-Rust; and \code{rustc} links the generated source with the Runtime. The shaded
-journal-extension box is deliberately subordinate to this path. Static-first
-changes selected representations before printing, whereas scoped and fused
-access optimize operations that remain Runtime-backed.
+Rust; and \code{rustc} links the generated source with the Runtime. Static-first
+selects eligible allocations for native representation before printing,
+whereas scoped and fused access rewrite eligible operations during printing.
+All other pointer operations retain the checked Runtime representation.
 
 \begin{figure*}[t]
 \centering
@@ -43,7 +43,7 @@ access optimize operations that remain Runtime-backed.
 \draw[arrow] (rs)--(rc); \draw[arrow] (rc)--(ex);
 
 \node[ext] (opt) at (-3.85,-0.05) {\textbf{Journal extensions}\\[1pt]
-  Static-first decisions\\scoped field access\\fused checked access};
+  Use Rust arrays when safe\\Update struct fields directly\\Avoid temporary pointers};
 \draw[extarrow] (opt.east) to[bend left=10] (rl.west);
 \draw[extarrow] (opt.east) to[bend right=10] (pr.west);
 
@@ -52,8 +52,9 @@ access optimize operations that remain Runtime-backed.
 \draw[arrow,draw=orange!70!black] (rt.west)--(rc.east);
 \end{tikzpicture}
 \caption{End-to-end \tool{} pipeline, adapted from the TASE conference
-architecture~\cite{Yao2026Clight2Rust}. The main C-to-Rustlight-to-Rust path is
-the original system; the lower box identifies journal extensions.}
+architecture~\cite{Yao2026Clight2Rust}. The journal analyses select native
+representations for eligible allocations or checked-access rewrites for
+eligible Runtime operations; the remaining operations use the Runtime.}
 \label{fig:workflow}
 \end{figure*}
 

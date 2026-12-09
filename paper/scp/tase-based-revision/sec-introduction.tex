@@ -45,25 +45,24 @@ to the auditable protocol used here.
 \end{sloppypar}
 
 \paragraph{Journal extensions}
-The extension improves the existing framework rather than replacing it:
+Compared with the conference system, the journal version adds the following
+capabilities:
 \begin{itemize}
-  \item an allocation-level Static-first analysis selects native arrays or
-  read-only slices only when provenance, escape, call-effect, alias, and range
-  obligations are discharged, otherwise retaining the original \Ptr{} path;
-  \item scoped structure-field access and fused checked pointer access reduce
-  whole-object copies and temporary derived-pointer owner operations while
-  preserving Runtime checks and conservative fallback;
-  \item a capture-aware abstract semantics demonstrates why closure creation
-  matters for failed stores and proves conditional, machine-checked local
-  refinement for the authorized subset;
-  \item a strict correctness harness, explicit benchmark cohort, six-way
-  ablation, coverage audit, and targeted profiling replace the unrecoverable
-  conference performance protocol.
+  \item Eligible fixed arrays remain native Rust arrays, and eligible read-only
+  pointer parameters become slices. If the analysis cannot establish their
+  provenance, range, alias, escape, or call behavior, translation keeps the
+  original \Ptr{} representation.
+  \item For objects that remain Runtime-backed, scoped field access updates an
+  eligible scalar field without copying the whole structure, while fused access
+  combines a checked pointer offset with its immediately following load or
+  store without constructing a temporary derived \Ptr{}. Both transformations
+  preserve the original checks and fallback path.
+  \item A capture-aware abstract semantics isolates a store-fusion hazard:
+  Rust captures a closure before its body runs. It gives a counterexample to
+  unrestricted fusion and a machine-checked, conditional local refinement
+  result for the authorized cases.
+  \item The evaluation uses byte-exact differential checks on an explicit
+  benchmark cohort, a six-configuration ablation, a Static-first coverage
+  audit, and targeted profiling to separate the effects of these extensions.
 \end{itemize}
-
-The article first establishes the source and target languages, then presents
-the complete baseline pipeline and Runtime. Only after that foundation do we
-introduce the journal optimizations and their local proof boundary. This order
-reflects the actual dependency: every optimized case is a conservative
-alternative to, or local improvement of, the Runtime-backed translation.
 

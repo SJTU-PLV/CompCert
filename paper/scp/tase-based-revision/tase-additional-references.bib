@@ -6,30 +6,31 @@
   author       = {Miller, Matt},
   title        = {Trends, Challenges, and Strategic Shifts in the Software Vulnerability Mitigation Landscape},
   organization = {Microsoft Security Response Center},
+  note         = {Presentation at BlueHat IL, 7 February 2019},
   year         = {2019}
 }
 
 @online{NSA2022,
-  author = {{National Security Agency}},
-  title  = {Software Memory Safety},
-  year   = {2022},
-  note   = {Cybersecurity Information Sheet}
+  author       = {{National Security Agency}},
+  title        = {Software Memory Safety},
+  note         = {Cybersecurity Information Sheet, 10 November 2022},
+  year         = {2022}
 }
 
-@article{VanderStoep2021,
-  author  = {Vander Stoep, Jeff and Zhang, Stephen Hines},
+@online{VanderStoep2021,
+  author  = {Vander Stoep, Jeff and Hines, Stephen},
   title   = {{Rust} in the {Android} Platform},
   journal = {Google Security Blog},
-  year    = {2021},
+  date    = {2021-04-06},
   url     = {https://security.googleblog.com/2021/04/rust-in-android-platform.html}
 }
 
-@manual{rocq,
-  title        = {The {Rocq} Prover},
+@online{rocq,
   author       = {{The Rocq Development Team}},
+  title        = {The {Rocq} Prover},
   organization = {Inria},
-  year         = {2024},
-  url          = {https://rocq-prover.org/}
+  url          = {https://rocq-prover.org/},
+  urldate      = {2026-12-09}
 }
 
 @misc{nitin2025c2saferrust,
@@ -63,7 +64,8 @@
 }
 
 @misc{farrukh2025safetrans,
-  author        = {Muhammad Farrukh and Smeet Shah and Baris Coskun and Michalis Polychronakis},
+  author        = {Farrukh, Muhammad and Coskun, Baris and
+                   Palit, Tapti and Polychronakis, Michalis},
   title         = {{SafeTrans}: LLM-Assisted Transpilation from {C} to {Rust}},
   year          = {2025},
   eprint        = {2505.10708},
@@ -73,8 +75,11 @@
 }
 
 @misc{sim2025lac2r,
-  author        = {HoHyun Sim and Hyeonjoong Cho and Yeonghyeon Go and Zhoulai Fu and Ali Shokri and Binoy Ravindran},
-  title         = {Large Language Model-Powered Agent for {C} to {Rust} Code Translation},
+  author        = {Sim, HoHyun and Cho, Hyeonjoong and Go, Yeonghyeon and
+                   Zarkouei, Sadegh AlMahdi Kazemi and Fu, Zhoulai and
+                   Shokri, Ali and Ravindran, Binoy},
+  title         = {Search-Based Multi-Trajectory Refinement for Safe
+                   {C}-to-{Rust} Translation with Large Language Models},
   year          = {2025},
   eprint        = {2505.15858},
   archivePrefix = {arXiv},
@@ -83,23 +88,25 @@
 }
 
 @misc{luo2025irene,
-  author        = {Feng Luo and Kexing Ji and Cuiyun Gao and Shuzheng Gao and Jia Feng and Kui Liu and Xin Xia and Michael R. Lyu},
-  title         = {Integrating Rules and Semantics for LLM-Based {C}-to-{Rust} Translation},
+  author        = {Luo, Feng and Ji, Kexing and Gao, Cuiyun and Gao, Shuzheng and
+                   Feng, Jia and Liu, Kui and Xia, Xin and Lyu, Michael R.},
+  title         = {Integrating Rules and Semantics for LLM-Based
+                   {C}-to-{Rust} Translation},
   year          = {2025},
   eprint        = {2508.06926},
   archivePrefix = {arXiv},
   primaryClass  = {cs.SE},
+  note          = {Accepted in ICSME 2025 Industry Track},
   url           = {https://arxiv.org/abs/2508.06926}
 }
 
-@misc{shiraishi2024smartc2rust,
-  author        = {Momoko Shiraishi and Yinzhi Cao and Takahiro Shinagawa},
-  title         = {{SmartC2Rust}: Iterative, Feedback-Driven {C}-to-{Rust} Translation via Large Language Models for Safety and Equivalence},
-  year          = {2024},
-  eprint        = {2409.10506},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SE},
-  url           = {https://arxiv.org/abs/2409.10506}
+@inproceedings{shiraishi2024smartc2rust,
+  author    = {Shiraishi, Momoko and Cao, Yinzhi and Shinagawa, Takahiro},
+  title     = {{SmartC2Rust}: Iterative, Feedback-Driven {C}-to-{Rust}
+               Translation via Large Language Models for Safety and Equivalence},
+  booktitle = {Proceedings of the 48th International Conference on Software Engineering},
+  year      = {2026},
+  doi       = {10.1145/3744916.3773259}
 }
 
 @misc{yuan2025projectlevel,
@@ -112,22 +119,25 @@
   url           = {https://arxiv.org/abs/2510.10956}
 }
 
-@misc{bai2025rustassure,
-  author        = {Yubo Bai and Tapti Palit},
-  title         = {{RustAssure}: Differential Symbolic Testing for LLM-Transpiled {C}-to-{Rust} Code},
-  year          = {2025},
-  eprint        = {2510.07604},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SE},
-  url           = {https://arxiv.org/abs/2510.07604}
+@inproceedings{bai2025rustassure,
+  author    = {Bai, Yubo and Palit, Tapti},
+  title     = {{RustAssure}: Differential Symbolic Testing for
+               LLM-Transpiled {C}-to-{Rust} Code},
+  booktitle = {2025 40th IEEE/ACM International Conference on
+               Automated Software Engineering (ASE)},
+  pages     = {534--546},
+  year      = {2025},
+  doi       = {10.1109/ASE63991.2025.00051}
 }
 
-@misc{wang2025evoc2rust,
-  author        = {Chaofan Wang and Tingrui Yu and Beijun Shen and Jie Wang and Dong Chen and Wenrui Zhang and Yuling Shi and Chen Xie and Xiaodong Gu},
-  title         = {{EvoC2Rust}: A Skeleton-Guided Framework for Project-Level {C}-to-{Rust} Translation},
-  year          = {2025},
-  eprint        = {2508.04295},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.SE},
-  url           = {https://arxiv.org/abs/2508.04295}
+@inproceedings{wang2025evoc2rust,
+  author    = {Wang, Chaofan and Yu, Tingrui and Shen, Beijun and
+               Wang, Jie and Chen, Dong and Zhang, Wenrui and Shi, Yuling and
+               Xie, Chen and Gu, Xiaodong},
+  title     = {{EvoC2Rust}: A Skeleton-Guided Framework for
+               Project-Level {C}-to-{Rust} Translation},
+  booktitle = {2026 IEEE/ACM 48th International Conference on
+               Software Engineering: Software Engineering in Practice},
+  year      = {2026},
+  doi       = {10.1145/3786583.3786856}
 }

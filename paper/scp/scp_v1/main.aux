@@ -1,0 +1,255 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\emailauthor{yuting.wang@sjtu.edu.cn}{Yuting Wang\corref {cor1}}
+\Newlabel{tase}{1}
+\Newlabel{cor1}{1}
+\citation{Microsoft2019}
+\citation{NSA2022}
+\Newlabel{aff1}{a}
+\citation{Jung2017}
+\citation{VanderStoep2021}
+\citation{C2Rust}
+\citation{nitin2025c2saferrust}
+\citation{Emre2021,Fromherz2024}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{2}{Introduction}{section.1}{}}
+\newlabel{sec:intro@cref}{{[section][1][]1}{[1][1][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Challenge for C-to-Rust Translation: the Semantic Gap}{2}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Limitations of the State-of-the-Art}{2}{subsection.1.2}\protected@file@percent }
+\citation{zhou2025sactor}
+\citation{farrukh2025safetrans}
+\citation{sim2025lac2r}
+\citation{wang2025evoc2rust,yuan2025projectlevel,cai2025rustmap,luo2025irene,bai2025rustassure,shiraishi2024smartc2rust}
+\citation{Leroy2009}
+\citation{rocq}
+\citation{Yao2026Clight2Rust}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Our Approach and Contributions}{3}{subsection.1.3}\protected@file@percent }
+\citation{Leroy2009}
+\citation{Wu2025}
+\citation{Jung2017}
+\citation{Weiss2019}
+\citation{Corrode}
+\citation{Citrus}
+\citation{C2Rust}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background and Related Work}{4}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{4}{Background and Related Work}{section.2}{}}
+\newlabel{sec:background@cref}{{[section][2][]2}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}CompCert and Clight}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Rustlight}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Comparison of Syntax}{4}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:syntax_comparison}{{2.3}{4}{Comparison of Syntax}{subsection.2.3}{}}
+\newlabel{sec:syntax_comparison@cref}{{[subsection][3][2]2.3}{[1][4][]4}{}{}{}}
+\newlabel{lst:clight}{{1}{5}{Clight Expressions}{lstlisting.1}{}}
+\newlabel{lst:clight@cref}{{[listing][1][]1}{[1][4][]5}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}Clight Expressions}{5}{lstlisting.1}\protected@file@percent }
+\newlabel{lst:rustlight}{{2}{5}{Rustlight Expressions}{lstlisting.2}{}}
+\newlabel{lst:rustlight@cref}{{[listing][2][]2}{[1][4][]5}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}Rustlight Expressions}{5}{lstlisting.2}\protected@file@percent }
+\citation{Emre2021}
+\citation{Emre2021}
+\citation{Ling2022}
+\citation{Fromherz2024}
+\citation{Zhang2025CompCertOC,Ebresafe2025CertifiedCompilers,Berger2025AArch64Validation,McLoughlin2025InstructionSelection}
+\citation{Villani2025TreeBorrows}
+\citation{Ogawa2025Thrust,Ayoun2025HybridRust,Wagner2025Linearity,Grannan2025PlaceCapabilities,Yang2025AutoVerus}
+\citation{Yanovski2021}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Related Work}{6}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Verification and Memory Analysis}{6}{subsection.2.5}\protected@file@percent }
+\citation{Zhang2023}
+\citation{Li2024,Emre2023}
+\citation{Wang2025ProgramSkeletons}
+\citation{Stoldt2025RegionOwnership,Gao2025Invalidation,Takhar2025OpenMemory,Zhang2025PointerAnalysis,Richards2025SymbolicMRD}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Key Ideas}{7}{section.3}\protected@file@percent }
+\newlabel{sec:algorithm}{{3}{7}{Key Ideas}{section.3}{}}
+\newlabel{sec:algorithm@cref}{{[section][3][]3}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}A Unified Pointer Abstraction}{7}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Mapping from C pointers to the unified \texttt  {Ptr<T>} abstraction}}{8}{figure.1}\protected@file@percent }
+\newlabel{fig:memory_mapping}{{1}{8}{Mapping from C pointers to the unified \texttt {Ptr<T>} abstraction}{figure.1}{}}
+\newlabel{fig:memory_mapping@cref}{{[figure][1][]1}{[1][7][]8}{}{}{}}
+\citation{Fromherz2024}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Why a Runtime Fallback Is Needed}{9}{subsection.3.2}\protected@file@percent }
+\newlabel{lst:c_example}{{3}{9}{A C function with a dynamic pointer offset}{lstlisting.3}{}}
+\newlabel{lst:c_example@cref}{{[listing][3][]3}{[1][9][]9}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}A C function with a dynamic pointer offset}{9}{lstlisting.3}\protected@file@percent }
+\newlabel{lst:scylla_failure}{{4}{10}{Schematic slice-first translation and its unresolved dynamic split}{lstlisting.4}{}}
+\newlabel{lst:scylla_failure@cref}{{[listing][4][]4}{[1][10][]10}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}Schematic slice-first translation and its unresolved dynamic split}{10}{lstlisting.4}\protected@file@percent }
+\newlabel{lst:rust_example}{{5}{10}{Corresponding checked-Runtime Rust code generated by our framework}{lstlisting.5}{}}
+\newlabel{lst:rust_example@cref}{{[listing][5][]5}{[1][10][]10}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5}Corresponding checked-Runtime Rust code generated by our framework}{10}{lstlisting.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Critical Cases of Our Translation}{11}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}Scenario 1: Mutable Aliasing.}{11}{subsubsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}Scenario 2: Pointer Arithmetic and Memory Ownership}{11}{subsubsection.3.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}Scenario 3: Lifetime Extension.}{12}{subsubsection.3.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}Decay and Casting of Arrays.}{12}{subsubsection.3.3.4}\protected@file@percent }
+\citation{Leroy2009}
+\citation{Wu2025}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.5}Safe Initialization.}{13}{subsubsection.3.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Overview of the Framework}{13}{section.4}\protected@file@percent }
+\newlabel{sec:overview}{{4}{13}{Overview of the Framework}{section.4}{}}
+\newlabel{sec:overview@cref}{{[section][4][]4}{[1][13][]13}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces End-to-end translation pipeline of Clight2Rust}}{13}{figure.2}\protected@file@percent }
+\newlabel{fig:workflow}{{2}{13}{End-to-end translation pipeline of Clight2Rust}{figure.2}{}}
+\newlabel{fig:workflow@cref}{{[figure][2][]2}{[1][13][]13}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Translation Architecture}{13}{subsection.4.1}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Core Recursive Translation Logic in \texttt  {transl\_expr}}}{14}{algorithm.1}\protected@file@percent }
+\newlabel{alg:translation}{{1}{14}{Translation Architecture}{algorithm.1}{}}
+\newlabel{alg:translation@cref}{{[algorithm][1][]1}{[1][14][]14}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Printing and Runtime}{15}{subsection.4.2}\protected@file@percent }
+\newlabel{ssec:runtime}{{4.2}{15}{Printing and Runtime}{subsection.4.2}{}}
+\newlabel{ssec:runtime@cref}{{[subsection][2][4]4.2}{[1][15][]15}{}{}{}}
+\newlabel{sec:runtime}{{4.2}{15}{Printing and Runtime}{subsection.4.2}{}}
+\newlabel{sec:runtime@cref}{{[subsection][2][4]4.2}{[1][15][]15}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Implementation}{15}{section.5}\protected@file@percent }
+\newlabel{sec:impl}{{5}{15}{Implementation}{section.5}{}}
+\newlabel{sec:impl@cref}{{[section][5][]5}{[1][15][]15}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Translation Logic}{15}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Printing and Runtime Support}{16}{subsection.5.2}\protected@file@percent }
+\newlabel{ssec:print-runtime}{{5.2}{16}{Printing and Runtime Support}{subsection.5.2}{}}
+\newlabel{ssec:print-runtime@cref}{{[subsection][2][5]5.2}{[1][16][]16}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.1}The OCaml Printers.}{16}{subsubsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.2.2}The Runtime Library.}{16}{subsubsection.5.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Static-first Translation with Runtime Fallback}{17}{section.6}\protected@file@percent }
+\newlabel{sec:static-first}{{6}{17}{Static-first Translation with Runtime Fallback}{section.6}{}}
+\newlabel{sec:static-first@cref}{{[section][6][]6}{[1][17][]17}{}{}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}Formatting-normalized Runtime and generated native forms of a fixed-array store.}{17}{lstlisting.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Static representation decisions. Every native case additionally requires a supported primitive element type and no native/Runtime alias of the same allocation.}}{18}{table.1}\protected@file@percent }
+\newlabel{tab:static-decisions}{{1}{18}{Static representation decisions. Every native case additionally requires a supported primitive element type and no native/Runtime alias of the same allocation}{table.1}{}}
+\newlabel{tab:static-decisions@cref}{{[table][1][]1}{[1][18][]18}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Allocation-level representation selection}{18}{subsection.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Implemented eligibility procedure for the current constant-range subset. It is not a general symbolic or CFG range solver.}}{19}{figure.3}\protected@file@percent }
+\newlabel{fig:range-algorithm}{{3}{19}{Implemented eligibility procedure for the current constant-range subset. It is not a general symbolic or CFG range solver}{figure.3}{}}
+\newlabel{fig:range-algorithm@cref}{{[figure][3][]3}{[1][19][]19}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Required ranges and pointer normalization}{19}{subsection.6.2}\protected@file@percent }
+\newlabel{eq:required-range}{{1}{19}{Required ranges and pointer normalization}{equation.1}{}}
+\newlabel{eq:required-range@cref}{{[equation][1][]1}{[1][19][]19}{}{}{}}
+\newlabel{eq:call-range}{{2}{19}{Required ranges and pointer normalization}{equation.2}{}}
+\newlabel{eq:call-range@cref}{{[equation][2][]2}{[1][19][]19}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Representative transformations observed in generated artifacts.}}{20}{table.2}\protected@file@percent }
+\newlabel{tab:static-examples}{{2}{20}{Representative transformations observed in generated artifacts}{table.2}{}}
+\newlabel{tab:static-examples@cref}{{[table][2][]2}{[1][20][]20}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Decisions as printer authorization}{20}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Representative generated code}{20}{subsection.6.4}\protected@file@percent }
+\newlabel{sec:static-examples}{{6.4}{20}{Representative generated code}{subsection.6.4}{}}
+\newlabel{sec:static-examples@cref}{{[subsection][4][6]6.4}{[1][20][]20}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions.}}{21}{table.3}\protected@file@percent }
+\newlabel{tab:static-coverage}{{3}{21}{Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions}{table.3}{}}
+\newlabel{tab:static-coverage@cref}{{[table][3][]3}{[1][21][]21}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Coverage and conservative fallback}{21}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Correctness boundary}{21}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Checked Runtime Optimizations}{22}{section.7}\protected@file@percent }
+\newlabel{sec:checked-optimizations}{{7}{22}{Checked Runtime Optimizations}{section.7}{}}
+\newlabel{sec:checked-optimizations@cref}{{[section][7][]7}{[1][22][]22}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Scoped structure-field access}{22}{subsection.7.1}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}Schematic baseline field update.}{22}{lstlisting.7}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}Schematic scoped field update.}{22}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Fused checked pointer access}{23}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Direct indexed loads}{23}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Derived loads}{23}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Primitive stores}{23}{section*.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Three distinct fused conversions. Code is schematic; matching is performed over Rustlight structure, not printed strings.}}{24}{table.4}\protected@file@percent }
+\newlabel{tab:fused-conversions}{{4}{24}{Three distinct fused conversions. Code is schematic; matching is performed over Rustlight structure, not printed strings}{table.4}{}}
+\newlabel{tab:fused-conversions@cref}{{[table][4][]4}{[1][23][]24}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Eligibility and fallback}{25}{subsection.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Refinement Model and Correctness Boundary}{25}{section.8}\protected@file@percent }
+\newlabel{sec:refinement}{{8}{25}{Refinement Model and Correctness Boundary}{section.8}{}}
+\newlabel{sec:refinement@cref}{{[section][8][]8}{[1][25][]25}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}The closure-capture hazard}{26}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Capture-aware abstract semantics}{26}{subsection.8.2}\protected@file@percent }
+\newlabel{eq:store-refinement}{{3}{26}{Capture-aware abstract semantics}{equation.3}{}}
+\newlabel{eq:store-refinement@cref}{{[equation][3][]3}{[1][26][]26}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Machine-checked results and the boundary of their implementation evidence.}}{27}{table.5}\protected@file@percent }
+\newlabel{tab:theorem-correspondence}{{5}{27}{Machine-checked results and the boundary of their implementation evidence}{table.5}{}}
+\newlabel{tab:theorem-correspondence@cref}{{[table][5][]5}{[1][27][]27}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Implementation correspondence}{27}{subsection.8.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Evidence chain and trusted boundary. Solid horizontal arrows are implementation stages. The green model is machine checked internally; dashed red arrows are audited and tested correspondence obligations, not proved links.}}{28}{figure.4}\protected@file@percent }
+\newlabel{fig:trust-boundary}{{4}{28}{Evidence chain and trusted boundary. Solid horizontal arrows are implementation stages. The green model is machine checked internally; dashed red arrows are audited and tested correspondence obligations, not proved links}{figure.4}{}}
+\newlabel{fig:trust-boundary@cref}{{[figure][4][]4}{[1][28][]28}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Evaluation}{28}{section.9}\protected@file@percent }
+\newlabel{sec:evaluation}{{9}{28}{Evaluation}{section.9}{}}
+\newlabel{sec:evaluation@cref}{{[section][9][]9}{[1][28][]28}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Experimental setup}{28}{subsection.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Experimental scope}{29}{subsection.9.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Geometric-mean slowdown relative to C in three independent full-scale exploratory runs, recomputed on their common 23-program performance cohort. Intervals are paired block-bootstrap 95\% CIs from 10,000 post-analysis resamples.}}{30}{table.6}\protected@file@percent }
+\newlabel{tab:six-variant-results}{{6}{30}{Geometric-mean slowdown relative to C in three independent full-scale exploratory runs, recomputed on their common 23-program performance cohort. Intervals are paired block-bootstrap 95\% CIs from 10,000 post-analysis resamples}{table.6}{}}
+\newlabel{tab:six-variant-results@cref}{{[table][6][]6}{[1][30][]30}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Tested correctness and compatibility (RQ1)}{30}{subsection.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4}Execution-time ablation (RQ2--RQ4)}{30}{subsection.9.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Six-configuration geometric-mean slowdown on the common 23-program cohort. Lower is better; all three runs have uncontrolled-environment limitations.}}{31}{figure.5}\protected@file@percent }
+\newlabel{fig:performance-ablation}{{5}{31}{Six-configuration geometric-mean slowdown on the common 23-program cohort. Lower is better; all three runs have uncontrolled-environment limitations}{figure.5}{}}
+\newlabel{fig:performance-ablation@cref}{{[figure][5][]5}{[1][31][]31}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5}Relation to the TASE performance report}{31}{subsection.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6}Targeted mechanism study}{31}{subsection.9.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces P0-3H clean-worktree run for the 23-program performance cohort. Panel (a) reports normalized C median time and the four non-fused Rust/C slowdowns. Panel (b) reports the fused configurations; $\Delta $ is the Combined+Fused time reduction relative to Runtime-only, and negative values denote an apparent regression.}}{32}{table.7}\protected@file@percent }
+\newlabel{tab:benchmark-performance}{{7}{32}{P0-3H clean-worktree run for the 23-program performance cohort. Panel (a) reports normalized C median time and the four non-fused Rust/C slowdowns. Panel (b) reports the fused configurations; $\Delta $ is the Combined+Fused time reduction relative to Runtime-only, and negative values denote an apparent regression}{table.7}{}}
+\newlabel{tab:benchmark-performance@cref}{{[table][7][]7}{[1][31][]32}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Targeted mechanism evidence. Slowdowns and reductions are median ratios from the existing P0-3H full-scale run; source-site counts are static; stack observations are one-second-or-shorter macOS \texttt  {sample} runs and are qualitative.}}{33}{table.8}\protected@file@percent }
+\newlabel{tab:fused-profiling}{{8}{33}{Targeted mechanism evidence. Slowdowns and reductions are median ratios from the existing P0-3H full-scale run; source-site counts are static; stack observations are one-second-or-shorter macOS \code {sample} runs and are qualitative}{table.8}{}}
+\newlabel{tab:fused-profiling@cref}{{[table][8][]8}{[1][31][]33}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7}Translation and compilation cost (RQ5)}{33}{subsection.9.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Median translation and compilation time in the P0-3H clean-worktree run (690 valid samples per phase across the 23-program performance cohort).}}{34}{table.9}\protected@file@percent }
+\newlabel{tab:compile-costs}{{9}{34}{Median translation and compilation time in the P0-3H clean-worktree run (690 valid samples per phase across the 23-program performance cohort)}{table.9}{}}
+\newlabel{tab:compile-costs@cref}{{[table][9][]9}{[1][33][]34}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.8}Threats to validity and traceability}{34}{subsection.9.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Limitations and Open Proof Obligations}{35}{section.10}\protected@file@percent }
+\newlabel{sec:limitations}{{10}{35}{Limitations and Open Proof Obligations}{section.10}{}}
+\newlabel{sec:limitations@cref}{{[section][10][]10}{[1][34][]35}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{No end-to-end preservation theorem}{35}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Trusted Runtime invariants}{35}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Optimization proof boundary}{35}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Supported programs}{35}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Empirical scope}{35}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Conclusion}{36}{section.11}\protected@file@percent }
+\newlabel{sec:concl}{{11}{36}{Conclusion}{section.11}{}}
+\newlabel{sec:concl@cref}{{[section][11][]11}{[1][36][]36}{}{}{}}
+\bibstyle{elsarticle-num}
+\bibdata{references,recent-ccfa-references,tase-additional-references}
+\bibcite{Microsoft2019}{{1}{}{{}}{{}}}
+\bibcite{NSA2022}{{2}{}{{}}{{}}}
+\bibcite{Jung2017}{{3}{}{{}}{{}}}
+\bibcite{VanderStoep2021}{{4}{}{{}}{{}}}
+\bibcite{C2Rust}{{5}{}{{}}{{}}}
+\bibcite{nitin2025c2saferrust}{{6}{}{{}}{{}}}
+\bibcite{Emre2021}{{7}{}{{}}{{}}}
+\bibcite{Fromherz2024}{{8}{}{{}}{{}}}
+\bibcite{zhou2025sactor}{{9}{}{{}}{{}}}
+\bibcite{farrukh2025safetrans}{{10}{}{{}}{{}}}
+\bibcite{sim2025lac2r}{{11}{}{{}}{{}}}
+\bibcite{wang2025evoc2rust}{{12}{}{{}}{{}}}
+\bibcite{yuan2025projectlevel}{{13}{}{{}}{{}}}
+\bibcite{cai2025rustmap}{{14}{}{{}}{{}}}
+\bibcite{luo2025irene}{{15}{}{{}}{{}}}
+\bibcite{bai2025rustassure}{{16}{}{{}}{{}}}
+\bibcite{shiraishi2024smartc2rust}{{17}{}{{}}{{}}}
+\bibcite{Leroy2009}{{18}{}{{}}{{}}}
+\bibcite{rocq}{{19}{}{{}}{{}}}
+\bibcite{Yao2026Clight2Rust}{{20}{}{{}}{{}}}
+\bibcite{Wu2025}{{21}{}{{}}{{}}}
+\bibcite{Weiss2019}{{22}{}{{}}{{}}}
+\bibcite{Corrode}{{23}{}{{}}{{}}}
+\bibcite{Citrus}{{24}{}{{}}{{}}}
+\bibcite{Ling2022}{{25}{}{{}}{{}}}
+\bibcite{Zhang2025CompCertOC}{{26}{}{{}}{{}}}
+\bibcite{Ebresafe2025CertifiedCompilers}{{27}{}{{}}{{}}}
+\bibcite{Berger2025AArch64Validation}{{28}{}{{}}{{}}}
+\bibcite{McLoughlin2025InstructionSelection}{{29}{}{{}}{{}}}
+\bibcite{Villani2025TreeBorrows}{{30}{}{{}}{{}}}
+\bibcite{Ogawa2025Thrust}{{31}{}{{}}{{}}}
+\bibcite{Ayoun2025HybridRust}{{32}{}{{}}{{}}}
+\bibcite{Wagner2025Linearity}{{33}{}{{}}{{}}}
+\bibcite{Grannan2025PlaceCapabilities}{{34}{}{{}}{{}}}
+\bibcite{Yang2025AutoVerus}{{35}{}{{}}{{}}}
+\bibcite{Yanovski2021}{{36}{}{{}}{{}}}
+\bibcite{Zhang2023}{{37}{}{{}}{{}}}
+\bibcite{Li2024}{{38}{}{{}}{{}}}
+\bibcite{Emre2023}{{39}{}{{}}{{}}}
+\bibcite{Wang2025ProgramSkeletons}{{40}{}{{}}{{}}}
+\bibcite{Stoldt2025RegionOwnership}{{41}{}{{}}{{}}}
+\bibcite{Gao2025Invalidation}{{42}{}{{}}{{}}}
+\bibcite{Takhar2025OpenMemory}{{43}{}{{}}{{}}}
+\bibcite{Zhang2025PointerAnalysis}{{44}{}{{}}{{}}}
+\bibcite{Richards2025SymbolicMRD}{{45}{}{{}}{{}}}
+\providecommand\NAT@force@numbers{}\NAT@force@numbers
+\gdef \@abspage@last{41}

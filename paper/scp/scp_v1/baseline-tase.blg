@@ -1,0 +1,61 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: baseline-tase.aux
+The style file: elsarticle-num.bst
+Database file #1: references.bib
+Database file #2: recent-ccfa-references.bib
+Database file #3: tase-additional-references.bib
+Warning--entry type for "Microsoft2019" isn't style-file defined
+--line 5 of file tase-additional-references.bib
+Warning--entry type for "NSA2022" isn't style-file defined
+--line 13 of file tase-additional-references.bib
+Warning--entry type for "VanderStoep2021" isn't style-file defined
+--line 20 of file tase-additional-references.bib
+Warning--entry type for "rocq" isn't style-file defined
+--line 28 of file tase-additional-references.bib
+Warning--empty year in VanderStoep2021
+Warning--empty pages in wang2025evoc2rust
+Warning--empty pages in shiraishi2024smartc2rust
+Warning--empty year in rocq
+You've used 25 entries,
+            2952 wiz_defined-function locations,
+            829 strings with 10531 characters,
+and the built_in function-call counts, 7553 in all, are:
+= -- 683
+> -- 313
+< -- 4
++ -- 121
+- -- 96
+* -- 533
+:= -- 1036
+add.period$ -- 43
+call.type$ -- 25
+change.case$ -- 30
+chr.to.int$ -- 0
+cite$ -- 29
+duplicate$ -- 248
+empty$ -- 865
+format.name$ -- 114
+if$ -- 1973
+int.to.chr$ -- 0
+int.to.str$ -- 25
+missing$ -- 8
+newline$ -- 113
+num.names$ -- 25
+pop$ -- 218
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 496
+stack$ -- 0
+substring$ -- 141
+swap$ -- 93
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 4
+while$ -- 38
+width$ -- 27
+write$ -- 247
+(There were 8 warnings)

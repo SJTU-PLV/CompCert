@@ -8,6 +8,7 @@
 \citation{Microsoft2019,NSA2022}
 \citation{VanderStoep2021}
 \Newlabel{aff1}{a}
+\Newlabel{aff2}{b}
 \citation{rocq}
 \citation{Yao2026Clight2Rust}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
@@ -33,8 +34,8 @@
 \newlabel{sec:overview@cref}{{[section][3][]3}{[1][4][]4}{}{}{}}
 \citation{Yao2026Clight2Rust}
 \citation{Yao2026Clight2Rust}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces End-to-end \textsc  {Clight2Rust}{} pipeline, adapted from the TASE conference architecture~\cite  {Yao2026Clight2Rust}. The main C-to-Rustlight-to-Rust path is the original system; the lower box identifies journal extensions.}}{5}{figure.1}\protected@file@percent }
-\newlabel{fig:workflow}{{1}{5}{End-to-end \tool {} pipeline, adapted from the TASE conference architecture~\cite {Yao2026Clight2Rust}. The main C-to-Rustlight-to-Rust path is the original system; the lower box identifies journal extensions}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces End-to-end \textsc  {Clight2Rust}{} pipeline, adapted from the TASE conference architecture~\cite  {Yao2026Clight2Rust}. The journal analyses select native representations for eligible allocations or checked-access rewrites for eligible Runtime operations; the remaining operations use the Runtime.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:workflow}{{1}{5}{End-to-end \tool {} pipeline, adapted from the TASE conference architecture~\cite {Yao2026Clight2Rust}. The journal analyses select native representations for eligible allocations or checked-access rewrites for eligible Runtime operations; the remaining operations use the Runtime}{figure.1}{}}
 \newlabel{fig:workflow@cref}{{[figure][1][]1}{[1][5][]5}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}A running pointer example}{5}{subsection.3.1}\protected@file@percent }
 \newlabel{lst:c-example}{{3}{5}{A C function with a dynamic pointer offset}{lstlisting.3}{}}
@@ -110,7 +111,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Allocation-level representation selection}{12}{subsection.6.1}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Static representation decisions. Every native case additionally requires a supported primitive element type and no native/Runtime alias of the same allocation.}}{13}{table.2}\protected@file@percent }
 \newlabel{tab:static-decisions}{{2}{13}{Static representation decisions. Every native case additionally requires a supported primitive element type and no native/Runtime alias of the same allocation}{table.2}{}}
-\newlabel{tab:static-decisions@cref}{{[table][2][]2}{[1][12][]13}{}{}{}}
+\newlabel{tab:static-decisions@cref}{{[table][2][]2}{[1][13][]13}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Required ranges and pointer normalization}{13}{subsection.6.2}\protected@file@percent }
 \newlabel{eq:required-range}{{1}{13}{Required ranges and pointer normalization}{equation.1}{}}
 \newlabel{eq:required-range@cref}{{[equation][1][]1}{[1][13][]13}{}{}{}}
@@ -123,13 +124,13 @@
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Representative transformations observed in generated artifacts.}}{15}{table.3}\protected@file@percent }
 \newlabel{tab:static-examples}{{3}{15}{Representative transformations observed in generated artifacts}{table.3}{}}
 \newlabel{tab:static-examples@cref}{{[table][3][]3}{[1][15][]15}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions.}}{15}{table.4}\protected@file@percent }
-\newlabel{tab:static-coverage}{{4}{15}{Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions}{table.4}{}}
-\newlabel{tab:static-coverage@cref}{{[table][4][]4}{[1][15][]15}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Representative generated code}{15}{subsection.6.4}\protected@file@percent }
 \newlabel{sec:static-examples}{{6.4}{15}{Representative generated code}{subsection.6.4}{}}
 \newlabel{sec:static-examples@cref}{{[subsection][4][6]6.4}{[1][15][]15}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Coverage and conservative fallback}{15}{subsection.6.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions.}}{16}{table.4}\protected@file@percent }
+\newlabel{tab:static-coverage}{{4}{16}{Static-first coverage on the 23-program common performance cohort. The allocation denominator is 23 candidates (five accepted and 18 fallback); access and call entries have separate static-decision denominators and are not dynamic executions}{table.4}{}}
+\newlabel{tab:static-coverage@cref}{{[table][4][]4}{[1][15][]16}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Correctness boundary}{16}{subsection.6.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {7}Checked Runtime Optimizations}{16}{section.7}\protected@file@percent }
 \newlabel{sec:checked-optimizations}{{7}{16}{Checked Runtime Optimizations}{section.7}{}}
@@ -163,7 +164,7 @@
 \newlabel{fig:trust-boundary}{{4}{23}{Evidence chain and trusted boundary. Solid horizontal arrows are implementation stages. The green model is machine checked internally; dashed red arrows are audited and tested correspondence obligations, not proved links}{figure.4}{}}
 \newlabel{fig:trust-boundary@cref}{{[figure][4][]4}{[1][21][]23}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Experimental setup}{23}{subsection.9.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Evidence layers and denominators}{24}{subsection.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Experimental scope}{24}{subsection.9.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Tested correctness and compatibility (RQ1)}{24}{subsection.9.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.4}Execution-time ablation (RQ2--RQ4)}{24}{subsection.9.4}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Geometric-mean slowdown relative to C in three independent full-scale exploratory runs, recomputed on their common 23-program performance cohort. Intervals are paired block-bootstrap 95\% CIs from 10,000 post-analysis resamples.}}{25}{table.7}\protected@file@percent }
@@ -190,11 +191,12 @@
 \citation{Ogawa2025Thrust,Ayoun2025HybridRust,Wagner2025Linearity,Grannan2025PlaceCapabilities,Yang2025AutoVerus}
 \@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Median translation and compilation time in the P0-3H clean-worktree run (690 valid samples per phase across the 23-program performance cohort).}}{29}{table.10}\protected@file@percent }
 \newlabel{tab:compile-costs}{{10}{29}{Median translation and compilation time in the P0-3H clean-worktree run (690 valid samples per phase across the 23-program performance cohort)}{table.10}{}}
-\newlabel{tab:compile-costs@cref}{{[table][10][]10}{[1][28][]29}{}{}{}}
+\newlabel{tab:compile-costs@cref}{{[table][10][]10}{[1][26][]29}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {10}Related Work}{29}{section.10}\protected@file@percent }
 \newlabel{sec:related-work}{{10}{29}{Related Work}{section.10}{}}
 \newlabel{sec:related-work@cref}{{[section][10][]10}{[1][29][]29}{}{}{}}
 \@writefile{toc}{\contentsline {paragraph}{Verified compilation}{29}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Rust semantics and verification}{29}{section*.7}\protected@file@percent }
 \citation{C2Rust,Corrode,Citrus}
 \citation{Emre2021,Ling2022,Zhang2023}
 \citation{Li2024,Emre2023}
@@ -203,7 +205,6 @@
 \citation{Fromherz2024}
 \citation{Stoldt2025RegionOwnership,Gao2025Invalidation,Takhar2025OpenMemory,Zhang2025PointerAnalysis}
 \citation{Richards2025SymbolicMRD}
-\@writefile{toc}{\contentsline {paragraph}{Rust semantics and verification}{30}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{C-to-Rust translation}{30}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Slice-oriented translation and pointer analysis}{30}{section*.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {11}Limitations and Open Proof Obligations}{30}{section.11}\protected@file@percent }
@@ -213,7 +214,7 @@
 \@writefile{toc}{\contentsline {paragraph}{Trusted Runtime invariants}{31}{section*.11}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Optimization proof boundary}{31}{section*.12}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Supported programs}{31}{section*.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Empirical scope}{32}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Empirical scope}{31}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {12}Conclusion}{32}{section.12}\protected@file@percent }
 \bibstyle{elsarticle-num}
 \bibdata{references,recent-ccfa-references,tase-additional-references}
@@ -263,4 +264,4 @@
 \bibcite{Zhang2025PointerAnalysis}{{44}{}{{}}{{}}}
 \bibcite{Richards2025SymbolicMRD}{{45}{}{{}}{{}}}
 \providecommand\NAT@force@numbers{}\NAT@force@numbers
-\gdef \@abspage@last{38}
+\gdef \@abspage@last{37}

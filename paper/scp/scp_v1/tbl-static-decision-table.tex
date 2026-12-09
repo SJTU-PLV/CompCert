@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Static representation decisions.  Every native case additionally
+requires a supported primitive element type and no native/Runtime alias of the
+same allocation.}
+\label{tab:static-decisions}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}
+  >{\hsize=.95\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.15\hsize\raggedright\arraybackslash}X
+  >{\hsize=.90\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+Decision & Evidence required & Generated representation \\
+\midrule
+\code{NativeArrayAccess} & Fixed local array; known allocation and length;
+all uses supported; no escape or incompatible call & Rust array indexing with
+checked integer conversion \\
+\code{NativeReadOnly}\newline\code{SliceAccess} & Read-only, non-escaping parameter; exact
+normalized offset is authorized; required range known & Shared slice indexing
+in the callee \\
+\code{NativeReadOnly}\newline\code{SliceCall} & Direct compatible call; known caller
+allocation and base offset;
+\cref{eq:call-range} holds at every call site & \code{\&a[..]} or
+\code{\&a[B..]} \\
+\code{RuntimeFallback} & Missing or conflicting evidence, including
+unknown origin/effect, escape, alias, cast, overflow, or unknown range &
+Existing checked \Ptr{} path \\
+\bottomrule
+\end{tabularx}
+\end{table}

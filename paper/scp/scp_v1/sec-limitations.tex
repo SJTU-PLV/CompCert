@@ -1,0 +1,66 @@
+\section{Limitations and Open Proof Obligations}
+\label{sec:limitations}
+
+The evaluation-specific threats in \cref{sec:evaluation} concern sampling,
+environment control, and benchmark representativeness.  This section collects
+the distinct semantic and implementation boundaries.
+
+\paragraph{No end-to-end preservation theorem}
+The Clight-to-Rustlight functions are defined in Rocq, but there is no source
+and target state relation or simulation proof for them.  Rustlight printing,
+OCaml eligibility checks, rustc, FFI wrappers, and the Runtime lie outside a
+connected theorem.  Some broader Rust frontend files in the repository also
+contain admitted lemmas; their existence does not prove this reverse
+translation.
+
+\paragraph{Trusted Runtime invariants}
+Heap owners combine \code{Rc}, \code{RefCell}, and a shared borrow flag;
+Borrowed and Erased owners ultimately manipulate raw addresses.  Correctness
+requires the source allocation to remain live, lengths to describe the actual
+object, alignment and initialized valid bit patterns to hold, and aliases of
+one allocation to share compatible borrow state.  These facts are not all
+encoded in \Ptr{}'s Rust type.  In particular, Borrowed lifetimes can outlive
+their source if the translator is wrong, an Erased typed view cannot establish
+a valid $T$ bit pattern merely by checking bytes and alignment, and a generic
+write path must not mutate genuinely read-only storage.  Pointer--integer
+round trips do not recover allocation provenance.
+
+\paragraph{Optimization proof boundary}
+The machine-checked result in \cref{sec:refinement} is a local refinement of an
+abstract fused-access model, conditional on capture silence and the stated
+Runtime correspondence assumptions. It does not prove the OCaml eligibility
+checker equivalent to the Rocq judgment, formalize Rust closure elaboration or
+unwinding, or verify the Runtime implementation. Static-first selection and
+scoped structure mutation have analysis records and regression tests but no
+machine-checked soundness or refinement theorem.
+
+\paragraph{Supported programs}
+The translator covers a useful Clight subset but rejects unsupported lvalues
+and statements.  General symbolic ranges, complex CFG joins, recursive or
+indirect call summaries, cross-function mutable slices, concurrent accesses,
+arbitrary casts, union validity, and complex callback/FFI behavior are not
+established.  \code{vmach} concretely exposes the provenance boundary and also
+contains source undefined behavior.  A complete Split Tree and StaticSplit are
+not implemented; the conservative audit found no real-suite hit for the
+prototype subset.
+
+\paragraph{Empirical scope}
+The submission artifact defines the benchmark set as 24 tracked top-level
+sources: 23 agree with C on the tested inputs and \code{vmach} is the documented
+failure.  The historical archives are compared only on their common 23-program
+cohort; the Artifact Guide records the additional-source and expected-set audit.
+Fixed inputs are insufficient to characterize all C software, and the successful
+cases establish tested agreement only.  All three full-scale performance runs
+are exploratory and subject to background-load effects, while external-process
+batching includes startup and I/O.  Broader applications, multiple inputs and
+platforms, controlled replication, and multi-run symbolized profiling or
+hardware-counter attribution remain necessary before generalizing the reported
+magnitudes.
+
+The TASE paper's 1.70$\times$ arithmetic-mean overhead is also not a directly
+comparable baseline.  Its exact Runtime revision and sample-level records are
+unavailable, and its protocol and optimization records are insufficient for
+an equal-condition reconstruction.  These gaps do not show that the historical
+measurements are erroneous, but they preclude attributing the difference from
+the present roughly 9$\times$ geometric-mean slowdown to a compiler or Runtime
+regression.

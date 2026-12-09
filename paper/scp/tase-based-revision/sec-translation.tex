@@ -34,10 +34,9 @@ directly. A dereference becomes a checked \code{load}; an assignment through a
 pointer becomes \code{store}; pointer addition/subtraction produces an offset
 view; fields first identify the base place or loaded aggregate. The following
 algorithm is retained from the conference exposition~\cite{Yao2026Clight2Rust}.
-It is explanatory
-pseudocode: constructor spellings such as \code{Rmethod} abbreviate the actual
-Rustlight AST and should not be read as a verbatim extraction of the Rocq
-implementation.
+It is explanatory pseudocode: names such as \code{Rmethod} stand for the
+corresponding Rustlight constructors, while the Rocq implementation also
+handles the omitted cases and translation environment.
 
 \begin{algorithm}[t]
 \caption{Core recursive structure of expression translation, adapted from the

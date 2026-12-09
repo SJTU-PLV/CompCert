@@ -1,0 +1,73 @@
+\section{Implementation}
+\label{sec:impl}
+
+Our implementation is integrated into the CompCert framework. It consists of a formal specification in Rocq, defining the translation logic from Clight to Rustlight, and an OCaml/Rust backend that synthesizes executable source code. 
+
+% \subsection{Semantics and Specification}
+
+% The formal verification relies on two key components: the target language definition and the translation relation.
+
+% \subsubsection{Target Semantics (Rustlight).}
+% We target \textbf{Rustlight}, a formalized intermediate representation of Safe Rust developed by Wu et al. Rustlight models the core ownership and borrowing mechanisms of Rust, providing a semantic foundation for our translation. It defines the abstract syntax for Rust items (structs, functions, enums) and statements. Our contribution lies in adapting the \texttt{Clight} memory model to match Rustlight's type system, specifically mapping CompCert's block-offset pointers to Rustlight's abstract references.
+
+\subsection{Translation Logic}
+The Rocq module \texttt{Clight2Rustlight.v} defines the core translation from
+Clight to Rustlight. Its \texttt{trans\_program} function traverses the Clight
+AST.
+\begin{itemize}
+    \item \textbf{Type Translation:} We define a mapping $\tau_c \to \tau_r$.
+    The baseline maps pointer-relevant array accesses through \texttt{Ptr<T>}
+    and maps C structures to Rust structures. The journal Static-first pass may
+    select a fixed primitive array or a read-only slice after separate
+    allocation and range checks; this is not a production Split Tree analysis.
+    \item \textbf{Statement Translation:} The translation recursively converts C statements. Critical operations such as pointer dereferencing (\texttt{*p}) and arithmetic (\texttt{p+i}) are lowered into method calls on our \texttt{Ptr<T>} abstraction (e.g., \texttt{ptr\_load}, \texttt{ptr\_offset}).
+    \item \textbf{Dynamic rejection of selected invalid accesses:} The
+    translation is intended for defined executions of its supported Clight
+    subset. Within the Runtime's modeled owner representations, \texttt{Ptr<T>}
+    checks selected conditions such as null dereference, element or byte-range
+    bounds, and dynamic-borrow conflicts, and panics when those checks fail.
+    These checks can prevent some invalid accesses from reaching a raw memory
+    operation; they do not detect every form of C undefined behavior or prove
+    memory safety for the complete translation pipeline.
+\end{itemize}
+
+% \subsection{Proof Strategy}
+
+% The ultimate goal of our formalization is to prove a \textbf{semantic preservation theorem}, asserting that if a source Clight program behaves safely, the generated Rustlight program exhibits equivalent behavior.
+
+% \subsubsection{Simulation Relation.}
+% We formulate the correctness proof as a forward simulation between the execution traces of Clight and Rustlight.
+% $$
+% \forall S, S', T. \quad (S \xrightarrow{C} S') \land \text{match}(S, T) \implies \exists T'. (T \xrightarrow{R} T') \land \text{match}(S', T')
+% $$
+% Here, $\text{match}(S, T)$ represents the invariant that memory states in Clight (blocks and offsets) are consistently represented by the \texttt{Ptr} values and memory snapshots in Rustlight.
+
+% \subsubsection{Current Status.}
+% In the current version of \textbf{Clight2Rustlight}, the definitions of syntax, semantics, and the translation functions are fully mechanized in Coq. The simulation proofs and the specific lemmas regarding memory injection are currently admitted (\texttt{Admitted} in Coq). The rigorous definition of these properties serves as a specification for our implementation, ensuring that the algorithmic design (Chapter \ref{sec:algorithm}) is theoretically sound, even though the complete machine-checked proof is left for future work.
+
+\subsection{Printing and Runtime Support}
+\label{ssec:print-runtime}
+
+A significant portion of our contribution is the bridge between the formalized AST and the actual compiling Rust code. This is handled by the OCaml printers and the Rust runtime library.
+
+\subsubsection{The OCaml Printers.}
+We implement the code generation in OCaml files \texttt{PrintRustlight.ml} and \texttt{PrintRustsyntax.ml}.
+\begin{itemize}
+    \item \textbf{Syntactic Sugar \& Control Flow:} Since Rustlight is a simplified IR, the printer reconstructs idiomatic Rust syntax. It handles the conversion of C-style `for' loops into Rust `loop' or `while' constructs and manages the lexical scoping of variables to satisfy Rust's liveness requirements.
+    \item \textbf{Initialization Consumption:} Safe Rust requires all variables to be initialized. \texttt{PrintRustsyntax.ml} implements a ``consumption algorithm'' for struct and array initialization. It topologically sorts field initializers to match Rust's struct literal syntax (\texttt{Struct \{ field: val, ... \}}) and generates \texttt{Default::default()} for unspecified fields to mimic C's zero-initialization behavior.
+    \item \textbf{Standard Library Wrappers:} The generated Rust code calls Runtime wrappers (and macros) with safe Rust call signatures for common C library functions such as \texttt{qsort}, \texttt{bsearch}, \texttt{printf}, and \texttt{scanf}. Their implementations form part of the trusted FFI boundary. For instance, \texttt{qsort} is translated into a generic function that takes a closure, bridging the gap between C function pointers and Rust traits.
+\end{itemize}
+
+\subsubsection{The Runtime Library.}
+The generated code links against a handwritten runtime library (\texttt{runtime/}), which provides the concrete implementation of the primitives assumed in the formalization.
+
+\begin{itemize}
+    \item \textbf{Pointer Implementation (\texttt{ptr.rs}):} This file implements the \texttt{Ptr<T>} struct discussed in Section \ref{sec:algorithm}. It uses \texttt{unsafe} internally to perform raw pointer arithmetic and casts (e.g., casting \texttt{*mut u8} to \texttt{*mut T}) while exposing safe Rust method signatures to generated code. It is a trusted boundary that dynamically checks selected owner, borrow, element-range, and byte-range conditions. Correct raw-pointer lifetimes, layouts, valid bit patterns, and several cast/FFI obligations are not established merely by those safe signatures.
+    \item \textbf{FFI and Callbacks (\texttt{callback.rs}):} To support C-style callbacks (e.g., in \texttt{qsort}), we implement a \texttt{CallbackSlot} mechanism. Since Rust closures cannot be directly cast to C function pointers, a thread-local slot temporarily holds the closure while a static trampoline is passed to the C side. Correct callback use relies on the Runtime's slot-lifetime and reentrancy preconditions; this mechanism belongs to the trusted FFI boundary rather than to the proved core translation.
+\end{itemize}
+
+This split architecture combines a Rocq-defined translation with an OCaml
+printer and a handwritten Rust Runtime. The definition is machine-checked for
+well-typedness by Rocq, but neither the printer nor the end-to-end translation
+is formally verified.
+

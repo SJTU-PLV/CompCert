@@ -56,8 +56,9 @@ than a proof that every constructor precondition is satisfied.
 
 \subsection{Critical pointer cases}
 
-The following three sequences are retained from the conference paper because
-they explain why the Runtime exists independently of later optimizations.
+The three cases below require the pointer representation to preserve shared
+allocation identity, distinguish a logical offset from the allocation owner,
+and keep heap storage alive across source-level scopes.
 
 \subsubsection{Mutable aliasing}
 

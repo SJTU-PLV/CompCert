@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  9 DEC 2026 10:50
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  10 DEC 2026 00:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -923,7 +923,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 91.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 96.
 
  (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
@@ -931,7 +931,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 91.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 96.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -982,18 +982,18 @@ File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 ) [5])
 (./sec-translation.tex [6]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 44.
+put line 43.
  [7]) (./sec-runtime.tex [8] (./tbl-ptr-owners.tex)
-[9] [10] [11]) (./sec-static-first-source.tex (./tbl-static-decision-table.tex
-[12]) [13] (./tbl-static-range-algorithm.tex) [14] (./tbl-static-examples.tex)
-(./tbl-static-coverage.tex) [15]) (./sec-checked-optimizations-source.tex
-[16] (./tbl-fused-conversions.tex) [17] [18])
-(./sec-refinement-boundary-source.tex [19]
+[9] [10] [11]) (./sec-static-first-source.tex [12]
+(./tbl-static-decision-table.tex) [13] (./tbl-static-range-algorithm.tex)
+[14] (./tbl-static-examples.tex) (./tbl-static-coverage.tex) [15])
+(./sec-checked-optimizations-source.tex [16] (./tbl-fused-conversions.tex
+[17]) [18] [19]) (./sec-refinement-boundary-source.tex [20]
 Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmss' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
- [20]
+
 (./tbl-theorem-correspondence.tex) (./fig-trust-boundary.tex))
 (./sec-evaluation-source.tex [21] [22] [23] (./tbl-six-variant-results.tex)
 [24] (./fig-performance-ablation.tex) [25] (./tbl-benchmark-performance.tex)
@@ -1022,48 +1022,48 @@ Underfull \hbox (badness 2073) in paragraph at lines 26--26
 \T1/cmr/m/n/9 (+20) gre-gate drop, and owner-
  []
 
-) [26] [27] (./tbl-compile-costs.tex) [28]
-Underfull \hbox (badness 10000) in paragraph at lines 222--225
+) (./tbl-compile-costs.tex) [26] [27] [28]
+Underfull \hbox (badness 10000) in paragraph at lines 217--220
 \T1/cmtt/m/n/9 . . /Compcert-[]p03h-[]controlled / .experiments /
  []
 
-) (./sec-related-work-source.tex [29]) (./sec-limitations-source.tex [30]
-[31]) (./sec-conclusion.tex [32])
-Underfull \hbox (badness 10000) in paragraph at lines 109--115
+) (./sec-related-work-source.tex [29]) (./sec-limitations-source.tex [30])
+(./sec-conclusion.tex [31])
+Underfull \hbox (badness 10000) in paragraph at lines 114--120
 []$\T1/cmtt/m/n/10 https : / / github . com / SJTU-[]PLV / CompCert / tree/$
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 115--122
+Underfull \hbox (badness 10000) in paragraph at lines 120--127
 []$\T1/cmtt/m/n/10 https : / / github . com / SJTU-[]PLV / CompCert / tree/$
  []
 
-(./main.bbl [33]
-Underfull \hbox (badness 10000) in paragraph at lines 17--21
+[32] (./main.bbl
+Underfull \hbox (badness 10000) in paragraph at lines 18--22
 \T1/cmr/m/n/10 (+20) URL []$\T1/cmtt/m/n/10 https : / / security . googleblog .
  com / 2021 / 04 /
  []
 
-[34]
-Underfull \hbox (badness 2478) in paragraph at lines 135--137
+[33] [34]
+Underfull \hbox (badness 2478) in paragraph at lines 136--138
 []\T1/cmr/m/n/10 (+20) J. Sharp, Cor-rode: C to Rust trans-la-tor, []$\T1/cmtt/
 m/n/10 https : / / github . com /
  []
 
-[35] [36] [37]) [38] (./main.aux)
+[35] [36]) [37] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: CDF3E4E1ED02C089484DEBED32BD7394;9716.
+(rerunfilecheck)             Checksum: 5F8CA08472809229623DB98BFE0F574B;9640.
  ) 
 Here is how much of TeX's memory you used:
- 30174 strings out of 467525
- 558935 string characters out of 5418982
- 1333966 words of memory out of 5000000
- 57905 multiletter control sequences out of 15000+600000
- 668662 words of font info for 278 fonts, out of 8000000 for 9000
+ 30175 strings out of 467525
+ 558938 string characters out of 5418982
+ 1333346 words of memory out of 5000000
+ 57906 multiletter control sequences out of 15000+600000
+ 668722 words of font info for 278 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,13n,94p,1001b,1284s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
@@ -1102,10 +1102,10 @@ per/sfti1000.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-supe
 r/sftt0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-super/
 sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sf
 tt1000.pfb>
-Output written on main.pdf (38 pages, 758599 bytes).
+Output written on main.pdf (37 pages, 759459 bytes).
 PDF statistics:
- 1011 PDF objects out of 1200 (max. 8388607)
- 882 compressed objects within 9 object streams
+ 1001 PDF objects out of 1200 (max. 8388607)
+ 873 compressed objects within 9 object streams
  314 named destinations out of 1000 (max. 500000)
  88479 words of extra memory for PDF output out of 89155 (max. 10000000)
 

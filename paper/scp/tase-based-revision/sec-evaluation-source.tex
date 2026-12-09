@@ -6,10 +6,10 @@ Rust configurations to separate representation selection, scoped structure
 updates, and checked access fusion.  The experiments answer five questions:
 \textbf{RQ1}, how many programs translate, compile, and agree with C on the
 tested inputs?  \textbf{RQ2}, how do the optimization combinations affect
-execution time?  \textbf{RQ3}, how much of the observed change is associated
-with fused access?  \textbf{RQ4}, is the direction and magnitude reproduced by
-an independent full-scale run?  \textbf{RQ5}, what translation and compilation
-costs accompany the configurations?
+execution time?  \textbf{RQ3}, what static and sampled execution evidence links
+the observed changes to fused access?  \textbf{RQ4}, is the direction and
+magnitude reproduced by an independent full-scale run?  \textbf{RQ5}, what
+translation and compilation costs accompany the configurations?
 
 \subsection{Experimental setup}
 
@@ -57,19 +57,16 @@ bootstrap resamples of complete seven-implementation blocks within each
 benchmark; the configuration's lower bootstrap count did not determine the
 reported post-analysis intervals.
 
-\subsection{Evidence layers and denominators}
+\subsection{Experimental scope}
 
-We keep four evidence layers separate.  First, tested compatibility concerns
-24 tracked top-level C programs and fixed inputs: 23 agree with C and
-\code{vmach} remains a failure.  Second, performance concerns only the common
-23 successful programs and three full-scale but exploratory runs.  Third,
-Static-first coverage replays compiler diagnostics over those 23 programs and
-counts allocation candidates, access decisions, and call sites with separate
-denominators; its additional positive and fallback programs are synthetic
-regression tests, not performance or external-validity samples.  Fourth, the
-targeted profiling study observes four representative executions and is used
-only to test mechanism hypotheses against the existing ablation.  It neither
-adds benchmark samples nor turns static occurrences into dynamic frequencies.
+The correctness check covers 24 tracked top-level C programs on fixed inputs:
+23 agree with C and \code{vmach} remains a failure. Execution-time comparisons
+use the 23 programs common to all three exploratory runs. The Static-first
+coverage audit reports allocation candidates, access decisions, and call sites
+within that cohort; synthetic regression tests are reported separately and do
+not enlarge it. The four-program profiling study tests mechanism hypotheses
+only: its samples are not added to the benchmark results, and static occurrence
+counts are not interpreted as dynamic frequencies.
 
 \subsection{Tested correctness and compatibility (RQ1)}
 
@@ -121,15 +118,13 @@ record proves that this exact invocation produced the published table.  The
 paper also states C \code{-O2}, whereas the repository driver had changed to
 \code{-O3} before the table entered Git history.
 
-Runtime provenance is likewise incomplete.  The conference-era
-\code{ptr.rs} was not tracked by Git, later went missing, and was reconstructed
-from a historical blob and recorded patches.  This recovers an observed
-Runtime lineage, not the exact source or binary used for the measurements.
-The present experiments instead bind source, Runtime, configuration, and raw
-samples to frozen artifacts.  We therefore make no claim that the old-to-new
-numeric difference is a true regression, that Runtime recovery caused it, or
-that the present optimizations outperform the TASE implementation under equal
-conditions.
+The exact conference Runtime revision is also unavailable because
+\code{ptr.rs} was not tracked with the published measurements. Repository
+history permits a plausible reconstruction, documented in the artifact, but
+does not identify the exact source or binary used for the table. The present
+experiments instead bind source, Runtime, configuration, and raw samples to
+frozen artifacts. We therefore neither treat the numeric difference as a
+regression nor claim an equal-condition speedup over the TASE implementation.
 
 \input{fig-performance-ablation}
 

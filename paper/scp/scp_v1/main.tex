@@ -1,0 +1,151 @@
+\documentclass[preprint,10pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.multipart}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\journal{Science of Computer Programming}
+\biboptions{sort&compress}
+
+\newcommand{\Ptr}{\texttt{Ptr<T>}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tool}{\textsc{Clight2Rust}}
+\newcommand{\Runtime}{\textsc{Runtime}}
+\newcommand{\yes}{\textsf{yes}}
+\newcommand{\partialmark}{\textsf{conditional}}
+\newcommand{\nomark}{\textsf{no}}
+
+\definecolor{codeblue}{RGB}{35,80,140}
+\definecolor{codegreen}{RGB}{0,105,65}
+\definecolor{codegray}{RGB}{247,247,247}
+\definecolor{codepurple}{RGB}{145,30,175}
+\definecolor{backcolour}{RGB}{250,250,250}
+\lstdefinestyle{mystyle}{backgroundcolor=\color{backcolour},
+  commentstyle=\color{codegreen},keywordstyle=\color{codeblue}\bfseries,
+  numberstyle=\tiny\color{gray},stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\scriptsize,breaklines=true,captionpos=b,
+  keepspaces=true,numbers=none,showstringspaces=false,tabsize=2,
+  frame=single,framesep=3pt,rulecolor=\color{black!30}}
+\lstset{style=mystyle}
+\lstdefinelanguage{Rust}{morekeywords={fn,let,mut,match,if,else,return,pub,
+  struct,impl,trait,enum,use,mod,crate,self,super,as,dyn,static,const,unsafe,
+  extern,type,where,move,ref,continue,break,loop,for,while,in,true,false},
+  sensitive=true,morecomment=[l]{//},morecomment=[s]{/*}{*/},morestring=[b]"}
+\lstdefinelanguage{Coq}{morekeywords={Inductive,Type,Definition,Fixpoint,
+  match,with,end,forall,exists,Prop,Set,return,let,in},sensitive=true,
+  morecomment=[s]{(*}{*)},morestring=[b]"}
+
+\begin{document}
+\begin{frontmatter}
+\title{Clight2Rust: Translating a Subset of C into Safe Rust with a Small
+Trusted Runtime and Conservative Optimizations\tnoteref{tase}}
+\tnotetext[tase]{This article extends the authors' TASE 2026 conference paper,
+\emph{Clight2Rust: Translating a Subset of C into Safe Rust with a Small
+Trusted Runtime}. The original translation and Runtime remain the technical
+foundation; the journal extensions are identified explicitly in the
+Introduction.}
+
+\author[aff1]{Dongwen Yao}
+\author[aff1]{Jinhua Wu}
+\author[aff1]{Yuting Wang\corref{cor1}}
+\cortext[cor1]{Corresponding author}
+\ead{yuting.wang@sjtu.edu.cn}
+\affiliation[aff1]{organization={John Hopcroft Center for Computer Science,
+School of Computer Science, Shanghai Jiao Tong University},city={Shanghai},
+postcode={200240},country={China}}
+
+\begin{abstract}
+Translating C into Rust requires reconciling C's permissive pointer arithmetic,
+aliasing, and lifetime conventions with Rust's ownership and borrowing rules.
+We present Clight2Rust, a lightweight framework that targets CompCert's Clight
+intermediate language and defines a bottom-up translation into the Rustlight
+intermediate representation in Rocq. Rustlight is then printed as Rust and
+linked with a small trusted Runtime. Its central \Ptr{} abstraction separates
+allocation identity, logical offset, and accessible range, allowing generated
+code to express C pointer operations through checked \code{load}, \code{store},
+\code{offset}, and \code{cast} operations while confining raw-pointer and FFI
+operations to the Runtime boundary. Compared with the conference version, this
+journal article introduces several optimizations to reduce the overhead of the
+pointer Runtime. These optimizations use native Rust data structures when
+possible and simplify pointer and structure accesses in other cases, while
+retaining the original Runtime for unsupported cases. We also use Rocq to
+examine whether the optimized pointer operations preserve the behavior of the
+original translation, and establish a correctness result under explicitly
+stated conditions. Across 24 tracked benchmarks, 23 agree with the reference C
+execution and \code{vmach} remains a documented provenance failure. Three
+full-scale exploratory runs on the common 23-program cohort put the combined
+translation at 8.881--9.020 times C execution time and reduce geometric-mean
+time by 36.74--37.59\% relative to the Runtime-only baseline.
+\end{abstract}
+\begin{keyword}
+C-to-Rust translation \sep CompCert Clight \sep Rust ownership \sep
+checked pointer runtime \sep static analysis \sep refinement
+\end{keyword}
+\end{frontmatter}
+
+\input{tase-core}
+\input{tase-implementation}
+\input{sec-journal-static-first}
+\input{sec-journal-checked-optimizations}
+\input{sec-journal-refinement}
+\input{sec-evaluation}
+\input{sec-limitations}
+
+\section{Conclusion}
+\label{sec:concl}
+Clight2Rust translates the supported Clight subset through Rustlight and a
+small checked Runtime whose \Ptr{} abstraction retains allocation identity,
+offset, and bounds.  This journal extension preserves that Runtime-first
+foundation while adding conservative native representation selection, scoped
+structure updates, and fused checked accesses with complete Runtime fallback.
+The capture-aware Rocq model proves a conditional refinement for the fused
+store at its stated abstraction boundary; it is not an end-to-end correctness
+proof of the compiler or Rust Runtime.  Across the common 23-program cohort,
+three exploratory runs reduce geometric-mean time by 36.74--37.59\% relative
+to Runtime-only, although the combined output remains 8.881--9.020 times C.
+Future work includes broader library support, verified connections between the
+translation, printer, and Runtime, and stronger static reasoning for mutable
+regions; general Split Trees are not implemented in the current production
+pipeline.
+
+\section*{Data and code availability}
+The submission artifact is available at the immutable commit
+{\footnotesize\url{https://github.com/SJTU-PLV/CompCert/tree/2ac7e7b974340aadb510940dfad0b112fd3ca33b}}.
+The historical performance implementation is preserved at
+{\footnotesize\url{https://github.com/SJTU-PLV/CompCert/tree/381a7233bdf0543752e3803dd115d88094c6bdde}}.
+Raw performance archives will be supplied as reviewer supplementary material.
+
+\section*{Funding}
+This research received no external funding.
+\section*{CRediT authorship contribution statement}
+\textbf{Dongwen Yao:} Conceptualization, Methodology, Software, Formal
+analysis, Investigation, Validation, Data curation, Visualization, Writing --
+original draft, Writing -- review \& editing. \textbf{Jinhua Wu:} Supervision,
+Writing -- review \& editing. \textbf{Yuting Wang:} Supervision, Writing --
+review \& editing.
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work reported
+in this paper.
+\section*{Declaration of generative AI and AI-assisted technologies in the
+manuscript preparation process}
+During the preparation of this manuscript, the authors used OpenAI ChatGPT and
+Codex to assist with software development, technical analysis, manuscript
+drafting, language editing, and LaTeX preparation. The authors reviewed and
+revised the AI-assisted outputs and take full responsibility for the final
+content of the manuscript, the implementation, experimental results, and
+scientific conclusions.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references,recent-ccfa-references,tase-additional-references}
+\end{document}

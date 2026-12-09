@@ -7,29 +7,30 @@
 
 \bibitem{Microsoft2019}
 M.~Miller, Trends, challenges, and strategic shifts in the software
-  vulnerability mitigation landscape (2019).
+  vulnerability mitigation landscape, presentation at BlueHat IL, 7 February
+  2019 (2019).
 
 \bibitem{NSA2022}
 {National Security Agency}, Software memory safety, cybersecurity Information
-  Sheet (2022).
+  Sheet, 10 November 2022 (2022).
 
 \bibitem{VanderStoep2021}
-J.~Vander~Stoep, S.~H. Zhang,
+J.~Vander~Stoep, S.~Hines,
   \href{https://security.googleblog.com/2021/04/rust-in-android-platform.html}{{Rust}
-  in the {Android} platform}, Google Security Blog (2021).
+  in the {Android} platform}.
 \newline\urlprefix\url{https://security.googleblog.com/2021/04/rust-in-android-platform.html}
 
 \bibitem{rocq}
 {The Rocq Development Team}, \href{https://rocq-prover.org/}{The {Rocq}
-  Prover}, Inria (2024).
+  prover}.
 \newline\urlprefix\url{https://rocq-prover.org/}
 
 \bibitem{Yao2026Clight2Rust}
 D.~Yao, J.~Wu, Y.~Wang, {Clight2Rust}: Translating a subset of {C} into safe
   {Rust} with a small trusted runtime, in: Theoretical Aspects of Software
-  Engineering: 20th International Symposium, {TASE} 2026, Shanghai, China, July
+  Engineering: 20th International Symposium, TASE 2026, Shanghai, China, July
   4--6, 2026, Proceedings, Vol. 16697 of Lecture Notes in Computer Science,
-  Springer Nature Switzerland, 2027, pp. 55--72.
+  Springer Nature Switzerland, 2026, pp. 55--72.
 \newblock \href {https://doi.org/10.1007/978-3-032-30693-7_4}
   {\path{doi:10.1007/978-3-032-30693-7_4}}.
 
@@ -75,7 +76,7 @@ J.~Wu, Y.~Wang, L.~Yu, L.~Meng,
 \bibitem{Jung2017}
 R.~Jung, J.-H. Jourdan, R.~Krebbers, D.~Dreyer, {RustBelt}: Securing the
   foundations of the {Rust} programming language, Proceedings of the ACM on
-  Programming Languages 2~(POPL) (2017).
+  Programming Languages 2~(POPL) (2018).
 \newblock \href {https://doi.org/10.1145/3158154} {\path{doi:10.1145/3158154}}.
 
 \bibitem{Weiss2019}
@@ -194,39 +195,42 @@ T.~Zhou, Z.~Zhang, H.~Lin, S.~Jha, M.~Christodorescu, K.~Levchenko,
 \newline\urlprefix\url{https://arxiv.org/abs/2503.12511}
 
 \bibitem{farrukh2025safetrans}
-M.~Farrukh, S.~Shah, B.~Coskun, M.~Polychronakis,
+M.~Farrukh, B.~Coskun, T.~Palit, M.~Polychronakis,
   \href{https://arxiv.org/abs/2505.10708}{{SafeTrans}: Llm-assisted
   transpilation from {C} to {Rust}} (2025).
 \newblock \href {http://arxiv.org/abs/2505.10708} {\path{arXiv:2505.10708}}.
 \newline\urlprefix\url{https://arxiv.org/abs/2505.10708}
 
 \bibitem{sim2025lac2r}
-H.~Sim, H.~Cho, Y.~Go, Z.~Fu, A.~Shokri, B.~Ravindran,
-  \href{https://arxiv.org/abs/2505.15858}{Large language model-powered agent
-  for {C} to {Rust} code translation} (2025).
+H.~Sim, H.~Cho, Y.~Go, S.~A.~K. Zarkouei, Z.~Fu, A.~Shokri, B.~Ravindran,
+  \href{https://arxiv.org/abs/2505.15858}{Search-based multi-trajectory
+  refinement for safe {C}-to-{Rust} translation with large language models}
+  (2025).
 \newblock \href {http://arxiv.org/abs/2505.15858} {\path{arXiv:2505.15858}}.
 \newline\urlprefix\url{https://arxiv.org/abs/2505.15858}
 
 \bibitem{shiraishi2024smartc2rust}
-M.~Shiraishi, Y.~Cao, T.~Shinagawa,
-  \href{https://arxiv.org/abs/2409.10506}{{SmartC2Rust}: Iterative,
-  feedback-driven {C}-to-{Rust} translation via large language models for
-  safety and equivalence} (2024).
-\newblock \href {http://arxiv.org/abs/2409.10506} {\path{arXiv:2409.10506}}.
-\newline\urlprefix\url{https://arxiv.org/abs/2409.10506}
+M.~Shiraishi, Y.~Cao, T.~Shinagawa, {SmartC2Rust}: Iterative, feedback-driven
+  {C}-to-{Rust} translation via large language models for safety and
+  equivalence, in: Proceedings of the 48th International Conference on Software
+  Engineering, 2026.
+\newblock \href {https://doi.org/10.1145/3744916.3773259}
+  {\path{doi:10.1145/3744916.3773259}}.
 
 \bibitem{luo2025irene}
 F.~Luo, K.~Ji, C.~Gao, S.~Gao, J.~Feng, K.~Liu, X.~Xia, M.~R. Lyu,
   \href{https://arxiv.org/abs/2508.06926}{Integrating rules and semantics for
-  llm-based {C}-to-{Rust} translation} (2025).
+  llm-based {C}-to-{Rust} translation}, accepted in ICSME 2025 Industry Track
+  (2025).
 \newblock \href {http://arxiv.org/abs/2508.06926} {\path{arXiv:2508.06926}}.
 \newline\urlprefix\url{https://arxiv.org/abs/2508.06926}
 
 \bibitem{bai2025rustassure}
-Y.~Bai, T.~Palit, \href{https://arxiv.org/abs/2510.07604}{{RustAssure}:
-  Differential symbolic testing for llm-transpiled {C}-to-{Rust} code} (2025).
-\newblock \href {http://arxiv.org/abs/2510.07604} {\path{arXiv:2510.07604}}.
-\newline\urlprefix\url{https://arxiv.org/abs/2510.07604}
+Y.~Bai, T.~Palit, {RustAssure}: Differential symbolic testing for
+  llm-transpiled {C}-to-{Rust} code, in: 2025 40th IEEE/ACM International
+  Conference on Automated Software Engineering (ASE), 2025, pp. 534--546.
+\newblock \href {https://doi.org/10.1109/ASE63991.2025.00051}
+  {\path{doi:10.1109/ASE63991.2025.00051}}.
 
 \bibitem{cai2025rustmap}
 X.~Cai, J.~Liu, X.~Huang, Y.~Yu, H.~Wu, C.~Li, B.~Wang, I.~N.~B. Yusuf,
@@ -245,10 +249,11 @@ Z.~Yuan, W.~Mao, Z.~Chen, X.~Shang, C.~Wang, Y.~Lou, X.~Peng,
 
 \bibitem{wang2025evoc2rust}
 C.~Wang, T.~Yu, B.~Shen, J.~Wang, D.~Chen, W.~Zhang, Y.~Shi, C.~Xie, X.~Gu,
-  \href{https://arxiv.org/abs/2508.04295}{{EvoC2Rust}: A skeleton-guided
-  framework for project-level {C}-to-{Rust} translation} (2025).
-\newblock \href {http://arxiv.org/abs/2508.04295} {\path{arXiv:2508.04295}}.
-\newline\urlprefix\url{https://arxiv.org/abs/2508.04295}
+  {EvoC2Rust}: A skeleton-guided framework for project-level {C}-to-{Rust}
+  translation, in: 2026 IEEE/ACM 48th International Conference on Software
+  Engineering: Software Engineering in Practice, 2026.
+\newblock \href {https://doi.org/10.1145/3786583.3786856}
+  {\path{doi:10.1145/3786583.3786856}}.
 
 \bibitem{Fromherz2024}
 A.~Fromherz, J.~Protzenko, \href{https://arxiv.org/abs/2412.15042}{Compiling
