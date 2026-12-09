@@ -1,0 +1,34 @@
+\section{Conclusion}
+
+\tool{} is first and foremost a Clight-to-Rust translation framework. It uses
+CompCert's Clight as a precise source language, defines an executable
+Clight-to-Rustlight pass in Rocq, prints Rustlight as Rust, and links generated
+programs with a checked \Ptr{} Runtime that represents allocation identity,
+offset, range, and dynamic borrowing. This baseline supports pointer patterns
+that cannot be justified as independent native Rust references by a lightweight
+local analysis.
+
+The journal extensions improve that existing architecture in two complementary
+ways. Static-first selection replaces a complete allocation by a native array
+or read-only slice only when its evidence is sufficient. Scoped field updates
+and fused checked accesses instead retain the Runtime representation while
+reducing avoidable copies and temporary owner operations. The capture-aware
+model shows that the store fusion is conditional on evaluation and capture
+behavior, and machine-checks the corresponding local refinement under explicit
+premises.
+
+Strict regression testing reports agreement for 23 of 24 tracked programs;
+\code{vmach} documents the unresolved pointer/integer provenance boundary.
+Three exploratory ablations show repeatable reductions relative to the current
+Runtime-only implementation, but generated Rust remains substantially slower
+than C for this benchmark cohort. These results support the usefulness of the
+extensions without replacing the paper's main contribution: a complete,
+inspectable translation path with a conservative checked fallback.
+
+The most important future work is to connect the executable Rocq translation,
+Rustlight semantics, printer, and concrete Runtime with an end-to-end
+preservation argument. Richer range and alias analyses, mutable slice
+specialization, concurrency-aware owners, and support for provenance patterns
+such as \code{vmach} are further extensions; StaticSplit remains future work,
+not an implemented result of the present system.
+

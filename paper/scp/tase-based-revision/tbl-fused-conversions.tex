@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\caption{Three distinct fused conversions. Code is schematic; matching is
+performed over Rustlight structure, not printed strings.}
+\label{tab:fused-conversions}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{25mm}
+  >{\raggedright\arraybackslash}p{33mm}
+  >{\raggedright\arraybackslash}p{31mm}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+Case & Legacy form & Fused form & Preserved condition \\
+\midrule
+Direct indexed load
+& \code{p.clone().load(}\newline\code{i as usize)}
+& \code{p.load(i as usize)}
+& Preserve truncating conversion and later index rejection; do not replace
+  general Oadd by \code{load\_at} \\
+Derived checked load
+& \code{p.clone().offset(d).}\newline\code{load(0)}
+& \code{p.load\_at(d)}
+& Same checked signed offset and same final owner-specific access path \\
+Primitive Copy store
+& \code{p.clone().offset(d).}\newline\code{store(0,rhs)}
+& \code{p.store\_at\_with(d,}\newline\code{|| rhs)}
+& Offset failure before RHS body; final bounds/borrow failure after RHS body;
+  silent closure capture required \\
+\bottomrule
+\end{tabularx}
+\end{table*}

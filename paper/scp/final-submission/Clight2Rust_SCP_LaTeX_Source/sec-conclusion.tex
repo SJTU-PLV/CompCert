@@ -1,0 +1,29 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This work develops a hybrid path between rejecting difficult C pointers and
+emitting unchecked operations throughout generated Rust.  Its main performance
+mechanism is fused checked access: immediately consumed derived pointers are
+eliminated while checked offset failure, RHS ordering, capture eligibility,
+and the final Runtime access remain explicit.  Scoped structure mutation
+removes selected whole-object updates.  Complementing these dynamic-path
+optimizations, Static-first conservatively selects native arrays and shared
+slices for five of 23 candidate allocations and otherwise preserves \Ptr{}.
+
+The formal result is intentionally local.  A capture-aware Coq semantics
+exhibits a counterexample without CaptureSilent and proves conditional
+trace-and-result refinement for the supported fused operations.  Audits and
+differential tests relate that model to the Rust implementation without
+closing the end-to-end proof boundary.  On the evaluated inputs, the frozen
+cohort agrees on 23 of 24 tracked top-level sources.
+Three complete exploratory ablations on their common 23-program cohort observe
+Combined+Fused at $8.881$--$9.020\times$ C time and 36.74--37.59\% lower
+geometric-mean execution time than the current Runtime-only Rust baseline.
+The conference paper's 1.70$\times$ result used a different, incompletely
+recoverable protocol and is not treated as a cross-version comparison.
+
+The remaining research boundary is clear: Static-first lacks a soundness
+theorem, the fused model is not yet connected by a mechanized correspondence
+to the Rust Runtime and OCaml printer, and no source-to-target simulation has
+been proved.  These are future proof obligations, not qualifications that
+erase the demonstrated checked optimization and reproducible empirical result.

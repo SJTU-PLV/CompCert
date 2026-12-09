@@ -1,0 +1,23 @@
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.92\linewidth}
+\small
+\textbf{Conservative read-only slice selection for parameter $p$}
+\begin{enumerate}
+  \item Reject unless $p$ has a supported primitive pointed-to type and all
+        direct uses are read-only, non-escaping, and free of Runtime aliases.
+  \item Normalize every actual dereference to $(p,k)$ using checked constant
+        element offsets.  Reject if any provenance or offset is unknown.
+  \item Compute $[L,U)=[\min k,\max k+1)$ with checked arithmetic, retaining
+        the observed-offset set.
+  \item For every direct call site, recover $(a,N,B)$: allocation identity,
+        element count, and argument base offset.  Reject unless types agree and
+        $0\leq B+L$ and $B+U\leq N$.
+  \item Commit access and call decisions atomically.  If any check fails,
+        commit no native decision and retain the complete Runtime path.
+\end{enumerate}
+\end{minipage}}
+\caption{Implemented eligibility procedure for the current constant-range
+subset.  It is not a general symbolic or CFG range solver.}
+\label{fig:range-algorithm}
+\end{figure}

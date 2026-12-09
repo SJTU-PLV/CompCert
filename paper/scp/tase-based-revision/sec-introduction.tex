@@ -1,0 +1,69 @@
+\section{Introduction}
+\label{sec:intro}
+
+C remains a foundation of operating systems, embedded software, and critical
+infrastructure, but its unchecked memory operations continue to cause buffer
+overflows, use-after-free errors, and related vulnerabilities documented by
+industry and government guidance~\cite{Microsoft2019,NSA2022}. Rust offers
+memory safety through ownership, borrowing, and checked abstractions without a
+garbage collector, and has consequently been adopted in systems platforms such
+as Android~\cite{VanderStoep2021}. Rewriting mature C systems manually,
+however, is expensive and risks introducing semantic changes. Automated translation is attractive
+only if it preserves the source program's memory relationships while producing
+Rust that benefits from a bounded and reviewable safety boundary.
+
+The central difficulty is semantic rather than syntactic. A C pointer can be
+copied, cast, arithmetically adjusted, stored for later use, and mutably aliased.
+Safe Rust instead requires validity and lifetime information and enforces the
+aliasing--mutability discipline. A direct source-to-source translator can retain
+C raw pointers inside \code{unsafe}, but then retains much of the original
+risk. Conversely, a translator that relies exclusively on native references
+and slices must reject programs when it cannot prove disjointness, provenance,
+or lifetime constraints.
+
+This article develops \tool{}, whose primary contribution is a complete,
+lightweight translation path for a defined Clight subset. CompCert's front end
+produces Clight; a Rocq-defined pass~\cite{rocq} translates Clight expressions, statements,
+functions, and programs into Rustlight; OCaml printers produce Rust source; and
+a small Runtime implements C-like pointer operations behind checked APIs. The
+\Ptr{} abstraction retains allocation identity separately from logical offset
+and accessible range. It therefore supports pointer arithmetic, shared
+ownership, mutable aliasing, and selected casts without dispersing raw-pointer
+operations throughout generated program logic.
+
+\paragraph{Conference foundation}
+\begin{sloppypar}
+The TASE 2026 paper introduced Rustlight and the Clight-to-\allowbreak Rustlight
+pipeline.
+It also presented the \Ptr{} Runtime, printer/library integration, and an
+initial evaluation~\cite{Yao2026Clight2Rust}. This journal article retains those
+elements as its technical backbone. It also corrects conference descriptions
+that exceeded the implementation: the legacy Split Tree prototype is not part
+of the production translation, the current strict result is 23 of 24 tracked
+programs rather than 100\%, and the historical 1.70x figure is not comparable
+to the auditable protocol used here.
+\end{sloppypar}
+
+\paragraph{Journal extensions}
+The extension improves the existing framework rather than replacing it:
+\begin{itemize}
+  \item an allocation-level Static-first analysis selects native arrays or
+  read-only slices only when provenance, escape, call-effect, alias, and range
+  obligations are discharged, otherwise retaining the original \Ptr{} path;
+  \item scoped structure-field access and fused checked pointer access reduce
+  whole-object copies and temporary derived-pointer owner operations while
+  preserving Runtime checks and conservative fallback;
+  \item a capture-aware abstract semantics demonstrates why closure creation
+  matters for failed stores and proves conditional, machine-checked local
+  refinement for the authorized subset;
+  \item a strict correctness harness, explicit benchmark cohort, six-way
+  ablation, coverage audit, and targeted profiling replace the unrecoverable
+  conference performance protocol.
+\end{itemize}
+
+The article first establishes the source and target languages, then presents
+the complete baseline pipeline and Runtime. Only after that foundation do we
+introduce the journal optimizations and their local proof boundary. This order
+reflects the actual dependency: every optimized case is a conservative
+alternative to, or local improvement of, the Runtime-backed translation.
+

@@ -1,0 +1,177 @@
+\section{Pointer Representation and Rust Runtime}
+\label{sec:runtime}
+
+The \Ptr{} abstraction is the baseline representation that makes the
+translation applicable when native Rust references cannot express the source
+aliasing pattern. It separates allocation identity and liveness from the
+logical cursor. Figure~\ref{fig:pointer-map} retains the conference paper's
+block/offset mapping but updates the right-hand side to reflect the current
+owner and allocation-range design.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,fill=blue!6,minimum width=32mm,
+              minimum height=9mm,align=center},
+  field/.style={draw,fill=green!5,minimum width=48mm,minimum height=7mm,
+                font=\ttfamily\small},
+  arrow/.style={-{Latex[length=2mm]},thick}]
+\node[box] (cp) {Clight pointer\\$(b,\delta)$};
+\node[field,right=24mm of cp,yshift=9mm] (owner) {owner / allocation identity};
+\node[field,below=1mm of owner] (off) {logical offset: isize};
+\node[field,below=1mm of off] (range) {allocation / byte range};
+\draw[arrow] (cp.east)--++(8mm,0)|-(owner.west)
+  node[pos=.70,above,font=\scriptsize]{provenance $b$};
+\draw[arrow] (cp.east)--++(8mm,0)|-(off.west)
+% \draw[arrow] (cp.east)--(off.west)
+  node[pos=.70,above,font=\scriptsize]{position $\delta$};
+\draw[arrow] (cp.east)--++(8mm,0)|-(range.west)
+  node[pos=.70,below,font=\scriptsize]{valid range};
+\end{tikzpicture}
+\caption{Mapping a Clight block/offset pointer to the current \Ptr{}
+representation, adapted from the TASE conference figure~\cite{Yao2026Clight2Rust}.}
+\label{fig:pointer-map}
+\end{figure}
+
+\subsection{Owners, offsets, and checked access}
+
+The current Runtime distinguishes heap-owned storage, borrowed storage, and an
+erased owner used to preserve allocation identity across supported casts. A
+null pointer is represented explicitly. The owner keeps the allocation alive
+where the Runtime has ownership; the signed offset is measured in elements of
+the current pointer type; and erased accesses additionally check byte range and
+alignment. The allocation start and full extent are not redefined by each
+derived view. Table~\ref{tab:ptr-owners} summarizes these variants.
+
+\input{tbl-ptr-owners}
+
+\code{offset} performs checked signed arithmetic and can form a one-past
+pointer, but a later \code{load} or \code{store} must resolve to an actual
+element. Access dispatch checks the owner, effective index, allocation or byte
+range, alignment where required, and dynamic borrow state before reading or
+writing. Heap owners use \code{RefCell}; borrowed/erased paths maintain their
+corresponding liveness and borrow obligations. Raw pointer operations and casts
+are confined to this Runtime, but that confinement is a trust boundary rather
+than a proof that every constructor precondition is satisfied.
+
+\subsection{Critical pointer cases}
+
+The following three sequences are retained from the conference paper because
+they explain why the Runtime exists independently of later optimizations.
+
+\subsubsection{Mutable aliasing}
+
+\begin{lstlisting}[language=C,caption={C permits two pointers to alias mutable storage.},label={lst:alias-c}]
+int *p = malloc(2 * sizeof(int));
+int *q = p;
+q[0] = 1;
+return p[0];
+\end{lstlisting}
+
+A deep-copy workaround compiles but changes the shared-memory semantics:
+
+\begin{lstlisting}[language=Rust,caption={An incorrect deep-copy workaround.},label={lst:alias-copy}]
+let mut p = Some(vec![0i32; 2].into_boxed_slice());
+let mut q = p.clone();       // distinct boxed storage
+q.as_mut().unwrap()[0] = 1;
+return p.as_ref().unwrap()[0]; // returns 0
+\end{lstlisting}
+
+Cloning \Ptr{} instead shares the allocation identity. Each individual access
+still passes through dynamic checks.
+
+\begin{lstlisting}[language=Rust,caption={Runtime-backed shared allocation.},label={lst:alias-ptr}]
+let p: Ptr<i32> = Ptr::alloc(2);
+let q = p.clone();
+q.store(0, 1);
+return p.load(0);
+\end{lstlisting}
+
+\subsubsection{Pointer arithmetic and ownership}
+
+\begin{lstlisting}[language=C,caption={A derived pointer remains tied to the original allocation.},label={lst:offset-c}]
+int *p = malloc(2 * sizeof(int));
+p = p + 1;
+*p = 42;
+/* the allocation must still be released from its true base */
+\end{lstlisting}
+
+The Runtime changes the logical offset rather than the allocation identity:
+
+\begin{lstlisting}[language=Rust,caption={Ownership-preserving pointer offset.},label={lst:offset-ptr}]
+let mut p: Ptr<i32> = Ptr::alloc(2);
+p = p.offset(1);
+p.store(0, 42); // resolves allocation element 1
+// the owner releases the complete allocation when its last handle drops
+\end{lstlisting}
+
+This representation does not make arbitrary C pointer arithmetic defined. It
+rejects arithmetic overflow, access before the allocation start, and access
+beyond one-past; it cannot reconstruct provenance lost through an arbitrary
+pointer/integer round trip.
+
+\subsubsection{Lifetime extension}
+
+\begin{lstlisting}[language=C,caption={A heap pointer crosses source scopes.},label={lst:lifetime-c}]
+int *p = NULL;
+if (cond) {
+  p = malloc(10 * sizeof(int));
+}
+if (p != NULL) p[0] = 7;
+\end{lstlisting}
+
+A borrowed slice of a temporary Rust allocation cannot escape its scope:
+
+\begin{lstlisting}[language=Rust,caption={Rejected borrowing of an inner-scope allocation.},label={lst:lifetime-reject}]
+let mut p: Option<&mut [i32]> = None;
+if cond {
+  let mut tmp = vec![0; 10].into_boxed_slice();
+  p = Some(&mut tmp); // tmp does not live long enough
+}
+\end{lstlisting}
+
+A heap owner in \Ptr{} can remain live in the outer variable:
+
+\begin{lstlisting}[language=Rust,caption={Runtime ownership across scopes.},label={lst:lifetime-ptr}]
+let mut p: Ptr<i32> = Ptr::null();
+if cond {
+  p = Ptr::alloc(10);
+}
+if !p.is_null() { p.store(0, 7); }
+\end{lstlisting}
+
+\subsection{Array decay, casts, and initialization}
+
+Clight array expressions can decay to pointer values, whereas Rust arrays and
+references are distinct types. The current printer constructs a borrowed or
+erased Runtime view with an explicit allocation extent, and \code{cast} changes
+the element view only when the Runtime can preserve byte range and alignment.
+The following excerpt preserves the role of the conference cast listing while
+using the current API boundary rather than its obsolete trait sketch.
+
+\begin{lstlisting}[language=Rust,caption={Array view and checked cross-type cast (schematic current API).},label={lst:array-cast}]
+let bytes: [u8; 16] = [0; 16];
+let p: Ptr<u8> = Ptr::from_ref_const(&bytes[..]);
+// The owner and byte range are retained; access checks alignment and extent.
+let words: Ptr<u32> = p.cast::<u32>();
+let first = words.load(0);
+\end{lstlisting}
+
+The compiler does not infer that every bit pattern is valid for every Rust
+type. Cross-type access, initialized bytes, layout compatibility, and borrowed
+lifetime remain Runtime/compiler obligations. Local arrays and structures must
+also satisfy Rust definite initialization. The printer supplies initialization
+for supported C declarations, but the translation does not claim to preserve
+reads of indeterminate C values.
+
+\subsection{Printer, library wrappers, and trusted boundary}
+
+\code{PrintRustlight.ml} and \code{PrintRustsyntax.ml} turn Rustlight items into
+concrete Rust, reconstruct control flow, and emit initialization. Runtime
+modules provide pointer operations, callbacks, formatted I/O, allocation, and
+selected C-library wrappers. Callback trampolines and FFI boundaries may use
+\code{unsafe}; the generated application logic calls safe APIs, subject to the
+preconditions documented above. The correctness of these printers and wrappers
+is not covered by CompCert's C-to-assembly theorem or by the local fused-access
+proof.
+

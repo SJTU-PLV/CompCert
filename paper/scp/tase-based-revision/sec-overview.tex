@@ -1,0 +1,114 @@
+\section{Clight2Rust Overview}
+\label{sec:overview}
+
+Figure~\ref{fig:workflow} preserves the conference pipeline: CompCert parses C
+and produces Clight; the Rocq pass constructs Rustlight; an OCaml printer emits
+Rust; and \code{rustc} links the generated source with the Runtime. The shaded
+journal-extension box is deliberately subordinate to this path. Static-first
+changes selected representations before printing, whereas scoped and fused
+access optimize operations that remain Runtime-backed.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=blue!58!black,very thick,rounded corners=2.2pt,
+                minimum height=7mm,minimum width=31mm,align=center,
+                top color=white,bottom color=blue!11,font=\small\sffamily},
+  process/.style={draw=black!58,semithick,rounded corners=2.2pt,
+                  minimum height=6mm,minimum width=27mm,align=center,
+                  fill=black!4,font=\scriptsize\sffamily},
+  runtime/.style={draw=orange!70!black,very thick,rounded corners=2.2pt,
+                  minimum height=10mm,text width=31mm,align=center,
+                  top color=white,bottom color=orange!13,font=\small\sffamily},
+  ext/.style={draw=green!55!black,very thick,rounded corners=2.2pt,
+              align=center,top color=white,bottom color=green!11,
+              text width=39mm,minimum height=19mm,font=\small\sffamily},
+  arrow/.style={-{Latex[length=2.3mm,width=1.6mm]},line width=.75pt,
+                draw=blue!55!black},
+  extarrow/.style={-{Latex[length=2.1mm,width=1.5mm]},line width=.7pt,
+                   dashed,draw=green!50!black}]
+\node[stage]   (c)   at (0,4.0)  {C source};
+\node[process] (cc)  at (0,3.1)  {CompCert front end};
+\node[stage]   (cl)  at (0,2.2)  {Clight IR};
+\node[process] (tr)  at (0,1.3)  {Rocq translation};
+\node[stage]   (rl)  at (0,0.4)  {Rustlight IR};
+\node[process] (pr)  at (0,-0.5) {OCaml printer};
+\node[stage]   (rs)  at (0,-1.4) {Rust source};
+\node[process] (rc)  at (0,-2.3) {\code{rustc} + Runtime linking};
+\node[stage]   (ex)  at (0,-3.2) {Executable};
+
+\draw[arrow] (c)--(cc);  \draw[arrow] (cc)--(cl);
+\draw[arrow] (cl)--(tr); \draw[arrow] (tr)--(rl);
+\draw[arrow] (rl)--(pr); \draw[arrow] (pr)--(rs);
+\draw[arrow] (rs)--(rc); \draw[arrow] (rc)--(ex);
+
+\node[ext] (opt) at (-3.85,-0.05) {\textbf{Journal extensions}\\[1pt]
+  Static-first decisions\\scoped field access\\fused checked access};
+\draw[extarrow] (opt.east) to[bend left=10] (rl.west);
+\draw[extarrow] (opt.east) to[bend right=10] (pr.west);
+
+\node[runtime] (rt) at (3.85,-2.3) {\textbf{Checked Runtime}\\
+  pointer operations, callbacks, and FFI};
+\draw[arrow,draw=orange!70!black] (rt.west)--(rc.east);
+\end{tikzpicture}
+\caption{End-to-end \tool{} pipeline, adapted from the TASE conference
+architecture~\cite{Yao2026Clight2Rust}. The main C-to-Rustlight-to-Rust path is
+the original system; the lower box identifies journal extensions.}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{A running pointer example}
+
+The original paper used a dynamic offset to expose the point at which a purely
+native-reference translation loses a static disjointness proof. We retain the
+example because it connects the baseline Runtime and the later Static-first
+fallback policy.
+
+\begin{lstlisting}[language=C,caption={A C function with a dynamic pointer offset.},label={lst:c-example}]
+void demonstrate(int *arr, int dynamic_offset) {
+  int *p1 = arr + 0;
+  int *p2 = arr + 5;
+  *p1 = 10;
+  *p2 = 20;
+  int *p3 = p1 + dynamic_offset;
+  *p3 = *p1 + *p2;
+}
+\end{lstlisting}
+
+A translation that commits to independent mutable slices must reject or abandon
+the native representation when the relationship of \code{dynamic\_offset} to
+the two live regions is unknown. Listing~\ref{lst:static-rejection} is a
+schematic illustration of that impasse; it is not claimed to be literal output
+from any particular external tool.
+
+\begin{lstlisting}[language=Rust,caption={Schematic unsafe fallback after a static disjointness proof fails.},label={lst:static-rejection}]
+unsafe fn demonstrate(arr: *mut i32, dynamic_offset: i32) {
+  let p1 = arr.offset(0);
+  let p2 = arr.offset(5);
+  *p1 = 10;
+  *p2 = 20;
+  let p3 = p1.offset(dynamic_offset as isize);
+  *p3 = *p1 + *p2;
+}
+\end{lstlisting}
+
+The Runtime-backed translation instead keeps one allocation identity and
+mediates each access. Static-first may replace an allocation only if every use
+passes its checks; otherwise this baseline remains intact.
+
+\begin{lstlisting}[language=Rust,caption={Runtime-backed translation of the dynamic-offset example.},label={lst:runtime-example}]
+fn demonstrate(arr: Ptr<i32>, dynamic_offset: i32) {
+  let p1 = arr.clone().offset(0);
+  let p2 = arr.clone().offset(5);
+  p1.store(0, 10);
+  p2.store(0, 20);
+  let p3 = p1.clone().offset(dynamic_offset as isize);
+  p3.store(0, p1.load(0) + p2.load(0));
+}
+\end{lstlisting}
+
+The example does not prove memory safety or semantic preservation. Its role is
+to show the representation choice. Validity of the backing allocation,
+borrowed lifetimes, erased layouts, and the printer-to-Runtime correspondence
+remain explicit obligations.
+

@@ -1,0 +1,54 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: elsarticle-num.bst
+Database file #1: references.bib
+Database file #2: recent-ccfa-references.bib
+Database file #3: tase-additional-references.bib
+Warning--entry type for "Microsoft2019" isn't style-file defined
+--line 5 of file tase-additional-references.bib
+Warning--entry type for "NSA2022" isn't style-file defined
+--line 12 of file tase-additional-references.bib
+Warning--empty pages in Li2024
+You've used 45 entries,
+            2952 wiz_defined-function locations,
+            951 strings with 14794 characters,
+and the built_in function-call counts, 14922 in all, are:
+= -- 1407
+> -- 657
+< -- 4
++ -- 249
+- -- 204
+* -- 1235
+:= -- 2095
+add.period$ -- 83
+call.type$ -- 45
+change.case$ -- 47
+chr.to.int$ -- 0
+cite$ -- 46
+duplicate$ -- 410
+empty$ -- 1564
+format.name$ -- 242
+if$ -- 3756
+int.to.chr$ -- 0
+int.to.str$ -- 45
+missing$ -- 26
+newline$ -- 196
+num.names$ -- 45
+pop$ -- 312
+preamble$ -- 1
+purify$ -- 0
+quote$ -- 0
+skip$ -- 875
+stack$ -- 0
+substring$ -- 625
+swap$ -- 159
+text.length$ -- 4
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 0
+warning$ -- 1
+while$ -- 92
+width$ -- 47
+write$ -- 450
+(There were 3 warnings)

@@ -1,0 +1,138 @@
+\section{A Checked Pointer Runtime}
+\label{sec:checked-runtime}
+
+\subsection{Motivation and design boundary}
+
+Clight inherits the block-and-offset view of memory used by CompCert: a
+pointer identifies an allocation block and an offset within that block
+\cite{Leroy2009}.  This representation permits pointer arithmetic and
+aliasing patterns for which Rust cannot, in general, construct a long-lived
+\code{\&mut T}.  Safe Rust instead enforces the familiar exclusivity rule:
+mutable access cannot coexist with another access to the same location.  A
+translation that blindly preserves C pointers as raw Rust pointers retains a
+large unsafe surface, whereas a translation that insists on native references
+must reject or restructure programs whenever non-aliasing cannot be proved.
+C2Rust illustrates the former point in the design space \cite{C2Rust}; the
+slice-first Scylla translator illustrates a formally motivated, static-first
+point for an applicative subset of C \cite{Fromherz2024}.
+
+\tool{} uses a runtime-first representation for pointer operations that are not
+discharged statically.  The core Clight-to-Rustlight transformation is defined
+in Rocq, but the concrete implementation of pointer operations resides in
+\code{runtime/ptr.rs}.  Generated code calls a safe Rust API, while the runtime
+contains the raw-pointer operations needed for borrowed and type-erased views.
+Consequently, the runtime is a trusted component, not a consequence of the
+Rust type checker alone.  RustBelt's treatment of unsafe libraries makes the
+relevant distinction precise: a safe interface is sound only when its unsafe
+implementation satisfies an appropriate semantic contract \cite{Jung2017}.
+We state the contract expected by our translation, but have not yet proved the
+Rust implementation against such a logic.
+
+\subsection{Pointer and owner representation}
+
+A runtime pointer is a typed view
+\[
+  p = \langle o,\delta,\ell\rangle,
+\]
+where $o$ is an owner, $\delta\in\mathbb{Z}$ is an element offset, and
+$\ell$ is an optional element bound.  Offsets are measured in elements of the
+current type, not bytes.  Cross-type casts therefore convert both the current
+offset and the accessible extent through byte units.
+
+The implementation distinguishes four owner classes, summarized in
+\cref{tab:ptr-owners}.  A heap owner stores the allocation in
+\code{Rc<RefCell<Box<[T]>>>}.  Clones share both the allocation and a separate
+\code{Rc<RefCell<()>>} borrow flag.  A borrowed owner stores a
+\code{NonNull<T>}, a length, and the shared flag; notably, the type
+\code{Ptr<T>} does not carry the lifetime of the source slice.  An erased owner
+stores a byte pointer and byte length.  When it originates from a heap owner,
+an optional \code{Rc<dyn Any>} keeps the allocation alive with its original
+drop type.  The null owner represents a null C pointer and rejects loads and
+stores.
+
+\input{tbl-ptr-owners}
+
+Cloning a pointer does not copy the allocation.  It clones the relevant
+\code{Rc} instances and preserves the offset and view length.  This is important for
+aliasing but also introduces reference-count traffic in hot pointer loops.
+The runtime's \code{offset} method first performs checked signed addition and
+then constructs a new pointer with a cloned owner.  A one-past pointer may be
+formed, but a subsequent access is rejected because the final index must be
+strictly below the accessible bound.
+
+\subsection{Bounds, byte ranges, and dynamic borrowing}
+
+The final checks depend on the owner.  For a heap access, the runtime first
+converts the unsigned index to \code{isize}, adds it to the base offset with
+overflow checking, rejects negative and out-of-range results, and then obtains
+the shared or mutable borrow flag.  It subsequently borrows the allocation's
+\code{RefCell} and performs the read or write.  Thus the heap path has two
+dynamic-borrowing layers.
+
+For a borrowed owner, the runtime obtains the shared borrow flag before doing
+the index arithmetic and bounds check.  A successful access ends in an unsafe
+raw-pointer read or write.  The flag detects conflicts among pointer values
+that descend from the same runtime owner, but it cannot detect aliases created
+by independently calling \code{from\_raw\_parts} on the same address.
+
+An erased access similarly obtains the shared flag and then calls
+\linebreak[4]\code{checked\_erased\_index\_from}.  For an element size $s>0$, byte-range
+safety requires
+\[
+  0 \leq i \quad\land\quad (i+1)s \leq L_b,
+\]
+where $i$ is the resolved element index and $L_b$ is the stored byte length.
+The additions and multiplication used to compute the end byte are checked for
+overflow.  The access path does not repeat an alignment check.  Alignment is
+instead checked when \code{cast<U>} constructs the erased view; the proof
+model therefore treats alignment as a well-formed-owner invariant rather than
+an access-time event.
+
+The borrow flag and bounds checks turn several invalid accesses into Rust
+panics rather than unchecked memory operations.  This is a useful fail-stop
+behavior, but it is not a general simulation of C undefined behavior.  In
+particular, a panic is observable, its payload is implementation specific, and
+the current model does not recover provenance after a pointer--integer--pointer
+round trip.
+
+\subsection{Casts, liveness, and trusted unsafe code}
+
+The cast operation computes the source byte offset using checked arithmetic,
+requires that this offset be representable in target elements, checks the base
+alignment for the target type, and rounds the target element count down rather
+than expanding the accessible byte range.  Heap casts retain the original
+allocation through the erased keepalive.  Casts from borrowed pointers have no
+such keepalive and therefore rely on the source allocation outliving every
+derived pointer.
+
+Range and alignment checks are necessary but not sufficient for a valid typed
+Rust access.  The target bytes must be initialized and constitute a valid bit
+pattern for the target type.  In addition, all raw aliases must obey the
+requirements for any reference temporarily created inside the runtime.  These
+conditions are maintained by the translator for the supported, tested paths,
+but are not enforced by a general runtime type invariant.  The sentinel
+\code{usize::MAX}, used when a raw allocation extent is unknown, likewise does
+not prove a real allocation boundary.
+
+\subsection{Layered guarantees}
+
+The safety argument is deliberately layered.
+
+\begin{enumerate}
+  \item The Rust type system checks generated native arrays, slices, ordinary
+  values, and calls to the runtime's safe surface.  It also checks lexical
+  borrows introduced by static-first translation.
+  \item The runtime performs checked offset arithmetic, known-range bounds and
+  byte-range checks, null rejection, and dynamic borrow checks shared by
+  descendants of one owner.
+  \item Constructors, the translator, and external callers must maintain raw
+  pointer validity, borrowed lifetimes, accurate lengths, initialization,
+  target-type validity, and compatible alias provenance.
+  \item The unsafe implementation of borrowed/erased accesses, FFI wrappers,
+  callbacks, and the OCaml printer remain in the trusted computing base.
+\end{enumerate}
+
+It would therefore be inaccurate to describe \Ptr{} as a complete safe model
+of arbitrary C pointers.  It is a checked representation for the supported
+translation paths, with explicit dynamic rejection and explicit external
+invariants.

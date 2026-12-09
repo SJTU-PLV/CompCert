@@ -1,0 +1,71 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\paragraph{Verified compilation}
+CompCert proves semantic preservation from its supported C source language to
+assembly~\cite{Leroy2009}.  \tool{} reuses its front end and Clight
+representation, but redirects compilation to Rustlight and a handwritten
+printer and Runtime; CompCert's theorem therefore does not cover our path.
+Recent work on compositional certified compilers and translation validation
+illustrates substantially stronger whole-pipeline or pass-local guarantees
+than the local refinement established here~\cite{Zhang2025CompCertOC,
+Ebresafe2025CertifiedCompilers,Berger2025AArch64Validation,
+McLoughlin2025InstructionSelection}.  The Rust-oriented verification
+infrastructure elsewhere in our repository is likewise not connected to
+\code{transl\_program} by a simulation theorem~\cite{Wu2025}.
+
+\paragraph{Rust semantics and verification}
+RustBelt gives a semantic account of unsafe Rust library abstractions, Oxide
+formalizes ownership and borrowing at the type level, and GhostCell uses
+branded permissions to separate sharing from mutation~\cite{Jung2017,
+Weiss2019,Yanovski2021}.  Tree Borrows directly sharpens the aliasing model for
+unsafe Rust~\cite{Villani2025TreeBorrows}.  Thrust, hybrid Rust verification,
+linearity-derived borrowing, place capability graphs, and AutoVerus provide
+complementary refinement, ownership, and proof-automation techniques
+~\cite{Ogawa2025Thrust,Ayoun2025HybridRust,Wagner2025Linearity,
+Grannan2025PlaceCapabilities,Yang2025AutoVerus}.  These works explain why a
+safe generated API and its unsafe implementation require separate arguments.
+Unlike them, we do not prove \Ptr{} sound in a Rust semantic model; its dynamic
+checks are executable defenses, not a substitute for such a proof.
+
+\paragraph{C-to-Rust translation}
+C2Rust, Corrode, and Citrus translate C toward Rust with different uses of raw
+pointers and post-translation refactoring~\cite{C2Rust,Corrode,Citrus}.
+Analysis-driven systems recover safer Rust representations through ownership
+and pointer transformations~\cite{Emre2021,Ling2022,Zhang2023}; empirical work
+documents the remaining human effort and the limits imposed by alias-analysis
+imprecision~\cite{Li2024,Emre2023}.  Program skeletons address automated
+translation more generally~\cite{Wang2025ProgramSkeletons}.  Our distinguishing
+choice is allocation-level hybrid representation: native arrays and shared
+slices are selected only with explicit evidence, while difficult cases retain
+a checked Runtime representation.
+
+LLM-assisted C-to-Rust systems explore static-analysis feedback, FFI-based
+validation, iterative compilation, rule constraints, symbolic testing, and
+project-level dependency recovery~\cite{nitin2025c2saferrust,
+zhou2025sactor,farrukh2025safetrans,sim2025lac2r,
+shiraishi2024smartc2rust,luo2025irene,bai2025rustassure,
+cai2025rustmap,yuan2025projectlevel,wang2025evoc2rust}.  These techniques seek
+idiomatic output and broader project coverage, whereas our work emphasizes a
+deterministic compiler path, an explicit checked fallback, and auditable local
+authorization conditions. Test- or feedback-based validation is complementary
+to, but does not replace, the semantic proof obligations discussed here.
+
+\paragraph{Slice-oriented translation and pointer analysis}
+Scylla translates an applicative C subset to safe Rust using a slice-first,
+type-directed approach, Split Trees, symbolic comparison, and mutability
+analysis~\cite{Fromherz2024}.  \tool{} instead begins with a Runtime fallback
+and selects native representations conservatively.  The designs are
+complementary: our repository's legacy Split-Tree prototype is not connected
+to translation and is not an implemented contribution.
+
+Static recovery requires provenance, escape, alias, lifetime, and range
+information.  Region ownership, invalidation effects, open-program memory
+safety, and object-sensitive pointer analysis make related obligations
+explicit~\cite{Stoldt2025RegionOwnership,Gao2025Invalidation,
+Takhar2025OpenMemory,Zhang2025PointerAnalysis}; Symbolic MRD formalizes dynamic
+memory and undefined behavior at a more general semantic level
+~\cite{Richards2025SymbolicMRD}.  Our Static-first analysis implements only a
+constant-offset, allocation-qualified subset.  Fused access solves a different
+problem: after dynamic representation has been chosen, it removes an
+immediately consumed derived owner without asserting a new alias relation.

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Targeted mechanism evidence. Slowdowns and reductions are median
+ratios from the existing P0-3H full-scale run; source-site counts are static;
+stack observations are one-second-or-shorter macOS \code{sample} runs and are
+qualitative.}
+\label{tab:fused-profiling}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrX@{}}
+\toprule
+Program & Runtime/Fused slowdown & Fused change & Mechanism evidence \\
+\midrule
+\code{fftsp} & $51.32/12.66\times$ & $-75.32\%$ &
+26 to 2 printed offsets and 59 to 6 receiver clones; Runtime stacks repeatedly
+contain final load/store and erased-index helpers. \\
+\code{sha3} & $281.32/202.29\times$ & $-28.09\%$ &
+33 stores fused and clones fall from 162 to 90; Combined+Fused also removes
+native-array accesses and reaches $87.72\times$. \\
+\code{nbody} & $35.70/35.72\times$ & $+0.06\%$ &
+Fusion leaves its access shapes unchanged; Struct-access, visible as
+\code{with\_mut}, accounts for the Combined result. \\
+\code{lists} & $36.35/36.40\times$ & $+0.12\%$ &
+No eligible offset/fused-store site; checked load/store, aggregate drop, and
+owner-clone frames remain. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

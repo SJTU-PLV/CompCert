@@ -1,0 +1,174 @@
+\section{Static-first Translation with Runtime Fallback}
+\label{sec:static-first}
+
+The checked pointer representation in \cref{sec:runtime} accepts C
+pointer patterns for which a native Rust borrow cannot be justified locally.
+That generality has a cost: even an access to a fixed local array may construct
+a \Ptr{}, resolve an offset, dispatch on an owner, and perform dynamic checks.
+Replacing every pointer by a Rust reference is not a valid optimization.  C
+pointers may escape, alias mutable storage, cross type boundaries, or be
+reconstructed from integers, whereas a Rust slice asserts a lifetime, a
+contiguous extent, and an aliasing discipline.  Our static-first mode therefore
+uses native Rust representations only when it can construct explicit evidence;
+otherwise, it retains the baseline runtime path.
+
+The dynamic-offset running example in \cref{sec:overview} deliberately stays
+on this Runtime path: its caller allocation and extent are not established by
+the function body alone.  By contrast, the real \code{sha3} local array and
+the \code{almabench}/\code{siphash24} read-only parameters discussed below
+supply allocation and range evidence for native selection.  These are
+complementary examples; no single source fragment is claimed to exercise every
+translation path.
+
+The mode is enabled by \code{-fstatic-direct} and is disabled by default.  It
+does not use the legacy \code{SplitTreeOcaml.ml} implementation and does not
+implement general split trees.  Its current scope is deliberately narrow:
+fixed-size local arrays of primitive elements and selected, directly called,
+read-only pointer parameters.
+
+\subsection{Allocation-level representation selection}
+
+The analysis operates on the Clight program before Rust printing.  A candidate
+local array has a function-qualified allocation identity, a statically known
+length, and a primitive element type.  The analysis collects every use that can
+carry its address, including direct calls, pointer-valued expressions, casts,
+stores, and returns.  Address escape, an unknown call effect, a cross-type cast,
+an unsupported offset, or a possible Runtime alias disqualifies the complete
+allocation.  This all-or-nothing policy avoids simultaneously exposing one
+mutable allocation through a native borrow and an independent \Ptr{}.
+
+For direct calls, the analysis classifies each relevant parameter effect as
+\emph{no access}, \emph{read only}, \emph{may write}, \emph{may escape}, or
+\emph{unknown}.  Only a non-recursive direct call whose parameter is read-only
+and non-escaping is eligible for a native shared slice.  All call sites must
+agree on that representation and must supply a compatible allocation.  An
+unknown external call or function-pointer call remains on the Runtime path.
+
+\input{tbl-static-decision-table}
+
+The immutable interface distinguishes native local-array access, native
+read-only slice access, native read-only slice calls, and Runtime fallback.
+Each native decision authorizes the corresponding access, allocation, or slice
+start; a fallback decision records why native generation was not justified.
+Function identity is part of every key, so equal CompCert local identifiers in
+different functions do not collide.  The concrete decision constructors appear
+in \cref{tab:static-decisions}.
+
+\subsection{Required ranges and pointer normalization}
+
+For a read-only parameter $p$, let $I_p$ be the finite set of element indices
+at which the supported analysis observes a dereference.  When $I_p$ is
+nonempty and every index is a checked constant expression, the required range is
+\begin{equation}
+  \operatorname{RequiredRange}(p)
+    = [\min I_p,\, \max I_p + 1).
+  \label{eq:required-range}
+\end{equation}
+The implementation also retains the actual observed offsets; the enclosing
+interval alone does not authorize an unobserved access.  Pointer expressions
+are normalized only for a known base and checked constant additions or
+subtractions, in units of the pointed-to element.  Signed and unsigned Clight
+constants are decoded by shared canonicalization functions.  Overflow,
+pointer casts, pointer--integer round trips, unknown temporaries, and general
+symbolic loop indices make the range unknown.
+
+At a call site, let $N$ be the element count of the caller allocation, $B$ the
+normalized argument offset, and $[L,U)$ the callee range.  Native slice
+generation requires checked proofs of
+\begin{equation}
+  0 \leq B+L \qquad\text{and}\qquad B+U \leq N.
+  \label{eq:call-range}
+\end{equation}
+Every addition uses checked 64-bit arithmetic.  Failure at one call site
+withdraws the native representation for the parameter and its related caller
+allocations; the printer does not manufacture a longer slice to satisfy the
+callee.
+
+\input{tbl-static-range-algorithm}
+
+This is not a complete whole-program range analysis.  It does not compute a
+CFG fixed point, infer symbolic loop bounds, recover arbitrary reaching
+definitions, or prove initialization of aggregate elements.  In particular,
+a negative access from an interior pointer is rejected when the available
+slice representation cannot retain the required prefix, even if a more
+expressive provenance analysis could prove that access valid.
+
+\subsection{Decisions as printer authorization}
+
+Clight and Rustlight expressions are different data types, and translation may
+rebuild or eliminate nodes.  The implementation therefore cannot claim a
+stable cross-stage occurrence identifier.  Instead it uses a structured
+semantic key for the supported subset:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+Array access & (function, allocation) \\
+Slice access & (function, parameter, normalized element offset) \\
+Slice call & (caller, callee, parameter index, allocation, base offset).
+\end{tabular}
+\end{center}
+The analysis and printer have separate structural decoders for their respective
+ASTs, but signed/unsigned interpretation and checked offset arithmetic reside
+in \code{StaticAccessAnalysis}.  Structural recognition in the printer grants
+no authority by itself: it must find the exact decision.  A missing access
+decision suppresses native indexing; a missing decision for an already-native
+function call is rejected rather than locally converted back to \Ptr{}, which
+would create a mixed representation.
+
+\subsection{Representative generated code}
+\label{sec:static-examples}
+
+\input{tbl-static-examples}
+
+In \code{sha3}, the local \code{bc[5]} allocation in \code{keccakf} is selected
+for \code{NativeArray\-Access}.  Baseline stores through a freshly constructed
+\Ptr{} become native array assignments, and reads use checked Rust array indices.
+The state pointer \code{st} remains dynamic; selecting \code{bc} does not imply
+that the whole function is native.
+
+In \code{almabench}, the \code{epoch} parameter of \code{planetpv} is classified
+as \code{\&[f64]} with required range $[0,2)$.  Both known caller allocations
+have length two.  Similarly, \code{siphash24}'s \code{crypto\_auth} receives a
+\code{\&[u8]} key with range $[0,16)$.  These are the only read-only slice
+functions selected in the evaluated suite; the analysis does not extrapolate
+from them to arbitrary pointer parameters.
+
+\subsection{Coverage and conservative fallback}
+
+\input{tbl-static-coverage}
+
+Replaying the existing diagnostics over the 23-program common performance
+cohort collected 23 fixed-local-array allocation candidates, selected five
+(21.7\%), and retained 18 on the Runtime path.  The selected allocations are
+\code{sha3}'s one native array and four caller allocations supplying the two
+read-only slice parameters above; native selection therefore occurs in three
+programs.  The decisions comprise 91 selected caller-allocation access
+occurrences, 18 normalized slice accesses, and four slice calls.  These have
+different denominators and are static counts, not dynamic frequencies.
+
+Sixteen dynamic allocations retain \code{CallReceivesAllocation} as their
+primary fallback reason and two have an unsupported element type.  The
+implementation stores one primary reason rather than every secondary cause,
+so these counts do not imply that escape, alias, cast, and range obstacles are
+absent.  A separate parameter diagnostic reports 11 unknown required ranges.
+The regression suite also validates integer and floating native arrays,
+multiple allocations, repeated calls, interior and backward constant offsets,
+and complete fallback for escape, unknown calls, aliases, casts,
+pointer--integer round trips, one-past values, inconsistent call sites, and
+insufficient ranges.  Those programs are synthetic validation cases, not
+members of the performance cohort or external-project evidence.
+
+\subsection{Correctness boundary}
+
+The implementation attempts to check allocation identity, supported element type,
+escape/call effects, constant-offset normalization, required range, and
+all-call-site consistency.  These are compiler checks, not proved facts about
+the source.  Rust subsequently checks the generated shared
+slice lifetimes and native indexing.  Correctness still relies on the accuracy
+of the OCaml analysis, on Clight-to-Rustlight expression correspondence, and on
+the supported-source preconditions for defined C array accesses.  There is no
+Coq soundness theorem for Static-first selection.  General mutable slices,
+symbolic ranges, complex control-flow joins, pointer--integer provenance,
+cross-type views, and unresolved aliases fall back to \Ptr{}.  The audited
+StaticSplit prototype found no real benchmark hit and is not an implemented
+contribution of this system.

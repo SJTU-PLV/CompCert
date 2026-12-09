@@ -1,0 +1,33 @@
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  stage/.style={draw,rounded corners,align=center,minimum height=10mm,text width=34mm,fill=blue!6,font=\footnotesize},
+  analysis/.style={draw,rounded corners,align=center,minimum height=10mm,text width=39mm,fill=orange!10,font=\footnotesize},
+  runtime/.style={draw,rounded corners,align=center,minimum height=10mm,text width=36mm,fill=green!9,font=\footnotesize},
+  flow/.style={-{Stealth[length=2mm]},thick}, optional/.style={-{Stealth[length=2mm]},thick,dashed}]
+\node[stage] (c) {C source};
+\node[stage,right=of c] (clight) {CompCert front end\\Clight AST};
+\node[stage,right=of clight] (trans) {Rocq-defined translation\\{\ttfamily\scriptsize Clight2Rust-}\\{\ttfamily\scriptsize light.v}};
+\node[stage,below=of trans] (rl) {Rustlight AST};
+\node[analysis,left=of rl] (printer) {OCaml analysis and printer\\{\ttfamily\scriptsize StaticAccessAnalysis.ml}\\{\ttfamily\scriptsize PrintRustlight.ml}};
+\node[stage,left=of printer] (rust) {generated Rust};
+\node[stage,below=of rust] (bin) {\code{rustc} executable};
+\draw[flow] (c)--(clight); \draw[flow] (clight)--(trans); \draw[flow] (trans)--(rl);
+\draw[flow] (rl)--(printer); \draw[flow] (printer)--(rust); \draw[flow] (rust)--(bin);
+\node[analysis,below=of rl] (static) {Static-first evidence\\provenance, effects, range, access decisions};
+\node[runtime,left=of static] (checked) {checked transformations\\scoped struct access and fused access};
+\node[runtime,left=of checked] (ptr) {\Ptr{} Runtime fallback\\bounds, byte range, alignment, dynamic borrow};
+\draw[optional] (static)--node[right,font=\scriptsize]{native array/slice}(printer);
+\draw[optional] (checked)--(printer); \draw[flow] (ptr)--(rust);
+\draw[optional] (printer)--node[above,font=\scriptsize]{fallback}(ptr);
+\node[draw,dashed,fit=(trans),inner sep=2.2mm,label={[font=\scriptsize]below:Rocq definition only}] {};
+\end{tikzpicture}}
+\caption{Implemented Clight2Rust architecture. Solid arrows are executable
+stages, and dashed arrows denote conditional representation choices. The Rocq
+box locates the baseline definition, not a proof boundary for the printer or
+Runtime. Unconnected legacy prototypes are omitted. Adapted and substantially
+redrawn from the TASE 2026 pipeline figure.}
+\label{fig:system-architecture}
+\end{figure*}

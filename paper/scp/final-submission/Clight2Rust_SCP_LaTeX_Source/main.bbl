@@ -1,0 +1,201 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{Yao2026Clight2Rust}
+D.~Yao, J.~Wu, Y.~Wang, {Clight2Rust}: Translating a subset of {C} into safe
+  {Rust} with a small trusted runtime, in: Theoretical Aspects of Software
+  Engineering: 20th International Symposium, {TASE} 2026, Shanghai, China, July
+  4--6, 2026, Proceedings, Vol. 16697 of Lecture Notes in Computer Science,
+  Springer Nature Switzerland, 2027, pp. 55--72.
+\newblock \href {https://doi.org/10.1007/978-3-032-30693-7_4}
+  {\path{doi:10.1007/978-3-032-30693-7_4}}.
+
+\bibitem{Leroy2009}
+X.~Leroy, Formal verification of a realistic compiler, Communications of the
+  ACM 52~(7) (2009) 107--115.
+\newblock \href {https://doi.org/10.1145/1538788.1538814}
+  {\path{doi:10.1145/1538788.1538814}}.
+
+\bibitem{Jung2017}
+R.~Jung, J.-H. Jourdan, R.~Krebbers, D.~Dreyer, {RustBelt}: Securing the
+  foundations of the {Rust} programming language, Proceedings of the ACM on
+  Programming Languages 2~(POPL) (2017).
+\newblock \href {https://doi.org/10.1145/3158154} {\path{doi:10.1145/3158154}}.
+
+\bibitem{Fromherz2024}
+A.~Fromherz, J.~Protzenko, \href{https://arxiv.org/abs/2412.15042}{Compiling
+  {C} to safe {Rust}, formalized} (2024).
+\newblock \href {http://arxiv.org/abs/2412.15042} {\path{arXiv:2412.15042}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2412.15042}
+
+\bibitem{C2Rust}
+{Immunant, Inc.}, {C2Rust}: Migrating {C} code to {Rust},
+  \url{https://github.com/immunant/c2rust} (2023).
+
+\bibitem{Zhang2025CompCertOC}
+L.~Zhang, Y.~Wang, Y.~Liang, Z.~Shao, {CompCertOC: Verified Compositional
+  Compilation of Multi-threaded Programs with Shared Stacks}, Proceedings of
+  the ACM on Programming Languages 9~(PLDI) (2025) 651--674.
+\newblock \href {https://doi.org/10.1145/3729276} {\path{doi:10.1145/3729276}}.
+
+\bibitem{Ebresafe2025CertifiedCompilers}
+O.~Ebresafe, I.~Zhao, E.~Jin, A.~Bright, C.~Jian, Y.~Zhang, {Certified
+  Compilers {\`a} la Carte}, Proceedings of the ACM on Programming Languages
+  9~(PLDI) (2025) 372--395.
+\newblock \href {https://doi.org/10.1145/3729261} {\path{doi:10.1145/3729261}}.
+
+\bibitem{Berger2025AArch64Validation}
+R.~Berger, M.~Briles, N.~Boushehrinejad~Moradi, N.~Coughlin, K.~Lam, N.~P.
+  Lopes, S.~Mada, T.~Tirpankar, J.~Regehr, {Translation Validation for LLVM's
+  AArch64 Backend}, Proceedings of the ACM on Programming Languages 9~(OOPSLA2)
+  (2025) 2710--2735.
+\newblock \href {https://doi.org/10.1145/3763147} {\path{doi:10.1145/3763147}}.
+
+\bibitem{McLoughlin2025InstructionSelection}
+M.~McLoughlin, A.~Sheng, C.~Fallin, B.~Parno, F.~Brown, A.~VanHattum, {Scaling
+  Instruction-Selection Verification against Authoritative ISA Semantics},
+  Proceedings of the ACM on Programming Languages 9~(OOPSLA2) (2025)
+  4064--4090.
+\newblock \href {https://doi.org/10.1145/3764383} {\path{doi:10.1145/3764383}}.
+
+\bibitem{Wu2025}
+J.~Wu, Y.~Wang, L.~Yu, L.~Meng,
+  \href{https://arxiv.org/abs/2510.10015}{End-to-end compositional verification
+  of program safety through verified and verifying compilation} (2025).
+\newblock \href {http://arxiv.org/abs/2510.10015} {\path{arXiv:2510.10015}}.
+\newline\urlprefix\url{https://arxiv.org/abs/2510.10015}
+
+\bibitem{Weiss2019}
+A.~Weiss, O.~Gierczak, D.~Patterson, A.~Ahmed,
+  \href{https://arxiv.org/abs/1903.00982}{Oxide: The essence of {Rust}} (2019).
+\newblock \href {http://arxiv.org/abs/1903.00982} {\path{arXiv:1903.00982}}.
+\newline\urlprefix\url{https://arxiv.org/abs/1903.00982}
+
+\bibitem{Yanovski2021}
+J.~Yanovski, H.-H. Dang, R.~Jung, D.~Dreyer, {GhostCell}: Separating
+  permissions from data in {Rust}, Proceedings of the ACM on Programming
+  Languages 5~(ICFP) (2021).
+\newblock \href {https://doi.org/10.1145/3473597} {\path{doi:10.1145/3473597}}.
+
+\bibitem{Villani2025TreeBorrows}
+N.~Villani, J.~Hostert, D.~Dreyer, R.~Jung, {Tree Borrows}, Proceedings of the
+  ACM on Programming Languages 9~(PLDI) (2025) 1019--1042.
+\newblock \href {https://doi.org/10.1145/3735592} {\path{doi:10.1145/3735592}}.
+
+\bibitem{Ogawa2025Thrust}
+H.~Ogawa, T.~Sekiyama, H.~Unno, {Thrust: A Prophecy-Based Refinement Type
+  System for Rust}, Proceedings of the ACM on Programming Languages 9~(PLDI)
+  (2025) 2056--2080.
+\newblock \href {https://doi.org/10.1145/3729333} {\path{doi:10.1145/3729333}}.
+
+\bibitem{Ayoun2025HybridRust}
+S.-{\'E}. Ayoun, X.~Denis, P.~Maksimovi{\'c}, P.~Gardner, {A Hybrid Approach to
+  Semi-automated Rust Verification}, Proceedings of the ACM on Programming
+  Languages 9~(PLDI) (2025) 970--992.
+\newblock \href {https://doi.org/10.1145/3729289} {\path{doi:10.1145/3729289}}.
+
+\bibitem{Wagner2025Linearity}
+A.~Wagner, O.~Gierczak, B.~Marshall, J.~M. Li, A.~Ahmed, {From Linearity to
+  Borrowing}, Proceedings of the ACM on Programming Languages 9~(OOPSLA2)
+  (2025) 3981--4007.
+\newblock \href {https://doi.org/10.1145/3764117} {\path{doi:10.1145/3764117}}.
+
+\bibitem{Grannan2025PlaceCapabilities}
+Z.~Grannan, A.~B{\'i}l{\'y}, J.~Fiala, J.~Geer, M.~de~Medeiros, P.~M{\"u}ller,
+  A.~J. Summers, {Place Capability Graphs: A General-Purpose Model of Rust's
+  Ownership and Borrowing Guarantees}, Proceedings of the ACM on Programming
+  Languages 9~(OOPSLA2) (2025) 2002--2029.
+\newblock \href {https://doi.org/10.1145/3763122} {\path{doi:10.1145/3763122}}.
+
+\bibitem{Yang2025AutoVerus}
+C.~Yang, X.~Li, M.~R.~H. Misu, J.~Yao, W.~Cui, Y.~Gong, C.~Hawblitzel,
+  S.~Lahiri, J.~R. Lorch, S.~Lu, F.~Yang, Z.~Zhou, S.~Lu, {AutoVerus: Automated
+  Proof Generation for Rust Code}, Proceedings of the ACM on Programming
+  Languages 9~(OOPSLA2) (2025) 3454--3482.
+\newblock \href {https://doi.org/10.1145/3763174} {\path{doi:10.1145/3763174}}.
+
+\bibitem{Corrode}
+J.~Sharp, Corrode: {C} to {Rust} translator,
+  \url{https://github.com/jameysharp/corrode} (2016).
+
+\bibitem{Citrus}
+{GitLab}, Citrus: A {C} to {Rust} transpiler,
+  \url{https://gitlab.com/citrus-rs/citrus} (2017).
+
+\bibitem{Emre2021}
+M.~Emre, R.~Schroeder, K.~Dewey, B.~Hardekopf, Translating {C} to safer {Rust},
+  Proceedings of the ACM on Programming Languages 5~(OOPSLA) (2021) 1--29.
+\newblock \href {https://doi.org/10.1145/3485498} {\path{doi:10.1145/3485498}}.
+
+\bibitem{Ling2022}
+M.~Ling, Y.~Yu, H.~Wu, Y.~Wang, J.~R. Cordy, A.~E. Hassan, In {Rust} we
+  trust---a transpiler from unsafe {C} to safer {Rust}, in: 44th IEEE/ACM
+  International Conference on Software Engineering: Companion Proceedings,
+  2022, pp. 354--355.
+\newblock \href {https://doi.org/10.1145/3510454.3528640}
+  {\path{doi:10.1145/3510454.3528640}}.
+
+\bibitem{Zhang2023}
+H.~Zhang, C.~David, Y.~Yu, M.~Wang, Ownership guided {C} to {Rust} translation,
+  in: Computer Aided Verification, Springer Nature Switzerland, 2023, pp.
+  459--482.
+\newblock \href {https://doi.org/10.1007/978-3-031-37709-9_22}
+  {\path{doi:10.1007/978-3-031-37709-9_22}}.
+
+\bibitem{Li2024}
+R.~Li, B.~Wang, T.~Li, P.~Saxena, A.~Kundu, Translating {C} to {Rust}: Lessons
+  from a user study, in: Proceedings of the 2025 Network and Distributed System
+  Security Symposium, Internet Society, 2025.
+\newblock \href {https://doi.org/10.14722/ndss.2025.241407}
+  {\path{doi:10.14722/ndss.2025.241407}}.
+
+\bibitem{Emre2023}
+M.~Emre, P.~Boyland, A.~Parekh, R.~Schroeder, K.~Dewey, B.~Hardekopf, Aliasing
+  limits on translating {C} to safe {Rust}, Proceedings of the ACM on
+  Programming Languages 7~(OOPSLA1) (2023) 1--29.
+\newblock \href {https://doi.org/10.1145/3586046} {\path{doi:10.1145/3586046}}.
+
+\bibitem{Wang2025ProgramSkeletons}
+B.~Wang, T.~Li, R.~Li, U.~Mathur, P.~Saxena, {Program Skeletons for Automated
+  Program Translation}, Proceedings of the ACM on Programming Languages
+  9~(PLDI) (2025) 920--944.
+\newblock \href {https://doi.org/10.1145/3729287} {\path{doi:10.1145/3729287}}.
+
+\bibitem{Stoldt2025RegionOwnership}
+F.~P. Stoldt, B.~Bucher, S.~Clebsch, M.~A. Johnson, M.~J. Parkinson, G.~van
+  Rossum, E.~Snow, T.~Wrigstad, {Dynamic Region Ownership for Concurrency
+  Safety}, Proceedings of the ACM on Programming Languages 9~(PLDI) (2025)
+  1565--1590.
+\newblock \href {https://doi.org/10.1145/3729313} {\path{doi:10.1145/3729313}}.
+
+\bibitem{Gao2025Invalidation}
+C.~Gao, L.~Parreaux, {A Lightweight Type-and-Effect System for Invalidation
+  Safety: Tracking Permanent and Temporary Invalidation with Constraint-Based
+  Subtype Inference}, Proceedings of the ACM on Programming Languages
+  9~(OOPSLA2) (2025) 2623--2653.
+\newblock \href {https://doi.org/10.1145/3763144} {\path{doi:10.1145/3763144}}.
+
+\bibitem{Takhar2025OpenMemory}
+G.~Takhar, B.~Bijlani, P.~Chatterjee, A.~Lal, S.~Roy, {Memory-Safety
+  Verification of Open Programs with Angelic Assumptions}, Proceedings of the
+  ACM on Programming Languages 9~(OOPSLA2) (2025) 1119--1147.
+\newblock \href {https://doi.org/10.1145/3763090} {\path{doi:10.1145/3763090}}.
+
+\bibitem{Zhang2025PointerAnalysis}
+C.~Zhang, L.~Lu, Y.~Lu, M.~Pan, X.~Li, {Towards a Theoretically-Backed and
+  Practical Framework for Selective Object-Sensitive Pointer Analysis},
+  Proceedings of the ACM on Programming Languages 9~(OOPSLA2) (2025)
+  1698--1725.
+\newblock \href {https://doi.org/10.1145/3763111} {\path{doi:10.1145/3763111}}.
+
+\bibitem{Richards2025SymbolicMRD}
+J.~Richards, D.~Wright, S.~Cooksey, M.~Batty, {Symbolic MRD: Dynamic Memory,
+  Undefined Behaviour, and Extrinsic Choice}, Proceedings of the ACM on
+  Programming Languages 9~(OOPSLA1) (2025) 1858--1882.
+\newblock \href {https://doi.org/10.1145/3721089} {\path{doi:10.1145/3721089}}.
+
+\end{thebibliography}

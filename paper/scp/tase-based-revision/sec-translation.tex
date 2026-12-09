@@ -1,0 +1,127 @@
+\section{Clight-to-Rustlight Translation}
+\label{sec:translation}
+
+The core pass in \code{Clight2Rustlight.v} is a bottom-up recursive translation
+over the Clight AST. It uses CompCert's result monad to propagate unsupported
+cases and a translation environment for composite types, globals, local
+variables, and declarations. This section follows the conference paper's
+four-level organization rather than treating the translation as background.
+
+\subsection{Type translation}
+
+The type mapping $\tau_C\mapsto\tau_R$ preserves primitive widths where the
+current Rustlight representation provides a direct counterpart: signed and
+unsigned integers map to fixed-width Rust integers, floats to \code{f32} or
+\code{f64}, structures and unions to declared Rustlight composites, and
+function types to callable signatures. C pointers normally map to \code{Ptr<T>}
+in the baseline. Arrays remain fixed arrays when their size is known, but an
+array that decays to a pointer is represented through a Runtime view unless a
+Static-first decision later authorizes a native representation. Casts that
+reinterpret element types remain Runtime operations and are not silently
+converted to Rust references.
+
+Type translation is contextual. The same C array type may describe a local
+allocation, an address-valued expression, or a function argument. The
+translator therefore combines the syntactic type with the declaration and use
+context instead of claiming a total one-to-one type isomorphism.
+
+\subsection{Expression translation}
+
+Clight separates l-values and r-values while Rustlight makes places explicit.
+The translator recursively obtains the translated operands and then selects a
+native place operation or a Runtime call. Constants and local temporaries map
+directly. A dereference becomes a checked \code{load}; an assignment through a
+pointer becomes \code{store}; pointer addition/subtraction produces an offset
+view; fields first identify the base place or loaded aggregate. The following
+algorithm is retained from the conference exposition~\cite{Yao2026Clight2Rust}.
+It is explanatory
+pseudocode: constructor spellings such as \code{Rmethod} abbreviate the actual
+Rustlight AST and should not be read as a verbatim extraction of the Rocq
+implementation.
+
+\begin{algorithm}[t]
+\caption{Core recursive structure of expression translation, adapted from the
+conference algorithm~\cite{Yao2026Clight2Rust}}
+\label{alg:translation}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Clight expression $e$
+\Ensure Rustlight expression or a translation error
+\Function{TranslateExpr}{$e$}
+  \State \textbf{match} $e$ \textbf{with}
+  \State \quad $|$ \code{Econst\_int}$(n,\_)$ $\Rightarrow$
+    \Return $\code{OK}(\code{Rconst\_i32 }n)$
+  \State \quad $|$ \code{Etempvar}$(id,\_)$ $\Rightarrow$
+    \Return $\code{OK}(\code{Rvar }id)$
+  \State \quad $|$ \code{Ebinop(Oadd,}$e_1,e_2,\_\code{)}$
+  \State \qquad $r_1\gets\Call{TranslateExpr}{e_1}$;
+                    $r_2\gets\Call{TranslateExpr}{e_2}$
+  \State \qquad \Return $\code{OK}(\code{offset}(r_1,r_2))$
+  \State \quad $|$ \code{Ederef(}$e_1,\_\code{)}$
+  \State \qquad $r_1\gets\Call{TranslateExpr}{e_1}$;
+                    \Return $\code{OK}(\code{load}(r_1,0))$
+  \State \quad $|$ \code{Efield(}$e_1,id,\_\code{)}$
+  \State \qquad $r_1\gets\Call{TranslateExpr}{e_1}$;
+                    \Return $\code{OK}(\code{field}(r_1,id))$
+  \State \quad $|$ \_ $\Rightarrow$ translate recursively or return an error
+  \State \textbf{end match}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Several source constructs require care beyond this abbreviated algorithm.
+\code{Eaddrof} must preserve the allocation identity of the referenced object;
+integer conversions for pointer deltas follow C signed/unsigned conversion
+rules; and field updates must not duplicate a side-effecting base or right-hand
+side. Calls are extracted by the Clight simplification pipeline into statements
+and temporaries, which is important for the later capture-aware fused-store
+authorization.
+
+\subsection{Statement translation}
+
+\code{transl\_statement} combines translated expressions with control flow and
+side effects. Assigning to \code{*p} becomes a checked store, with the base,
+delta, and right-hand side evaluated in an explicit order. Conditional and loop
+constructs are mapped to Rustlight statements; break, continue, and return are
+represented through the target control-flow constructs. Clight's simplified
+expressions help avoid unspecified C expression order, but the printer must
+still preserve the order fixed by the Rustlight AST.
+
+Assignments to direct locals or fields can remain place assignments. Pointer
+or array accesses use the Runtime baseline unless a complete access decision
+authorizes a native array/slice operation. The decision is allocation-level:
+the printer may not mix an independent native mutable borrow with a Runtime
+alias of the same allocation.
+
+\subsection{Function translation}
+
+\code{transl\_function} constructs the local environment, translates parameters
+and local declarations, initializes Rust variables, and translates the body.
+C permits declarations that are not definitely initialized; generated Rust
+must satisfy definite initialization. Fixed arrays and structures are
+initialized using the printer/Runtime support, with the limits on observing
+uninitialized C bytes stated in \cref{sec:limitations}. Function parameters
+that remain pointers receive \code{Ptr<T>}; the journal extension can select
+\code{\&[T]} only for a non-escaping, read-only parameter whose required range
+is satisfied at every direct call site.
+
+Function calls are also an analysis boundary. Unknown or indirect calls,
+recursive cycles outside the supported summary, pointer returns, or an address
+stored into longer-lived state force Runtime fallback. Known scalar-only calls
+need not invalidate an unrelated local array.
+
+\subsection{Whole-program translation}
+
+\code{trans\_program} traverses globals and function definitions, builds
+Rustlight items, records composite declarations, and supplies the external
+definitions and wrappers required by the generated program. The OCaml printer
+then reconstructs concrete Rust syntax, imports the Runtime modules, and emits
+wrappers for supported C library calls and callbacks.
+
+Defining these functions in Rocq makes the translation executable and
+machine-checked for type correctness as a definition. It does not by itself
+establish semantic preservation. There is currently no end-to-end simulation
+from Clight execution through Rustlight, the OCaml printer, the Runtime, and
+\code{rustc}. The journal proof in \cref{sec:refinement} is deliberately local
+to fused access.
+

@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Static-first coverage on the 23-program common performance cohort.
+The allocation denominator is 23 candidates (five accepted and 18 fallback);
+access and call entries have separate static-decision denominators and are not
+dynamic executions.}
+\label{tab:static-coverage}
+\small
+\begin{tabular}{@{}lr@{\quad}lr@{}}
+\toprule
+Allocation metric & Count & Decision metric & Count \\
+\midrule
+Candidates & 23 & selected allocation accesses & 91 \\
+Native local array & 1 & slice-access decisions & 18 \\
+Read-only-slice suppliers & 4 & slice-call decisions & 4 \\
+Runtime fallback & 18 & programs with a native hit & 3 \\
+\midrule
+\multicolumn{2}{@{}l}{Retained primary fallback reason} &
+\multicolumn{2}{l@{}}{Count among 18 dynamic allocations} \\
+\multicolumn{2}{@{}l}{Call receives allocation} & \multicolumn{2}{l@{}}{16} \\
+\multicolumn{2}{@{}l}{Unsupported element type} & \multicolumn{2}{l@{}}{2} \\
+\bottomrule
+\end{tabular}
+\end{table}
+

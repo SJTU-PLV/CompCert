@@ -1,0 +1,33 @@
+\begin{table*}[t]
+\centering
+\caption{Runtime pointer owners, dynamic checks, and external obligations.}
+\label{tab:ptr-owners}
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{14mm}
+  >{\hsize=.80\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.05\hsize\raggedright\arraybackslash}X
+  >{\hsize=1.15\hsize\raggedright\arraybackslash}X@{}}
+\toprule
+Owner & Stored representation & Access checks & External conditions \\
+\midrule
+Heap & \code{Rc<RefCell<}\newline\code{Box<[T]>>>}; shared borrow flag
+& Checked element index and view bound; shared/mutable flag; allocation
+  \code{RefCell}
+& Allocation constructed with valid, initialized \code{T}; two borrow
+  mechanisms remain coordinated \\
+Borrowed & \code{NonNull<T>}; element length; shared borrow flag
+& Shared/mutable flag; checked index arithmetic; nonnegative index and upper bound
+& Referent outlives every \Ptr{}; accurate length and provenance; aliases use
+  a compatible flag \\
+Erased & \code{NonNull<u8>}; byte length; optional keepalive; shared flag
+& Shared/mutable flag; checked element index and byte-end calculation
+& Cast-time alignment; valid target layout, initialization, and bit pattern;
+  keepalive or external lifetime \\
+Null & No allocation
+& Load/store reject
+& Full panic text and backtrace are outside the abstract observation \\
+\bottomrule
+\end{tabularx}
+\end{table*}

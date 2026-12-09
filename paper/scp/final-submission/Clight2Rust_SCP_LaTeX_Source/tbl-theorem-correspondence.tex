@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\centering
+\caption{Machine-checked results and the boundary of their implementation evidence.}
+\label{tab:theorem-correspondence}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}
+  >{\raggedright\arraybackslash}p{0.21\textwidth}
+  >{\raggedright\arraybackslash}X
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+Result & Established result and implementation evidence & Proof boundary \\
+\midrule
+Direct and derived load refinement
+& The model gives the same trace and value or rejection, and equates checked
+  derivation with fused offset resolution.  Evidence: printer-branch audit,
+  shared \code{load\_from}, and Heap/Borrowed/Erased differential tests.
+& No universal matcher proof; arbitrary \code{Clone}/Drop effects, raw
+  lifetime, and provenance remain outside the model. \\
+Primitive-Copy store refinement
+& With capture abstracted away, the model preserves RHS order, state or
+  rejection, and RHS panic.  Evidence: shared \code{store\_from} plus RHS
+  effect, failure-order, and alias tests.
+& Observable closure capture/destruction and non-Copy values are excluded. \\
+Capture-silent store refinement
+& Projected trace/result equality holds under the logically used
+  \code{CaptureSilent} premise; a checked counterexample exists without it.
+  Evidence: Runtime-API Drop-order reproducer and source-level call-extraction
+  test.
+& Full Rust closure elaboration, unwind, and drop semantics are not modeled. \\
+Rustlight CaptureSilent eligibility
+& Accepted terms are primitive \code{Epure} trees; moves and explicit
+  references are rejected.  Evidence: mirrored OCaml guard, fallback tests,
+  and generated-store audit.
+& No OCaml/Coq extensional-equivalence proof or proof that Rust elaboration
+  makes every accepted capture silent. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

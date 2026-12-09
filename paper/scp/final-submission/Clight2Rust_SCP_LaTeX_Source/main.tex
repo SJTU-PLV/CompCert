@@ -1,0 +1,158 @@
+\documentclass[preprint,10pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array,multirow,longtable}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.multipart}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\journal{Science of Computer Programming}
+\biboptions{sort&compress}
+
+\newcommand{\Ptr}{\texttt{Ptr<T>}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\tool}{\textsc{Clight2Rust}}
+\newcommand{\Runtime}{\textsc{Runtime}}
+\newcommand{\yes}{\textsf{yes}}
+\newcommand{\partialmark}{\textsf{conditional}}
+\newcommand{\nomark}{\textsf{no}}
+
+\definecolor{codeblue}{RGB}{35,80,140}
+\definecolor{codegray}{RGB}{245,245,245}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{codeblue}\bfseries,
+  showstringspaces=false,
+  breaklines=true
+}
+\lstdefinelanguage{Rust}{
+  morekeywords={let,mut,fn,impl,where,match,if,else,struct,enum,pub,self,Self,
+                move,return,as,true,false},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+\lstdefinelanguage{Coq}{
+  morekeywords={Inductive,Definition,Fixpoint,match,with,end,fun,let,in,Type},
+  sensitive=true,
+  morecomment=[s]{(*}{*)}
+}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Hybrid Static Selection and Checked Runtime Access Fusion for
+Lightweight C-to-Rust Translation\tnoteref{tase}}
+
+\tnotetext[tase]{This article extends the authors' TASE 2026 conference
+paper, \emph{Clight2Rust: Translating a Subset of C into Safe Rust with a
+Small Trusted Runtime}.  The earlier paper is cited and the additional
+contributions are identified in the Introduction.}
+
+\author[aff1]{Dongwen Yao}
+\author[aff1]{Jinhua Wu}
+\author[aff1]{Yuting Wang\corref{cor1}}
+\cortext[cor1]{Corresponding author}
+\ead{yuting.wang@sjtu.edu.cn}
+
+\affiliation[aff1]{organization={John Hopcroft Center for Computer Science,
+School of Computer Science, Shanghai Jiao Tong University},
+             city={Shanghai},
+             postcode={200240},
+             country={China}}
+
+\begin{abstract}
+Translating C pointer programs to Rust requires balancing compatibility with
+native ownership.  We extend \tool{}, a Rocq-defined Clight-to-Rustlight
+translator whose compatibility baseline represents difficult pointers with
+\Ptr{} values backed by a checked Rust runtime.  Our principal optimization,
+fused checked access, removes immediately consumed derived-pointer owners while
+preserving checked offset failure, RHS evaluation order, capture eligibility,
+and final owner-specific bounds and borrow checks.  Scoped structure mutation
+avoids selected whole-object updates.  A complementary Static-first analysis
+uses native arrays or read-only slices only when allocation, escape,
+call-effect, and required-range evidence succeeds; it selects five of 23
+candidate allocations in the common cohort and otherwise retains \Ptr{}.  A
+capture-aware Coq model demonstrates why unrestricted closure fusion is not
+equivalent and kernel-checks conditional trace-and-result refinement for the
+supported operations.  The frozen cohort agrees with C on 23 of 24 tracked
+programs.  Across the common 23-program performance cohort, three full-scale
+exploratory ablations put Combined+Fused at $8.881$--$9.020\times$ C time and
+36.74--37.59\% below the current Runtime-only Rust baseline in geometric-mean
+time.  The refinement is local rather than an end-to-end compiler theorem, and
+the experiments retain their explicitly exploratory status.
+\end{abstract}
+
+\begin{keyword}
+C-to-Rust translation \sep CompCert Clight \sep ownership \sep
+checked pointer runtime \sep static analysis \sep compiler optimization
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sec-introduction}
+\input{sec-background}
+\input{sec-baseline-translation}
+\input{sec-checked-runtime}
+\input{sec-static-first}
+\input{sec-checked-optimizations}
+\input{sec-refinement-boundary}
+\input{sec-evaluation}
+\input{sec-related-work}
+\input{sec-limitations}
+\input{sec-conclusion}
+
+\section*{Data and code availability}
+The compiler, checked runtime, proof scripts, tests, and analysis tools for this
+article are publicly available in the \tool{} repository at commit
+\href{https://github.com/SJTU-PLV/CompCert/tree/2ac7e7b974340aadb510940dfad0b112fd3ca33b}{\texttt{2ac7e7b974340aad}}.
+The implementation used by
+the historical performance runs is preserved at commit
+\href{https://github.com/SJTU-PLV/CompCert/tree/381a7233bdf0543752e3803dd115d88094c6bdde}{\texttt{381a7233bdf05437}}.
+The three raw performance
+archives are retained unchanged, indexed by checksums in the artifact guide,
+and will be supplied as supplementary material for review.  They do not yet
+have a permanent public archive DOI.
+
+\section*{Funding}
+This research received no external funding.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Dongwen Yao:} Conceptualization, Methodology, Software, Formal
+analysis, Investigation, Validation, Data curation, Visualization, Writing --
+original draft, Writing -- review \& editing.  \textbf{Jinhua Wu:}
+Supervision, Writing -- review \& editing.  \textbf{Yuting Wang:}
+Supervision, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or
+personal relationships that could have appeared to influence the work
+reported in this paper.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the
+manuscript preparation process}
+\begin{sloppypar}
+During the preparation of this manuscript, the authors used OpenAI ChatGPT and
+Codex to assist with software development, technical analysis, manuscript
+drafting, language editing, and LaTeX preparation. The authors reviewed and
+revised the AI-assisted outputs and take full responsibility for the final
+content of the manuscript, the implementation, experimental results, and
+scientific conclusions.
+\end{sloppypar}
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references,recent-ccfa-references}
+\end{document}

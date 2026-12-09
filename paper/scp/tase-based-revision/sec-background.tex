@@ -1,0 +1,82 @@
+\section{Background and Motivation}
+\label{sec:background}
+
+\subsection{CompCert and Clight}
+
+CompCert is a formally verified compiler whose intermediate languages and
+semantic preservation results provide a precise basis for reasoning about C
+programs~\cite{Leroy2009}. We intercept the pipeline at Clight, a deterministic
+C subset in which side effects are made explicit. In CompCert's memory model, a
+pointer is represented abstractly as a block identifier and an offset
+$(b,\delta)$. The block distinguishes allocations; $\delta$ locates a byte or
+element within the block. Clight nevertheless permits aliasing and arithmetic
+patterns that cannot be mapped mechanically to independent Rust references.
+
+The relevant expression fragment is illustrated below. This is the conference
+paper's syntax excerpt and is retained because the translation cases later in
+the paper refer directly to these constructors.
+
+\begin{lstlisting}[language=Coq,caption={Clight expression syntax (excerpt).},label={lst:clight-expr}]
+Inductive expr : Type :=
+  | Econst_int: int -> type -> expr
+  | Econst_float: float -> type -> expr
+  | Econst_single: float32 -> type -> expr
+  | Econst_long: int64 -> type -> expr
+  | Evar: ident -> type -> expr
+  | Etempvar: ident -> type -> expr
+  | Ederef: expr -> type -> expr
+  | Eaddrof: expr -> type -> expr
+  | Eunop: unary_operation -> expr -> type -> expr
+  | Ebinop: binary_operation -> expr -> expr -> type -> expr
+  | Ecast: expr -> type -> expr
+  | Efield: expr -> ident -> type -> expr
+  | Esizeof: type -> type -> expr
+  | Ealignof: type -> type -> expr.
+\end{lstlisting}
+
+\subsection{Rustlight}
+
+Rustlight is a formal intermediate representation for a substantial safe-Rust
+core. It represents ownership-relevant paths explicitly and separates
+expressions from places. \tool{} targets Rustlight rather than directly
+constructing Rust strings, so the Rocq translation operates over typed
+constructors and the printer is a distinct stage. The relevant excerpt is:
+
+\begin{lstlisting}[language=Coq,caption={Rustlight expression and place syntax (excerpt).},label={lst:rustlight-expr}]
+Inductive pexpr : Type :=
+  | Econst_int: int -> type -> pexpr
+  | Econst_float: float -> type -> pexpr
+  | Econst_single: float32 -> type -> pexpr
+  | Econst_long: int64 -> type -> pexpr
+  | Eplace: place -> type -> pexpr
+  | Eref: origin -> mutkind -> place -> type -> pexpr
+  | Ebinop: binary_operation -> pexpr -> pexpr -> type -> pexpr
+  | Ederef: pexpr -> type -> pexpr
+with place : Type :=
+  | Plocal: ident -> type -> place
+  | Pfield: place -> ident -> type -> place
+  | Pderef: place -> type -> place
+  | Pdowncast: place -> ident -> type -> place
+  | Pparenthesize: ident -> type -> pexpr -> place
+  | ParrayIndex: place -> ident -> type -> place.
+\end{lstlisting}
+
+Rustlight's syntax does not itself prove that a generated Rust program is safe
+or semantically equivalent to Clight. It provides a machine-checked datatype
+over which the translation is defined. The actual Rust printer, Runtime, FFI,
+and their correspondence to the abstract language remain part of the trusted
+boundary discussed later. As in the conference paper,
+Listing~\ref{lst:rustlight-expr} is a focused excerpt rather than the complete
+current datatype; the implementation also contains constructors such as
+\code{Eunit}, \code{Eunop}, \code{Eas}, \code{Eglobal}, and \code{Ppair}.
+
+\subsection{Why a Runtime-backed pointer is needed}
+
+Rust references combine addressability with strong validity, lifetime, and
+aliasing claims. C pointers do not. Purely static splitting is effective when
+the compiler can establish disjoint ranges, but dynamic offsets, pointer
+storage, casts, callbacks, or re-entrant aliases can defeat a local proof. The
+baseline therefore uses a checked Runtime representation for difficult cases;
+the journal's Static-first analysis is a conservative optimization above this
+baseline rather than a prerequisite for translation.
+
