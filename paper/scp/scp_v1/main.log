@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  10 DEC 2026 10:55
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.6.11)  10 DEC 2026 11:58
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -923,7 +923,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmtt' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 94.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 95.
 
  (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
@@ -931,7 +931,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 94.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 95.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -1067,13 +1067,13 @@ Underfull \hbox (badness 10000) in paragraph at lines 208--211
  []
 
 ) (./sec-limitations.tex [34] [35])
-Overfull \hbox (1.53947pt too wide) in paragraph at lines 122--127
+Overfull \hbox (1.53947pt too wide) in paragraph at lines 123--128
 \T1/cmtt/m/n/8 CompCert / tree / 381a7233bdf0543752e3803dd115d88094c6bdde$[]\T1
 /cmr/m/n/10 (-20) . Raw per-for-mance archives
  []
 
 [36]
-Overfull \hbox (5.94958pt too wide) in paragraph at lines 142--148
+Overfull \hbox (5.94958pt too wide) in paragraph at lines 143--149
 \T1/cmr/m/n/10 (-20) GPT and Codex to as-sist with soft-ware de-vel-op-ment, te
 ch-ni-cal anal-y-sis, manuscript
  []
@@ -1101,7 +1101,7 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 Here is how much of TeX's memory you used:
  30075 strings out of 467525
  556395 string characters out of 5418982
- 1526563 words of memory out of 5000000
+ 1526617 words of memory out of 5000000
  57815 multiletter control sequences out of 15000+600000
  663328 words of font info for 265 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1139,7 +1139,7 @@ ic/cm-super/sfti0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public
 m-super/sftt0800.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-
 super/sftt0900.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/cm-su
 per/sftt1000.pfb>
-Output written on main.pdf (41 pages, 750076 bytes).
+Output written on main.pdf (41 pages, 751024 bytes).
 PDF statistics:
  1053 PDF objects out of 1200 (max. 8388607)
  931 compressed objects within 10 object streams
