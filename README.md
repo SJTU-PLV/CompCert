@@ -1,5 +1,17 @@
 # Rust Verified Compiler Based on CompCertO
 
+> [!NOTE]
+> We are not currently updating this public branch. Since the last update, we
+> have proved the soundness of our Polonius-based borrow checker and completed
+> the end-to-end correctness proof for the whole-program version of RustCompCert.
+>
+> We are refining RustCompCert's formal semantics and compilation pipeline, and
+> improving the readability of the code. In parallel, we are writing up our results.
+> Our paper on RustCompCert is currently under submission. We plan to release the updated code and proofs publicly.
+>
+> For details on the borrow checker and its soundness proof, see our arXiv preprint,
+> [Verified Implementation of the Next-gen Borrow Checking Algorithm for Rust via Abstract Interpretation](https://arxiv.org/abs/2611.06319).
+
 ## Requirements
 
 The development is known to compile with the following software:
